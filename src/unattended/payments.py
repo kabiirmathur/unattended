@@ -51,6 +51,8 @@ class Provider:
         )
 
     def _do(self, fn, params: dict, key: str):
+        if os.environ.get("UA_MUTANT") == "fresh-key":  # deliberate break for the crash test: a new key every attempt
+            key = f"{key}-{os.urandom(4).hex()}"
         try:
             return fn(params, {"idempotency_key": key})
         except stripe.InvalidRequestError as e:

@@ -552,6 +552,20 @@ def make_app(gw: Gateway) -> FastAPI:
             ).fetchall()
         return page(rows)
 
+    @app.get("/approvals/{aid}")
+    def _approval_status(aid: str, authorization: str = Header("")):
+        """The conversation that asked may see the decision (the agent polls this to resume)."""
+        key = authorization.removeprefix("Bearer ").strip()
+        with db.tx(gw.pool, "*") as c:
+            try:
+                who = gw.principal(c, key)
+            except Refused:
+                return JSONResponse({"error": "unknown key"}, status_code=401)
+            row = c.execute(
+                "SELECT status FROM app.approvals WHERE id = %s AND principal = %s", (aid, who["principal"])
+            ).fetchone()
+        return {"status": row["status"]} if row else JSONResponse({"error": "not found"}, status_code=404)
+
     @app.get("/healthz")
     def _h():
         return {"ok": True, "worker": gw.worker}

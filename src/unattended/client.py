@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import time
 
 import httpx
 
@@ -65,7 +66,10 @@ class Http:
                     raise httpx.TransportError(f"HTTP {r.status_code}")
                 return _unpack(r.status_code, r.json())
             except httpx.TransportError:
-                import time
+                time.sleep(0.1 * 2**attempt)
+        # Not the model's problem: fail the step, so the runtime retries it from the checkpoint with the same key.
+        raise Unavailable(f"gateway {self.base} not answering")
 
-                time.sleep(0.2 * 2**attempt)
-        return False, {"error": "the booking system is not answering right now"}
+
+class Unavailable(Exception):
+    pass

@@ -10,3 +10,4 @@ runs/
 .ruff_cache/
 data/corpus/
 spans/
+data/medquad/

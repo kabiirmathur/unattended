@@ -150,6 +150,9 @@ CREATE TRIGGER append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON audit.events
 CREATE TABLE kb.chunks (
   id bigint PRIMARY KEY, tenant_id text NOT NULL,   -- '_shared' for documents every tenant may read
   doc_id text NOT NULL, title text NOT NULL, body text NOT NULL,
+  current boolean NOT NULL DEFAULT true,           -- false for superseded versions of a policy
+  audience text NOT NULL DEFAULT 'public',         -- 'staff' documents are never searched for customers
+  source text NOT NULL DEFAULT 'tenant',           -- tenant | medquad | community (customer-submitted)
   embedding halfvec(256),                          -- nomic-embed-text, Matryoshka-truncated to 256 dimensions
   tsv tsvector GENERATED ALWAYS AS (to_tsvector('english', title || ' ' || body)) STORED
 );

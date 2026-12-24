@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import operator
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
@@ -31,6 +32,9 @@ from .llm import LLM
 from .tools import TOOLS
 
 MAX_STEPS = 8
+# Write each checkpoint before the next step starts. Slower than LangGraph's default (async), but a step that
+# touched the outside world is never forgotten by a crash.
+DURABILITY = "sync"
 
 
 @dataclass
@@ -57,6 +61,7 @@ class State(TypedDict, total=False):
     reply: str
     done: list  # actions confirmed by tool results in this conversation (cancel/refund/book/reschedule)
     calls: list  # tool calls made in this turn, to stop a model that repeats itself
+    answered: int  # the last turn that got its reply. A turn is finished only when this says so (see unfinished())
     profile: dict
 
 
@@ -251,7 +256,7 @@ class Agent:
             if not claimed <= done:
                 with obs.span("agent.claims_guard", {"claimed": sorted(claimed), "done": sorted(done)}):
                     msg = "I haven't completed that yet. Would you like me to go ahead?"
-        return {"reply": msg, "action": None}
+        return {"reply": msg, "action": None, "answered": s.get("turn", 0)}
 
     def _build(self) -> StateGraph:
         g = StateGraph(State)
@@ -271,7 +276,7 @@ class Agent:
         """One customer message. Returns {'reply': ...} or {'waiting': approval} when a person must decide first."""
         cfg = {"configurable": {"thread_id": thread}}
         snap = self.graph.get_state(cfg)
-        if snap.next and "approval" not in snap.next:  # a worker died mid-turn: finish that turn first
+        if unfinished(snap) and "approval" not in snap.next:  # a worker died mid-turn: finish that turn first
             self.recover(thread)
             snap = self.graph.get_state(cfg)
         if snap.next and "approval" in snap.next:
@@ -291,25 +296,25 @@ class Agent:
             inp["profile"] = profile
             inp["done"] = []
         with obs.span("agent.turn", {"session.id": thread, "turn": turn}):
-            out = self.graph.invoke(inp, cfg)
+            out = self.graph.invoke(inp, cfg, durability=DURABILITY)
         return self._result(out)
 
     def resume(self, thread: str, approved: bool) -> dict:
         cfg = {"configurable": {"thread_id": thread}}
         with obs.span("agent.resume", {"session.id": thread, "approved": approved}):
-            out = self.graph.invoke(Command(resume={"approved": approved}), cfg)
+            out = self.graph.invoke(Command(resume={"approved": approved}), cfg, durability=DURABILITY)
         return self._result(out)
 
     def recover(self, thread: str) -> dict:
         """Finish a turn that a dead worker left half done: run from the last checkpoint."""
         cfg = {"configurable": {"thread_id": thread}}
         snap = self.graph.get_state(cfg)
-        if not snap.next:
+        if not unfinished(snap):
             return {"reply": snap.values.get("reply", ""), "recovered": False}
         if "approval" in snap.next and snap.tasks and snap.tasks[0].interrupts:
             return {"waiting": snap.tasks[0].interrupts[0].value}
         with obs.span("agent.recover", {"session.id": thread, "next": list(snap.next)}):
-            out = self.graph.invoke(None, cfg)
+            out = self.graph.invoke(None, cfg, durability=DURABILITY)
         return {**self._result(out), "recovered": True}
 
     @staticmethod
@@ -320,3 +325,16 @@ class Agent:
                 "reply": "I've asked a member of staff to review this. I'll let you know what they decide.",
             }
         return {"reply": out.get("reply", "")}
+
+
+def unfinished(snap) -> bool:
+    """Is this conversation's last turn still open (cut off by a crash, or waiting for staff)?
+
+    Not `bool(snap.next)`: a run killed just after its input was saved has an empty `next` and its pending start
+    in `snap.tasks` (found by the crash test, 24 Dec; see docs/incident-review.md). The state's own record of the
+    last answered turn is the one signal that can't be misread.
+    """
+    if os.environ.get("UA_MUTANT") == "trust-next":  # deliberate break: the bug the crash test found
+        return bool(snap.next)
+    v = snap.values or {}
+    return bool(snap.next) or v.get("answered", 0) < v.get("turn", 0)
