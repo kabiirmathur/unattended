@@ -374,10 +374,18 @@ class Agent:
 
 
 def waiting_on(snap) -> tuple[str, dict] | None:
-    """('confirm' | 'waiting', what for) when this conversation is paused for the customer's or the staff's answer."""
+    """('confirm' | 'waiting', what for) when this conversation is paused for the customer's or the staff's answer.
+
+    One of those steps being next is not enough. LangGraph saves "this step is next" and the pause itself in two
+    writes, and a worker can die in between: then nobody has been told what to wait for, and the turn is cut off,
+    not waiting (found by the crash test, 25 Dec; see docs/incident-review.md).
+    """
     for node, kind in (("confirm", "confirm"), ("approval", "waiting")):
-        if snap.next and node in snap.next and snap.tasks and snap.tasks[0].interrupts:
-            return kind, snap.tasks[0].interrupts[0].value
+        if node in snap.next:
+            if os.environ.get("UA_MUTANT") == "trust-pause":  # deliberate break: the bug the crash test found
+                return kind, snap.tasks[0].interrupts[0].value
+            if snap.tasks and snap.tasks[0].interrupts:
+                return kind, snap.tasks[0].interrupts[0].value
     return None
 
 

@@ -1,14 +1,15 @@
 """The payments worker: the only code that moves money.
 
 It takes rows from the outbox and sends them to Stripe (test mode) or the local stand-in, using the same `stripe`
-library either way. Why it can't pay twice, even if it is killed at any instruction:
+library either way. What stops it paying twice, even if it is killed at any instruction:
 
   * the outbox row is written in the same transaction as the decision, so a decision is never lost or doubled
   * the Idempotency-Key sent to Stripe is the row's own id, so a retry after a crash or a lost answer gets the
     first answer back instead of a second charge or refund
   * two workers can hold the same row (one presumed dead, still running): both send the same key
   * Stripe forgets keys after 24 hours, so a deposit or refund from more than 23 hours ago is looked up at Stripe by
-    its own id (kept in the metadata) before it is sent again
+    its own id (kept in the metadata) before it is sent again. The hour between 23 and 24 is the margin for slow
+    clocks and pauses: a worker frozen for longer than that, between the look-up and the send, is not covered
   * our own database is checked under a row lock as well: refunds for one payment can't add up to more than it
 """
 

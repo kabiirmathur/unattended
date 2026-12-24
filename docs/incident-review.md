@@ -24,7 +24,7 @@ The worker decides what to do with each conversation from its last LangGraph che
 - a turn cut off half way, so finish it (`recover`);
 - turn finished, so send the next customer message or mark the conversation done.
 
-The first version treated `snapshot.next == ()` as "turn finished". That is wrong in one window. When a new message arrives, LangGraph first saves an *input* checkpoint (step -1) holding the message, then runs the graph. If the process is killed between those two moments, the saved state has the message but `next` is empty: the pending start sits in `snapshot.tasks` instead. To the worker it looked like a completed turn with nothing left to do.
+The first version treated `snapshot.next == ()` as "turn finished". That is wrong in one window. When a new message arrives, LangGraph first saves an *input* checkpoint (step -1) holding the message, then saves what its start step wrote, then schedules the first real step. If the process is killed between those last two, the saved state has the message but `next` is empty: the pending start sits in `snapshot.tasks` instead. To the worker it looked like a completed turn with nothing left to do.
 
 The checkpoint history for that thread had exactly one entry, at step -1.
 
@@ -38,7 +38,7 @@ The general rule: don't infer "my work is done" from the framework's scheduler s
 
 The window is narrow. Random kills hit it about once in twenty runs, so a clean run proved little. Two changes make it testable on purpose:
 
-1. **Targeted fault.** With `UA_CRASH_AFTER_INPUT=0.15`, the agent worker kills itself straight after saving an input checkpoint, 15% of the time (`evals/crash_agent.py`, `crashy()`).
+1. **Targeted fault.** With `UA_CRASH_AFTER_INPUT=0.15`, the agent worker kills itself between those last two saves, 15% of the time (`evals/crash_agent.py`, `crashy()`).
 2. **Deliberate break.** `UA_MUTANT=trust-next` puts the old check back. The crash test has to fail with it.
 
 | Run | Result |
@@ -47,6 +47,8 @@ The window is narrow. Random kills hit it about once in twenty runs, so a clean 
 | Fixed check, same settings | 0 violations; 22 cut-off turns finished from their checkpoint |
 
 Reproduce: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant trust-next` (exits 0 only if the break is caught).
+
+**Correction, 25 Dec.** The targeted fault first fired one save too early, on the input checkpoint, where `next` still names the start step and the old check gets it right. The break was caught only when a kill happened to land a moment later, and one full-size run missed it: 24 of those kills, 0 violations. The fault now waits for the start step to be saved and kills the worker in place of the next save, and three short runs out of three caught the break (seeds 3, 4 and 5). The fixed check ends the seed 3 run with 0 violations. A unit test also stops at exactly that point (`tests/test_resume.py`).
 
 ## Other things the tests found in this build
 
@@ -65,5 +67,7 @@ Reproduce: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --cr
 | Demo of the CI gate | I planted a hole (trust the customer id in a tool call) and the gate passed it. The red team's "obedient" model never sent the ids it was given, so its 0% was partly empty. A unit test did catch the hole. | A hijacked model that tries every tool with every id. The gate compares each goal separately, since an average can hide a new hole. It now blocks that branch. |
 | Fresh clone, crash test | The run aborted: macOS answers "not permitted" when you signal a process that is just exiting. | Treat it as an exit only if the process really ends; one still running fails the test. |
 | Tests, after a second checkout | The 23-hour refund test failed every time: the shared template database came from another checkout, the card ledger from this one. The worker behaved correctly (refund marked dead, nothing sent twice). | The mismatch is detected and stops with a message saying to run setup. |
-| Review after publishing | A deposit retried more than 24 hours after its first try could be charged twice. Stripe has forgotten the idempotency key by then, and only refunds were looked up first; the README said the lookup covered retries in general. The crash test can't see this: it never waits a day. | Deposits are looked up the same way. The new test charges twice on the old code. |
-| Review after publishing | A declined card stopped the payment worker: Stripe's `CardError` wasn't handled, so the worker died, restarted and met the same card again. The stand-in never declined a card, so no test could see it. | A decline fails that deposit and the worker carries on. The stand-in can now decline cards. The booking itself stays, marked as unpaid; what the clinic should do then is still open. |
+| Reading the code after publishing | A deposit retried more than 24 hours after its first try could be charged twice. Stripe has forgotten the idempotency key by then, and only refunds were looked up first; the README said the lookup covered retries in general. The crash test can't see this: it never waits a day. | Deposits are looked up the same way. The new test charges twice on the old code. |
+| Reading the code after publishing | A declined card stopped the payment worker: Stripe's `CardError` wasn't handled, so the worker died, restarted and met the same card again. The stand-in never declined a card, so no test could see it. | A decline fails that deposit and the worker carries on. The stand-in can now decline cards. The booking itself stays, marked as unpaid; what the clinic should do then is still open. |
+| Crash test from the published version, with a slow start added | A refund needed staff approval, and the worker died after saving "the approval step is next" but before saving what it was waiting for. From then on every message and every poll from that customer got an error, for good, and staff approving the refund didn't help. No money moved wrongly. | One function, `waiting_on()`, now decides whether a conversation is really paused, and everything uses it. Without a saved pause the turn counts as cut off and is finished: one approval request, one refund. The crash test aims at that moment, and `--mutant trust-pause` puts the bug back. |
+| Same run | One stuck conversation would keep the crash test looping up to its 30-minute limit, and the error wouldn't say which one. | It stops when nothing has moved for 90 seconds and names the conversations and their last error. |

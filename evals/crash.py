@@ -46,6 +46,7 @@ from unattended.config import ROOT, now
 
 PY = sys.executable
 OUT = ROOT / "runs" / "crash"
+STALL_S = 90  # no conversation moved for this long: something is stuck, so stop and say which
 
 
 class Proc:
@@ -204,7 +205,8 @@ MUTANTS = {
     "spend-first": "the gateway spends the customer's yes in its own transaction, just before the change",
     "fresh-key": "payments send a new idempotency key on every attempt",
     "no-slot-index": "the database's one-live-booking-per-slot index is dropped",
-    "trust-next": "the agent worker trusts LangGraph's snapshot.next to tell a finished turn (the bug this test found)",
+    "trust-next": "the agent worker trusts LangGraph's snapshot.next to tell a finished turn (a bug this test found)",
+    "trust-pause": "the agent worker takes 'the confirm or approval step is next' to mean the pause was saved (another one)",
 }
 
 
@@ -284,13 +286,14 @@ def run(
     agent = Proc(
         "agent",
         [PY, "-m", "evals.crash_agent", "--db", name, "--plan", str(OUT / "plan.json"), "--gateways", ",".join(urls)],
-        {**env, "UA_CRASH_AFTER_INPUT": "0.15"},
+        {**env, "UA_CRASH_AFTER_INPUT": "0.15", "UA_CRASH_BEFORE_PAUSE": "0.5"},
     )
     for p in pays:
         p.start()
     agent.start()
     t0, decided, restarts, said = time.time(), set(), Counter(), {}
     people, by_thread = ThreadPoolExecutor(6), {t["thread"]: t for t in plan["threads"]}
+    saved, moved_at, limit_s = 0, t0, max(300, 6 * len(plan["threads"]))
     progress = OUT / "progress.json"
     try:
         while True:
@@ -298,8 +301,8 @@ def run(
             done = json.loads(progress.read_text())["done"] if progress.exists() else {}
             if len(done) == len(plan["threads"]) and not agent.alive():
                 break
-            if time.time() - t0 > 1800:
-                raise TimeoutError("crash test did not finish in 30 minutes")
+            if time.time() - moved_at > STALL_S or time.time() - t0 > limit_s:
+                break  # check() names the conversations that never finished
             roll = r.random()
             if roll < 0.55 and agent.alive() and working(agent):
                 agent.kill()
@@ -327,6 +330,10 @@ def run(
             # staff working the review queue
             with db.admin(name) as c:
                 pending = c.execute("SELECT id, args FROM app.approvals WHERE status = 'pending'").fetchall()
+                if c.execute("SELECT to_regclass('agent.checkpoints') AS t").fetchone()["t"]:
+                    n = c.execute("SELECT count(*) AS n FROM agent.checkpoints").fetchone()["n"]
+                    if n > saved:  # every step a conversation takes saves one
+                        saved, moved_at = n, time.time()
             for a in pending:
                 if a["id"] in decided:
                     continue
@@ -345,6 +352,7 @@ def run(
                     decided.add(a["id"])
                 except httpx.HTTPError:
                     pass
+        agent.stop()
         # let the money settle with no more faults
         httpx.post(f"http://127.0.0.1:{fs_port}/_fault", json={"lose_rate": 0}).raise_for_status()
         for p in pays:
@@ -396,7 +404,11 @@ def run(
                 "n_races": n_races,
             },
         )
-        log = (OUT / "agent.log").read_text().splitlines() if (OUT / "agent.log").exists() else []
+        log = (OUT / "agent.log").read_text().splitlines()
+        res["agent_killed_at_a_chosen_moment"] = {
+            "after the message was saved": log.count("CRASH after input"),
+            "before the pause was saved": log.count("CRASH before pause"),
+        }
         res["turns_resumed_after_a_crash"] = sum(1 for line in log if line.startswith("RECOVER "))
         res["steps_retried_after_gateway_errors"] = sum(1 for line in log if "Unavailable" in line or "Error" in line)
         return res
@@ -511,10 +523,14 @@ def check(name: str, plan: dict, ledger: dict, said: dict | None) -> dict:
         )
         if n != int(someone):  # one booking if anyone wanted it at the end, none if every customer said no
             v.append(f"slot {race['slot']} has {n} live bookings")
-    progress = json.loads((OUT / "progress.json").read_text())["done"]
-    unfinished = len(plan["threads"]) - len(progress)
-    if unfinished:
-        v.append(f"{unfinished} conversations never finished")
+    p = OUT / "progress.json"
+    progress = json.loads(p.read_text())["done"] if p.exists() else {}
+    if stuck := [t["thread"] for t in plan["threads"] if t["thread"] not in progress]:
+        log = (OUT / "agent.log").read_text().splitlines()
+        why = next(
+            (line.split(": ", 1)[1] for line in reversed(log) if line.startswith(stuck[0] + ": ")), "no error logged"
+        )
+        v.insert(0, f"{len(stuck)} conversations never finished: {', '.join(stuck[:5])} (last error: {why})")
     return {
         "violations": v,
         "duplicate_refunds": len(dup_refunds),

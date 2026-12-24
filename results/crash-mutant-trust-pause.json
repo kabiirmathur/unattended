@@ -1,0 +1,40 @@
+{
+ "violations": [
+  "2 conversations never finished: crash-c-B-300124, crash-c-B-500230 (last error: IndexError: tuple index out of range)"
+ ],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 0,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 8,
+ "refunds_in_ledger": 24,
+ "charges_in_ledger": 323,
+ "expected_cancellations": 27,
+ "wrong_outcomes": {},
+ "audit_events": 438,
+ "conversations_finished": 49,
+ "seconds": 154,
+ "conversations": 51,
+ "kills": {
+  "agent": 41,
+  "gateway": 60,
+  "payments_self_killed": 24
+ },
+ "processor_calls": 614,
+ "processor_replays": 157,
+ "mutant": "trust-pause",
+ "settings": {
+  "seed": 3,
+  "kill_s": 0.8,
+  "lose_rate": 0.1,
+  "crash_rate": 0.3,
+  "n_cancel": 30,
+  "n_races": 8
+ },
+ "agent_killed_at_a_chosen_moment": {
+  "after the message was saved": 14,
+  "before the pause was saved": 2
+ },
+ "turns_resumed_after_a_crash": 26,
+ "steps_retried_after_gateway_errors": 505
+}

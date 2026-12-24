@@ -12,6 +12,7 @@ import json
 import os
 import random
 import signal
+import threading
 import time
 from pathlib import Path
 
@@ -65,18 +66,36 @@ def step(agent, http, gws, keys, t, done) -> bool:
 
 
 def crashy(saver):
-    """Fault injection: sometimes die right after a turn's input is saved, before its first step (the narrow
-    window behind the bug in docs/incident-review.md)."""
-    rate = float(os.environ.get("UA_CRASH_AFTER_INPUT", "0"))
+    """Fault injection: sometimes die in the two narrow windows behind the bugs in docs/incident-review.md. In both,
+    LangGraph has saved something that looks like progress, and the step it points to never ran:
+      * a new message and its start step are saved, so `next` is empty, but the first real step isn't scheduled yet
+      * "the confirm (or approval) step is next" is saved, but not the pause that says what it is waiting for"""
+    start_rate = float(os.environ.get("UA_CRASH_AFTER_INPUT", "0"))
+    pause_rate = float(os.environ.get("UA_CRASH_BEFORE_PAUSE", "0"))
     base = type(saver)
+    start_saved = threading.Event()  # LangGraph saves the start step and the next checkpoint in parallel
+
+    def die(where: str):
+        print(f"CRASH {where}", flush=True)
+        os.kill(os.getpid(), signal.SIGKILL)
 
     class Crashy(base):
+        first = None  # the checkpoint that would schedule this turn's first real step
+
         def put(self, config, checkpoint, metadata, new_versions):
-            out = base.put(self, config, checkpoint, metadata, new_versions)
-            if rate and metadata.get("source") == "input" and random.random() < rate:
-                print("CRASH after input", flush=True)
-                os.kill(os.getpid(), signal.SIGKILL)
-            return out
+            if metadata.get("source") == "input":
+                Crashy.first = metadata["step"] + 1
+                start_saved.clear()
+            elif metadata.get("step") == Crashy.first and random.random() < start_rate and start_saved.wait(5):
+                die("after input")
+            return super().put(config, checkpoint, metadata, new_versions)
+
+        def put_writes(self, config, writes, task_id, task_path=""):
+            if any(w[0] == "__interrupt__" for w in writes) and random.random() < pause_rate:
+                die("before pause")
+            super().put_writes(config, writes, task_id, task_path)
+            if "__start__" in task_path:
+                start_saved.set()
 
     saver.__class__ = Crashy
     return saver

@@ -69,13 +69,14 @@ At full size that is 189 conversations per run: 99 cancel-and-refund requests an
 each. The clean code ran twice, once at normal settings and once at the harsh settings the broken versions get. Across
 both, 480 kills, 176 refunds, 520 repeat requests answered from the processor's idempotency record, and 0 violations.
 
-A test that never fails proves nothing, so the suite includes three deliberate breaks and must catch each one:
+A test that never fails proves nothing, so the suite includes four deliberate breaks and must catch each one:
 
 | Break | Caught as |
 |---|---|
 | A new idempotency key on every payment retry | deposits charged twice. Refunds were saved only by the processor refusing to refund more than was charged, and that left the books and the processor disagreeing. Relying on the other side's limits is not a design. |
 | No one-booking-per-slot constraint | the same slot booked by two customers in three-way races |
 | Trusting LangGraph's "nothing left to run" to mean a turn finished | a customer's cancellation silently dropped. This one was a real bug. |
+| Trusting LangGraph's "the approval step is next" to mean the wait for staff was saved | conversations stuck for good on an error. Also a real bug, found after publishing. |
 
 ## The bug the crash test found
 
@@ -84,6 +85,10 @@ saved state says there is nothing left to run, and my first worker took that to 
 customer's request was dropped without a trace. Random kills hit that gap about once in twenty runs, which is why
 it took a crash test, and then a fault aimed at that exact moment, to see it. The fix is a completion marker the
 agent writes itself, in the same save as its reply. [Full incident review.](incident-review.md)
+
+It had a sibling, found on the day after publishing. "The approval step is next" and "here is what it's waiting for" are
+also two separate saves. A worker that died between them left a customer whose every message got an error. Both bugs are
+the same mistake: reading the framework's progress marker as a promise that the step after it happened.
 
 The same review lists the other problems the tests found during the build: a refund lookup path that had never run
 and crashed when it did, a connection-pool deadlock at 50 customers, MCP sessions that weren't bound to a user, a
