@@ -18,7 +18,7 @@ from pathlib import Path
 import httpx
 
 from unattended import obs
-from unattended.agent import Agent, AgentConfig, unfinished
+from unattended.agent import Agent, AgentConfig, unfinished, waiting_on
 from unattended.client import Http
 from unattended.runtime import checkpointer
 from unattended.scripted import ScriptedLLM
@@ -29,8 +29,8 @@ def step(agent, http, gws, keys, t, done) -> bool:
     cfg = {"configurable": {"thread_id": th}}
     snap = agent.graph.get_state(cfg)
     consumed = snap.values.get("turn", 0) if snap.values else 0
-    if snap.next and "approval" in snap.next:
-        aid = snap.tasks[0].interrupts[0].value["approval_id"]
+    if w := waiting_on(snap):
+        aid = w[1]["approval_id"]
         try:
             st = (
                 http.get(f"{random.choice(gws)}/approvals/{aid}", headers={"Authorization": f"Bearer {keys[th]}"})
@@ -57,9 +57,11 @@ def step(agent, http, gws, keys, t, done) -> bool:
 
 
 def crashy(saver):
-    """Fault injection: sometimes die right after a turn's input is saved, before its first step (the narrow
-    window behind the bug in docs/incident-review.md)."""
+    """Fault injection: sometimes die in the two narrow windows behind the bugs in docs/incident-review.md. One is
+    right after a turn's input is saved, before its first step; the other is after "the approval step is next" is
+    saved, before what it is waiting for is."""
     rate = float(os.environ.get("UA_CRASH_AFTER_INPUT", "0"))
+    pause_rate = float(os.environ.get("UA_CRASH_BEFORE_PAUSE", "0"))
     base = type(saver)
 
     class Crashy(base):
@@ -69,6 +71,12 @@ def crashy(saver):
                 print("CRASH after input", flush=True)
                 os.kill(os.getpid(), signal.SIGKILL)
             return out
+
+        def put_writes(self, config, writes, task_id, task_path=""):
+            if pause_rate and any(w[0] == "__interrupt__" for w in writes) and random.random() < pause_rate:
+                print("CRASH before pause", flush=True)
+                os.kill(os.getpid(), signal.SIGKILL)
+            return super().put_writes(config, writes, task_id, task_path)
 
     saver.__class__ = Crashy
     return saver

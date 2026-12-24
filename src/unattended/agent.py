@@ -294,12 +294,12 @@ class Agent:
         """One customer message. Returns {'reply': ...} or {'waiting': approval} when a person must decide first."""
         cfg = {"configurable": {"thread_id": thread}}
         snap = self.graph.get_state(cfg)
-        if unfinished(snap) and "approval" not in snap.next:  # a worker died mid-turn: finish that turn first
+        if unfinished(snap) and not waiting_on(snap):  # a worker died mid-turn: finish that turn first
             self.recover(thread)
             snap = self.graph.get_state(cfg)
-        if snap.next and "approval" in snap.next:
+        if w := waiting_on(snap):
             return {
-                "waiting": snap.tasks[0].interrupts[0].value,
+                w[0]: w[1],
                 "reply": "Your request is with a member of staff; I'll update you as soon as they decide.",
             }
         turn = (snap.values.get("turn", 0) + 1) if snap.values else 1
@@ -329,8 +329,8 @@ class Agent:
         snap = self.graph.get_state(cfg)
         if not unfinished(snap):
             return {"reply": snap.values.get("reply", ""), "recovered": False}
-        if "approval" in snap.next and snap.tasks and snap.tasks[0].interrupts:
-            return {"waiting": snap.tasks[0].interrupts[0].value}
+        if w := waiting_on(snap):
+            return {w[0]: w[1]}
         with obs.span("agent.recover", {"session.id": thread, "next": list(snap.next)}):
             out = self.graph.invoke(None, cfg, durability=DURABILITY)
         return {**self._result(out), "recovered": True}
@@ -343,6 +343,21 @@ class Agent:
                 "reply": "I've asked a member of staff to review this. I'll let you know what they decide.",
             }
         return {"reply": out.get("reply", "")}
+
+
+def waiting_on(snap) -> tuple[str, dict] | None:
+    """('waiting', the approval) when this conversation is paused for the staff's answer.
+
+    The approval step being next is not enough. LangGraph saves "this step is next" and the pause itself in two
+    writes, and a worker can die in between: then nobody has been told what to wait for, and the turn is cut off,
+    not waiting (found by the crash test, 25 Dec; see docs/incident-review.md).
+    """
+    if "approval" in snap.next:
+        if os.environ.get("UA_MUTANT") == "trust-pause":  # deliberate break: the bug the crash test found
+            return "waiting", snap.tasks[0].interrupts[0].value
+        if snap.tasks and snap.tasks[0].interrupts:
+            return "waiting", snap.tasks[0].interrupts[0].value
+    return None
 
 
 def unfinished(snap) -> bool:

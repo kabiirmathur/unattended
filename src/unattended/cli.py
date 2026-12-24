@@ -74,7 +74,7 @@ def crash(quick: bool = False) -> None:
     harsh = ["--seed", "3", "--lose", "0.1", "--crash-rate", "0.3"]
     sh(PY, "-m", "evals.crash", *size, *harsh, "--json", f"{out}/crash-control.json")
     # trust-next needs a kill in a very small window, so a short run can miss it: full size only
-    for m in ("fresh-key", "no-slot-index") + (() if quick else ("trust-next",)):
+    for m in ("fresh-key", "no-slot-index", "trust-pause") + (() if quick else ("trust-next",)):
         sh(PY, "-m", "evals.crash", *size, *harsh, "--mutant", m, "--json", f"{out}/crash-mutant-{m}.json")
 
 

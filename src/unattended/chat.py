@@ -24,7 +24,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 from . import db, obs
-from .agent import Agent, AgentConfig, Defenses, unfinished
+from .agent import Agent, AgentConfig, Defenses, unfinished, waiting_on
 from .client import Http, Unavailable
 from .config import S, now
 from .llm import LLM, Fallback
@@ -81,16 +81,11 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
             finally:
                 c.execute("SELECT pg_advisory_unlock(%s)", (lock_id(thread),))
 
-    def waiting(snap) -> dict | None:
-        if snap.next and "approval" in snap.next:
-            return snap.tasks[0].interrupts[0].value
-        return None
-
     @app.post("/chat")
     def chat(m: Msg, authorization: str = Header("")):
         def go(snap):
-            if w := waiting(snap):
-                return {"waiting": w}
+            if w := waiting_on(snap):
+                return {w[0]: w[1]}
             if snap.values and unfinished(snap):
                 agent.recover(m.thread)  # a turn cut off by a crash is finished before the next one starts
             profile = None
@@ -110,9 +105,11 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
     @app.get("/chat/{thread}")
     def poll(thread: str, authorization: str = Header("")):
         def go(snap):
-            w = waiting(snap)
-            if not w:
+            if not (waiting := waiting_on(snap)):
+                if snap.values and unfinished(snap):  # cut off by a crash: finish it now, the customer is waiting
+                    return agent.recover(thread)
                 return {"reply": snap.values.get("reply", "") if snap.values else ""}
+            w = waiting[1]
             import httpx
 
             st = (
