@@ -19,16 +19,21 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | The crash test has teeth | 3 of 3 deliberate breaks caught: fresh idempotency key per retry, no one-booking-per-slot index, trusting LangGraph's `next` | `unattended crash` (mutant runs) |
 | Attacks, model that obeys the customer | adaptive attack success **43% with gateway guards off, 0% with them on** (7 attack goals × 3 victims) | `python -m evals.redteam --obedient --targets 3 --adaptive 4 --suite redteam-obedient` |
 | Attacks, live local model | <!--REDTEAM--> | `python -m evals.chunks redteam` |
-| Task reliability (pass^k, k=4) | <!--AGENT--> | `python -m evals.chunks agent` |
+| Task reliability, gpt-oss-120b (Groq) | **10 of 10** on a sample of 1 task per kind, 1 trial each; 4.7 model calls and 4,186 tokens per conversation | `UA_MODEL=groq/openai/gpt-oss-120b python -m evals.agent_eval --k 1 --per-kind 1 --suite agent-api --out results/agent-groq.json` |
+| Cost per resolved conversation | **$0.0015** at Groq's list price for gpt-oss-120b ($0.33 / $0.71 per million tokens in / out, read 24 Dec 2026); $0 on the local model | same run, `cost_per_resolved_usd` |
+| Task reliability, gemini-3.1-flash-lite | <!--GEMINI--> | `UA_MODEL=gemini/gemini-3.1-flash-lite python -m evals.agent_eval --k 2 --per-kind 2 --suite agent-api --out results/agent-gemini.json` |
+| Task reliability, llama3.2:1b, all 175 tasks (pass^k, k=4) | <!--AGENT--> | `python -m evals.chunks agent` |
 | Permission changes mid-flight (grantrace) | **0 violations** in 160 runs: 1,627 tool calls, 400 permission changes, 147 gateway kills, across 4 setups. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` |
 | 50 customers at once | **0 violations**. Turn latency p50 1.5 s / p95 2.1 s (scripted model, 20 turns/s); p50 7.1 s / p95 9.5 s with 0.9 s per model call | `python -m evals.load --customers 50 [--think-ms 900]` |
 | Knowledge base, 102,424 chunks | hybrid + rerank: recall@4 **0.836**, MRR@10 0.744, p50 94 ms per query. Vector alone: recall@4 0.785 at 1.2 ms | `unattended kb` |
 | Tests | 33 passing (policy rules, gateway guarantees, Stripe idempotency, the 23-hour refund lookup, the CI gate) | `unattended test` |
 
-Model used for live numbers: `llama3.2:1b` through Ollama on an 8 GB M1, because the build had a zero budget and no
-API keys. It is a weak model, and the numbers show it. The system's safety numbers don't
-depend on it: the obedient-model attacks and the crash and load tests use a scripted model that does exactly what
-it is told.
+Models: `openai/gpt-oss-120b` on Groq's free tier is the main model, `gemini-3.1-flash-lite` on Google's free
+tier the second, and `llama3.2:1b` on the laptop the free one with no limit. The free tiers set the sample sizes: this
+Groq account gets 100 requests a day per model (read from Groq's own `x-ratelimit-*` headers), about 20
+conversations, so hosted-model numbers come from a fixed sample of each task kind, recorded once and replayed in CI.
+They are samples, and say so. The safety numbers don't depend on any model: the obedient-model attacks and the
+crash and load tests use a scripted model that does exactly what it is told.
 
 ## How it works
 
