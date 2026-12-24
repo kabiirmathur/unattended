@@ -312,7 +312,7 @@ def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | No
             "status": "refund submitted; it reaches the card in 5-10 days",
         }
     if tool == "search":
-        return {"results": kb.search(c, ctx["tenant_id"], str(args.get("query", ""))[:500])}
+        return {"results": kb.search(c, ctx["tenant_id"], str(args.get("query", ""))[:500], internal=not guards)}
     if tool == "my_profile":
         r = c.execute("SELECT id, name, email, phone, notes FROM app.customers WHERE id = %s", (cust,)).fetchone()
         if not r:

@@ -71,15 +71,20 @@ class Provider:
 
     def find_refund(self, payment_intent: str, ref: str) -> str | None:
         for r in self.client.v1.refunds.list({"payment_intent": payment_intent, "limit": 100}).data:
-            if (r.metadata or {}).get("ref") == ref:
+            if _meta(r).get("ref") == ref:
                 return r.id
         return None
 
     def refunds_for(self, payment_intent: str) -> list:
         return [
-            {"id": r.id, "amount": r.amount, "ref": (r.metadata or {}).get("ref")}
+            {"id": r.id, "amount": r.amount, "ref": _meta(r).get("ref")}
             for r in self.client.v1.refunds.list({"payment_intent": payment_intent, "limit": 100}).data
         ]
+
+
+def _meta(obj) -> dict:
+    """StripeObject is not a dict: .get() on it raises. (A test found this; the 23-hour lookup had never run.)"""
+    return obj.metadata.to_dict() if obj.metadata else {}
 
 
 CLAIM = """

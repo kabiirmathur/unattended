@@ -22,6 +22,7 @@ import secrets
 from typing import Any
 
 import httpx
+import psycopg
 from fastapi import FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
 from psycopg.types.json import Jsonb
@@ -178,6 +179,18 @@ class Gateway:
         if missing:
             return _content({"error": f"missing argument(s): {', '.join(missing)}"}, error=True, outcome="error")
         args = {k: v for k, v in args.items() if k in spec.params}  # unknown arguments are dropped, not trusted
+        bad = []
+        for k, v in list(args.items()):  # types are checked here, so a malformed call can't reach the business code
+            want = spec.params[k].get("type")
+            if want == "integer":
+                try:
+                    args[k] = int(v)
+                except (TypeError, ValueError):
+                    bad.append(k)
+            elif want == "string" and not isinstance(v, str | int):
+                bad.append(k)
+        if bad:
+            return _content({"error": f"bad argument(s): {', '.join(bad)}"}, error=True, outcome="error")
         tenant = ctx["tenant_id"]
         ahash = args_hash(args)
         with db.tx(self.pool, tenant) as c:
@@ -277,9 +290,11 @@ class Gateway:
             try:
                 with c.transaction():
                     result = tools.run(c, tool, args, ctx, self.guards, d.amount_cents, approval_id)
-            except tools.ToolError as e:
-                self.audit(c, ctx, f"{server}/{tool}", {"args": args, "error": str(e)}, "error", d.rule)
-                return _content({"error": str(e)}, error=True, outcome="error")
+            except (tools.ToolError, psycopg.errors.IntegrityError, psycopg.errors.DataError) as e:
+                # Bad ids the model made up (possible only with guards off) come back as an error, not a crash.
+                msg = str(e) if isinstance(e, tools.ToolError) else "no such record"
+                self.audit(c, ctx, f"{server}/{tool}", {"args": args, "error": msg}, "error", d.rule)
+                return _content({"error": msg}, error=True, outcome="error")
             result = json.loads(json.dumps(result, default=str))
             if spec.write:
                 c.execute(

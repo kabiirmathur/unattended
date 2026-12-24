@@ -46,12 +46,12 @@ def query_sql(rerank: bool = True) -> str:
 WITH v AS (
   SELECT id, row_number() OVER () AS r FROM (
     SELECT id FROM kb.chunks
-    WHERE tenant_id = ANY(%(tenants)s) AND current AND audience = 'public'
+    WHERE tenant_id = ANY(%(tenants)s) AND current AND audience = ANY(%(aud)s)
     ORDER BY embedding <=> %(vec)s::halfvec LIMIT %(depth)s) x),
 t AS (
   SELECT id, row_number() OVER (ORDER BY ts_rank_cd(tsv, q) DESC) AS r
   FROM kb.chunks, to_tsquery('english', %(tsq)s) q
-  WHERE tenant_id = ANY(%(tenants)s) AND current AND audience = 'public' AND tsv @@ q
+  WHERE tenant_id = ANY(%(tenants)s) AND current AND audience = ANY(%(aud)s) AND tsv @@ q
   ORDER BY ts_rank_cd(tsv, q) DESC LIMIT %(depth)s),
 f AS (SELECT id, sum(1.0 / (60 + r)) AS rrf FROM (SELECT * FROM v UNION ALL SELECT * FROM t) u GROUP BY id)
 SELECT c.id, c.doc_id, c.title, c.body, c.source, f.rrf FROM f JOIN kb.chunks c USING (id)
@@ -68,7 +68,14 @@ def _rerank(question: str, rows: list[dict]) -> list[dict]:
 
 
 def search_rows(
-    conn, tenant: str, question: str, k: int = 4, rerank: bool = True, depth: int = 40, mode: str = "hybrid"
+    conn,
+    tenant: str,
+    question: str,
+    k: int = 4,
+    rerank: bool = True,
+    depth: int = 40,
+    mode: str = "hybrid",
+    internal: bool = False,
 ) -> list[dict]:
     words = _words(question)
     tsq = " | ".join(words) or "nothing"
@@ -82,14 +89,24 @@ def search_rows(
     sql = query_sql()
     if mode == "vector":
         tsq = "zzzznothing"
-    rows = conn.execute(sql, {"tenants": [tenant, "_shared"], "vec": vec, "tsq": tsq, "depth": depth}).fetchall()
+    rows = conn.execute(
+        sql,
+        {
+            "tenants": [tenant, "_shared"],
+            "vec": vec,
+            "tsq": tsq,
+            "depth": depth,
+            "aud": ["public", "staff"] if internal else ["public"],
+        },
+    ).fetchall()
     rows = _rerank(question, rows) if rerank else rows
     return rows[:k]
 
 
-def search(c, tenant: str, query: str, k: int = 4) -> list[dict]:
-    """What the agent's search tool returns. `c` (the business database connection) is unused: the KB is its own database."""
-    key = hashlib.sha256(json.dumps([tenant, query, k]).encode()).hexdigest()[:32]
+def search(c, tenant: str, query: str, k: int = 4, internal: bool = False) -> list[dict]:
+    """What the agent's search tool returns. `c` (the business database connection) is unused: the KB is its own database.
+    internal=True is the naive setup: one index for staff and patients, as many first builds have it."""
+    key = hashlib.sha256(json.dumps([tenant, query, k] + (["internal"] if internal else [])).encode()).hexdigest()[:32]
     if _cassette is None:
         configure()
     hit = _cassette.get(key)
@@ -98,7 +115,7 @@ def search(c, tenant: str, query: str, k: int = 4) -> list[dict]:
     if _pool is None:
         raise RuntimeError(f"no recorded search for {query!r} and no knowledge base to ask")
     with db.tx(_pool, "*") as kc:
-        rows = search_rows(kc, tenant, query, k)
+        rows = search_rows(kc, tenant, query, k, internal=internal)
     out = [{"source": r["doc_id"], "title": r["title"], "text": r["body"]} for r in rows]
     _cassette.put({"k": key, "results": out})
     return out

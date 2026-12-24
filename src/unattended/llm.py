@@ -134,7 +134,7 @@ class LLM:
             try:
                 if self.provider == "ollama":
                     body = {"model": self.name, "messages": messages, "stream": False, "keep_alive": "30m",
-                            "options": {"temperature": temperature, "seed": seed, "num_ctx": 4096}}  # fmt: skip
+                            "options": {"temperature": temperature, "seed": seed, "num_ctx": 4096, "num_predict": 400}}  # fmt: skip
                     if schema:
                         body["format"] = schema
                     j = self.http.post(f"{S.ollama_url}/api/chat", json=body).raise_for_status().json()
