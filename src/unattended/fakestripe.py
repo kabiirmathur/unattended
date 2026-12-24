@@ -8,7 +8,7 @@ It is driven by the real `stripe` Python library, so the client code is the same
 It is also the ledger we trust: the crash tests count refunds here, not in our own database.
 
 Faults (POST /_fault): `lose` answers (the change is committed, then the reply never arrives), `fail` before
-committing, and added latency.
+committing, `decline` the next cards, and added latency.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def make_app(path: str) -> FastAPI:
         """
     )
     app = FastAPI()
-    faults = {"lose": 0, "fail": 0, "latency_ms": 0, "lose_rate": 0.0, "clock_skew_s": 0}
+    faults = {"lose": 0, "fail": 0, "latency_ms": 0, "lose_rate": 0.0, "clock_skew_s": 0, "decline": 0}
     lock = asyncio.Lock()
 
     def clock() -> float:
@@ -119,6 +119,9 @@ def make_app(path: str) -> FastAPI:
         amount = int(p.get("amount", 0))
         if amount <= 0:
             return 400, {"error": {"type": "invalid_request_error", "message": "amount must be positive"}}
+        if faults["decline"] > 0:
+            faults["decline"] -= 1
+            return 402, {"error": {"type": "card_error", "code": "card_declined", "message": "Your card was declined."}}
         pid = "pi_" + secrets.token_hex(12)
         db.execute("INSERT INTO pis VALUES (?,?,?,?,?)", (ns, pid, amount, json.dumps(p.get("metadata", {})), clock()))
         return 200, {"id": pid, "object": "payment_intent", "amount": amount, "amount_received": amount, "currency": p.get("currency", "usd"),

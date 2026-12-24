@@ -71,3 +71,26 @@ def test_deposit_retried_after_key_expiry_is_looked_up_not_charged_again(world_d
         g.pool.close()
         g.review.close()
         w.pool.close()
+
+
+def test_a_declined_card_fails_that_deposit_and_the_worker_carries_on(world_db, stripe):
+    w = Worker(world_db, Provider(stripe.ns(world_db)), "t")
+    try:
+        with db.admin(world_db) as c:  # two seeded deposits, put back in the queue as if never sent
+            c.execute(
+                """UPDATE app.outbox SET status = 'pending', locked_until = NULL, created_at = now()
+                   WHERE id IN (SELECT id FROM app.outbox WHERE kind = 'charge' ORDER BY id LIMIT 2)"""
+            )
+        stripe.fault(decline=1)
+        assert w.step() and w.step()
+        with db.admin(world_db) as c:
+            rows = c.execute(
+                """SELECT o.status, o.last_error, p.status AS payment FROM app.outbox o JOIN app.payments p ON p.id = o.ref_id
+                   WHERE o.kind = 'charge' ORDER BY o.id LIMIT 2"""
+            ).fetchall()
+        assert (rows[0]["status"], rows[0]["payment"]) == ("dead", "failed")
+        assert "card_declined" in rows[0]["last_error"]
+        assert (rows[1]["status"], rows[1]["payment"]) == ("done", "succeeded")
+    finally:
+        stripe.fault(decline=0)
+        w.pool.close()

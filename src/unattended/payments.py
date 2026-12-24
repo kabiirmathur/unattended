@@ -55,7 +55,7 @@ class Provider:
             key = f"{key}-{os.urandom(4).hex()}"
         try:
             return fn(params, {"idempotency_key": key})
-        except stripe.InvalidRequestError as e:
+        except (stripe.InvalidRequestError, stripe.CardError) as e:
             raise Permanent(f"{e.code}: {e.user_message or e}")
         except stripe.IdempotencyError as e:
             raise Permanent(f"idempotency: {e}")
