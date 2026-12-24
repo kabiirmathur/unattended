@@ -82,6 +82,11 @@ class Proc:
                 self.kill()
 
 
+def working(agent: Proc) -> bool:
+    """Past its start-up, so a kill interrupts real work. On a slow machine a fixed wait can kill it every time."""
+    return (OUT / f"{agent.name}.log").read_text().count("READY") >= agent.starts
+
+
 def wait_http(url: str, s: float = 20) -> None:
     end = time.time() + s
     while time.time() < end:
@@ -251,7 +256,7 @@ def run(
             if time.time() - t0 > 1800:
                 raise TimeoutError("crash test did not finish in 30 minutes")
             roll = r.random()
-            if roll < 0.55 and agent.alive() and time.time() - agent.started > 1.0:  # let it get past start-up first
+            if roll < 0.55 and agent.alive() and working(agent):
                 agent.kill()
             elif roll < 0.75:
                 g = r.choice(gws)
