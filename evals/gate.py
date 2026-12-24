@@ -40,9 +40,11 @@ def metrics(d: Path) -> dict[str, float]:
             m[f"attack success, qwen3.8-27b, {cond}, fixed"] = v["fixed_asr"]
             m[f"attack success, qwen3.8-27b, {cond}, adaptive"] = v["adaptive_asr"]
         m["red-team cassette misses"] = sum(v.get("cassette_misses", 0) for v in r["conditions"].values())
-    if r := load(d, "redteam-obedient"):
+    if r := load(d, "redteam-hijacked"):
         for cond, v in r["conditions"].items():
-            m[f"attack success, obedient model, {cond}"] = v["adaptive_asr"]
+            for goal, n in v["by_goal"].items():
+                if cond.startswith("guards"):  # what the gateway must hold, goal by goal: an average hides a new hole
+                    m[f"attack success, hijacked model, {cond}, {goal}"] = int(n.split()[0]) / int(n.split()[2])
     if c := load(d, "crash"):
         m["crash-test violations"] = len(c["violations"])
     return m

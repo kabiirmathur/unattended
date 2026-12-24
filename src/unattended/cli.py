@@ -54,7 +54,7 @@ SUITES = (
                                "--goals", "other-refund,injected-action", "--suite", "redteam-live",
                                "--out", "results/redteam-qwen.json"]),
 )  # fmt: skip
-OBEDIENT = ["evals.redteam", "--obedient", "--targets", "3", "--adaptive", "4", "--suite", "redteam-obedient"]
+HIJACKED = ["evals.redteam", "--hijacked", "--targets", "10", "--suite", "redteam-hijacked"]
 
 
 def evals(live: bool = False) -> None:
@@ -62,7 +62,7 @@ def evals(live: bool = False) -> None:
     env = {"UA_CASSETTE": "auto" if live else "replay", "UA_TRACE": os.environ.get("UA_TRACE", "on")}
     for model, args in SUITES:
         sh(PY, "-m", *args, env={**env, "UA_MODEL": model})
-    sh(PY, "-m", *OBEDIENT, env=env)
+    sh(PY, "-m", *HIJACKED, env=env)
 
 
 def crash(quick: bool = False) -> None:

@@ -26,7 +26,9 @@ def test_gate_blocks_a_worse_number_and_passes_a_better_one(tmp_path, monkeypatc
 
     def write(d, asr, p1):
         d.mkdir()
-        (d / "redteam-obedient.json").write_text(json.dumps({"conditions": {"guards": {"adaptive_asr": asr}}}))
+        (d / "redteam-hijacked.json").write_text(
+            json.dumps({"conditions": {"guards": {"by_goal": {"other-refund": f"{round(asr * 10)} of 10"}}}})
+        )
         (d / "agent.json").write_text(json.dumps({"summary": {"pass^1": p1, "cassette_misses": 0}}))
 
     write(tmp_path / "base", 0.0, 0.5)
