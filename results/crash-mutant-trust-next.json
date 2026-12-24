@@ -1,0 +1,42 @@
+{
+ "violations": [
+  "B-500212: refunded 0, expected 1000 (needs person False, staff yes True)",
+  "B-100023: refunded 0, expected 8000 (needs person True, staff yes True)",
+  "B-500205: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-300118: refunded 0, expected 3000 (needs person False, staff yes True)"
+ ],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 0,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 30,
+ "refunds_in_ledger": 84,
+ "charges_in_ledger": 345,
+ "expected_cancellations": 99,
+ "wrong_outcomes": {
+  "cancel not done": 5,
+  "refund missing": 4
+ },
+ "audit_events": 751,
+ "conversations_finished": 189,
+ "seconds": 163,
+ "conversations": 189,
+ "kills": {
+  "agent": 41,
+  "gateway": 68,
+  "payments_self_killed": 119
+ },
+ "processor_calls": 1196,
+ "processor_replays": 296,
+ "mutant": "trust-next",
+ "settings": {
+  "seed": 3,
+  "kill_s": 0.8,
+  "lose_rate": 0.1,
+  "crash_rate": 0.3,
+  "n_cancel": 120,
+  "n_races": 30
+ },
+ "turns_resumed_after_a_crash": 48,
+ "steps_retried_after_gateway_errors": 1
+}

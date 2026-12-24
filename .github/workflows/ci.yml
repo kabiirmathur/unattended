@@ -49,7 +49,7 @@ jobs:
       - name: Baseline from main
         run: |
           mkdir -p base-results
-          for f in agent redteam redteam-obedient crash; do git show origin/main:results/$f.json > base-results/$f.json 2>/dev/null || rm -f base-results/$f.json; done
+          for f in agent-groq agent-groq-20b redteam-qwen redteam-obedient crash; do git show origin/main:results/$f.json > base-results/$f.json 2>/dev/null || rm -f base-results/$f.json; done
       - name: Agent eval and red-team (replayed)
         run: .venv/bin/unattended evals
       - name: Crash test (short)

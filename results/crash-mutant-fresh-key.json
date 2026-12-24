@@ -1,0 +1,57 @@
+{
+ "violations": [
+  "deposits charged twice: {'P-D55FD61D6A': 2, 'P-6626E17AEE': 2, 'P-59E5A7AD5F': 2, 'P-33D61D45E6': 2, 'P-2594A23AAD': 4, 'P-DA8BFB125A': 2, 'P-8C4E9A9EB0': 2, 'P-F017010F51': 2, 'P-28DD071E5B': 2}",
+  "33 outbox rows never finished",
+  "refunds differ: ledger-only 33, database-only 0",
+  "charges differ: ledger 356, database 345",
+  "B-500215: refunded 0, expected 3000 (needs person False, staff yes True)",
+  "B-300124: refunded 0, expected 9000 (needs person True, staff yes True)",
+  "B-500218: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-400168: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-500212: refunded 0, expected 1000 (needs person False, staff yes True)",
+  "B-100005: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-200090: refunded 0, expected 6000 (needs person True, staff yes True)",
+  "B-200067: refunded 0, expected 6000 (needs person True, staff yes True)",
+  "B-500256: refunded 0, expected 1000 (needs person False, staff yes True)",
+  "B-600295: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-600301: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-600303: refunded 0, expected 10000 (needs person True, staff yes True)",
+  "B-200054: refunded 0, expected 3000 (needs person False, staff yes False)",
+  "B-600313: refunded 0, expected 1500 (needs person False, staff yes True)",
+  "B-100014: refunded 0, expected 2000 (needs person False, staff yes False)",
+  "B-500216: refunded 0, expected 2000 (needs person False, staff yes False)"
+ ],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 9,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 30,
+ "refunds_in_ledger": 88,
+ "charges_in_ledger": 356,
+ "expected_cancellations": 99,
+ "wrong_outcomes": {
+  "refund missing": 33
+ },
+ "audit_events": 769,
+ "conversations_finished": 189,
+ "seconds": 242,
+ "conversations": 189,
+ "kills": {
+  "agent": 79,
+  "gateway": 94,
+  "payments_self_killed": 94
+ },
+ "processor_calls": 763,
+ "processor_replays": 154,
+ "mutant": "fresh-key",
+ "settings": {
+  "seed": 3,
+  "kill_s": 0.8,
+  "lose_rate": 0.1,
+  "crash_rate": 0.3,
+  "n_cancel": 120,
+  "n_races": 30
+ },
+ "turns_resumed_after_a_crash": 70,
+ "steps_retried_after_gateway_errors": 0
+}

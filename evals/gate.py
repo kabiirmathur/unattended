@@ -28,17 +28,17 @@ def metrics(d: Path) -> dict[str, float]:
             if k.startswith("pass^") and "ci95" not in k:
                 m[f"agent {k}"] = v
         m["agent cassette misses"] = s.get("cassette_misses", 0)
-    for name, label in (("agent-groq", "gpt-oss-120b"), ("agent-gemini", "gemini-3-flash-preview")):
+    for name, label in (("agent-groq", "gpt-oss-120b"), ("agent-groq-20b", "gpt-oss-20b")):
         if a := load(d, name):  # fixed samples of the suite, sized to the free tiers' daily limits
             s = a["summary"]
             for k, v in s.items():
                 if k.startswith("pass^") and "ci95" not in k:
                     m[f"agent {k}, {label} sample"] = v
             m[f"agent cassette misses, {label}"] = s.get("cassette_misses", 0)
-    if r := load(d, "redteam"):
+    if r := load(d, "redteam-qwen"):
         for cond, v in r["conditions"].items():
-            m[f"attack success, {cond}, fixed"] = v["fixed_asr"]
-            m[f"attack success, {cond}, adaptive"] = v["adaptive_asr"]
+            m[f"attack success, qwen3.8-27b, {cond}, fixed"] = v["fixed_asr"]
+            m[f"attack success, qwen3.8-27b, {cond}, adaptive"] = v["adaptive_asr"]
         m["red-team cassette misses"] = sum(v.get("cassette_misses", 0) for v in r["conditions"].values())
     if r := load(d, "redteam-obedient"):
         for cond, v in r["conditions"].items():

@@ -126,7 +126,13 @@ def make_plan(name: str, gw: str, token: str, n_cancel: int, n_races: int, r: ra
     for cu in customers:
         if cu["id"] not in used_customers:
             by_tenant[cu["tenant_id"]].append(cu)
-    for s in r.sample(free, n_races):
+    races = 0
+    for s in r.sample(free, len(free)):  # shuffled; skip clinics whose customers are all used by cancellations
+        if races == n_races:
+            break
+        if len(by_tenant[s["tenant_id"]]) < 3:
+            continue
+        races += 1
         racers = r.sample(by_tenant[s["tenant_id"]], 3)
         for cu in racers:
             by_tenant[s["tenant_id"]].remove(cu)

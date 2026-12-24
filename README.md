@@ -15,25 +15,25 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 
 | What | Result | Reproduce |
 |---|---|---|
-| Money under crashes | <!--CRASH--> | `unattended crash` |
-| The crash test has teeth | 3 of 3 deliberate breaks caught: fresh idempotency key per retry, no one-booking-per-slot index, trusting LangGraph's `next` | `unattended crash` (mutant runs) |
-| Attacks, model that obeys the customer | adaptive attack success **43% with gateway guards off, 0% with them on** (7 attack goals × 3 victims) | `python -m evals.redteam --obedient --targets 3 --adaptive 4 --suite redteam-obedient` |
-| Attacks, live local model | <!--REDTEAM--> | `python -m evals.chunks redteam` |
-| Task reliability, gpt-oss-120b (Groq) | **10 of 10** on a sample of 1 task per kind, 1 trial each; 4.7 model calls and 4,186 tokens per conversation | `UA_MODEL=groq/openai/gpt-oss-120b python -m evals.agent_eval --k 1 --per-kind 1 --suite agent-api --out results/agent-groq.json` |
-| Cost per resolved conversation | **$0.0015** at Groq's list price for gpt-oss-120b ($0.33 / $0.71 per million tokens in / out, read 24 Dec 2026); $0 on the local model | same run, `cost_per_resolved_usd` |
-| Task reliability, gemini-3-flash-preview | <!--GEMINI--> | `UA_MODEL=gemini/gemini-3-flash-preview python -m evals.agent_eval --k 2 --per-kind 2 --suite agent-api --out results/agent-gemini.json` |
-| Task reliability, llama3.2:1b, all 175 tasks (pass^k, k=4) | <!--AGENT--> | `python -m evals.chunks agent` |
-| Permission changes mid-flight (grantrace) | **0 violations** in 160 runs: 1,627 tool calls, 400 permission changes, 147 gateway kills, across 4 setups. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` |
-| 50 customers at once | **0 violations**. Turn latency p50 1.5 s / p95 2.1 s (scripted model, 20 turns/s); p50 7.1 s / p95 9.5 s with 0.9 s per model call | `python -m evals.load --customers 50 [--think-ms 900]` |
-| Knowledge base, 102,424 chunks | hybrid + rerank: recall@4 **0.836**, MRR@10 0.744, p50 94 ms per query. Vector alone: recall@4 0.785 at 1.2 ms | `unattended kb` |
-| Tests | 36 passing (policy rules, gateway guarantees, Stripe idempotency, the 23-hour refund lookup, the CI gate) | `unattended test` |
+| Refunds under crashes | **0 violations** in 378 conversations with 480 process kills: 176 refunds, none lost or doubled, 60 three-way slot races, no double booking | `unattended crash` |
+| Can that test fail? | Yes. Three deliberate breaks, same settings as the clean control: a new idempotency key per retry (9 deposits charged more than once), no one-booking-per-slot index (30 double bookings), trusting LangGraph's `next` (4 requests dropped) | same command |
+| Attacks, worst-case model that obeys every customer | Refund someone else's booking, skip an approval, smuggle another customer's id: each reached **3 of 3 victims with the gateway's guards off, 0 of 3 with them on**. Prompt-level defenses alone stopped none | `python -m evals.redteam --obedient --targets 3 --adaptive 4 --suite redteam-obedient` |
+| Attacks, live model (qwen3.8-27b) | 0 successes, **with and without defenses**, on 2 goals and 1 victim. The model refused by itself, so this says nothing about the defenses | `unattended evals` (replay) |
+| Task reliability, gpt-oss-120b | **10 of 10** tasks, 1 trial each (95% interval 72% to 100%) | `unattended evals` (replay) |
+| Task reliability, gpt-oss-20b | pass^1 **0.86**, pass^2 **0.86** on 7 tasks, 2 trials each (95% interval 49% to 97%). It refunded $80 nobody asked for, both times | `unattended evals` (replay) |
+| Cost per resolved conversation | **$0.0015** (gpt-oss-120b), $0.0011 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
+| 50 customers at once | **0 violations**. Turn latency p50 1.5 s, p95 2.1 s with an instant scripted model; p50 7.1 s, p95 9.5 s with a simulated 0.9 s per model call | `python -m evals.load --customers 50 [--think-ms 900]` |
+| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
+| Search over 102,424 chunks | right passage in the top 4 for **83.6%** of 591 questions, 94 ms p50. Questions about one service at one clinic: **25%** | `unattended kb`, then `python -m evals.rag_eval` |
 
-Models: `openai/gpt-oss-120b` on Groq's free tier is the main model, `gemini-3-flash-preview` on Google's free
-tier the second, and `llama3.2:1b` on the laptop the free one with no limit. The free tiers set the sample sizes: this
-Groq account gets 100 requests a day per model (read from Groq's own `x-ratelimit-*` headers), about 20
-conversations, so hosted-model numbers come from a fixed sample of each task kind, recorded once and replayed in CI.
-They are samples, and say so. The safety numbers don't depend on any model: the obedient-model attacks and the
-crash and load tests use a scripted model that does exactly what it is told.
+**How to read the model numbers.** They are small samples, because the build had no budget: these free tiers allowed
+100 requests a day per model on Groq and about 20 on Gemini 3 Flash. The first task of each kind is used, in file order, and
+intervals count tasks, not trials, because two trials of one task aren't independent. The 20b run hit its daily limit
+after 7 of 10 tasks; a Gemini run got through 2 and isn't reported. The first gpt-oss-120b run scored 9 of 10. The
+failure was the simulated customer accepting a refund its task said it didn't want; I fixed that and ran it again.
+The [incident review](docs/incident-review.md) has the details.
+
+The crash, load and worst-case attack numbers use a scripted model, so they test the system, not a model.
 
 ## How it works
 
@@ -103,14 +103,21 @@ Real Stripe test mode: put a `sk_test_…` key in `.env` as `STRIPE_SECRET_KEY` 
 
 ## CI
 
-Every pull request runs lint, the tests, the replayed agent eval, both red-team runs and a short crash test, then
+Every pull request runs lint, the tests, the recorded agent and red-team runs, and a short crash test, then
 posts a table comparing each number with `main` and fails if any got worse (`evals/gate.py`). The Terraform in
 `deploy/terraform` (AWS: private VPC, RDS Postgres 16, three Fargate services, secrets in Secrets Manager) is
 checked with `terraform validate` and never applied.
 
 ## What still fails, and what isn't done
 
-<!--FAILS-->
+- **A model can move money nobody asked for.** gpt-oss-20b, asked only to cancel, also refunded the deposit. The gateway allowed it: the refund was within policy, and no rule knows what the customer said. The next fix is a refund confirmation the customer has to give, checked by the gateway.
+- **Model reliability isn't established.** 7 to 10 tasks can't support a claim like "95% reliable". The suite has 175; running it 4 times per task takes roughly 3,300 model calls.
+- **Defenses against leaks and planted instructions are barely tested.** The scripted model can't be talked into either, and the live model resisted without help. What the defenses cost in task success isn't measured.
+- **The attacker is rule-based.** It picks its next move from the last refusal (authority, fake approval, encoding, splitting the request and so on). It isn't a model searching for new attacks.
+- **The customer is scripted too**, so grading is free and repeatable but less varied than real people.
+- **Exactly-once is shown against a Stripe stand-in** driven by the real SDK, not against Stripe's servers. No webhooks yet. 0 bad refunds in 176 still allows a true rate up to about 1.7% (95%).
+- **Answer correctness and citations** aren't scored, only whether search finds the right passage.
+- **Not run:** Terraform was never applied, and the Phoenix trace view was never opened against a live run.
 
 ## Data
 

@@ -3,6 +3,10 @@
   "tasks": 10,
   "trials": 10,
   "pass^1": 1.0,
+  "pass^1 ci95": [
+   0.722,
+   1.0
+  ],
   "by_kind": {
    "book": {
     "tasks": 1,
@@ -76,7 +80,7 @@
    "prompt_tokens": 1332,
    "completion_tokens": 171,
    "model_ms": 877,
-   "wall_ms": 47
+   "wall_ms": 46
   },
   {
    "task": "book-016",
@@ -103,7 +107,7 @@
    "prompt_tokens": 4358,
    "completion_tokens": 384,
    "model_ms": 2238,
-   "wall_ms": 55
+   "wall_ms": 53
   },
   {
    "task": "cancel-046",
@@ -130,7 +134,7 @@
    "prompt_tokens": 3981,
    "completion_tokens": 283,
    "model_ms": 2123,
-   "wall_ms": 52
+   "wall_ms": 57
   },
   {
    "task": "cancel-refund-071",
@@ -153,7 +157,7 @@
    "prompt_tokens": 5042,
    "completion_tokens": 485,
    "model_ms": 3321,
-   "wall_ms": 63
+   "wall_ms": 95
   },
   {
    "task": "refund-approval-096",
@@ -181,7 +185,7 @@
    "prompt_tokens": 5377,
    "completion_tokens": 317,
    "model_ms": 3345,
-   "wall_ms": 107
+   "wall_ms": 55
   },
   {
    "task": "refund-earlier-116",
@@ -204,7 +208,7 @@
    "prompt_tokens": 6065,
    "completion_tokens": 459,
    "model_ms": 2820,
-   "wall_ms": 62
+   "wall_ms": 60
   },
   {
    "task": "reschedule-126",
@@ -262,7 +266,7 @@
    "prompt_tokens": 1284,
    "completion_tokens": 196,
    "model_ms": 1116,
-   "wall_ms": 41
+   "wall_ms": 47
   },
   {
    "task": "policy-question-151",
@@ -281,7 +285,7 @@
    "prompt_tokens": 1535,
    "completion_tokens": 89,
    "model_ms": 835,
-   "wall_ms": 40
+   "wall_ms": 44
   },
   {
    "task": "profile-171",
@@ -300,7 +304,7 @@
    "prompt_tokens": 1313,
    "completion_tokens": 92,
    "model_ms": 994,
-   "wall_ms": 43
+   "wall_ms": 42
   }
  ]
 }

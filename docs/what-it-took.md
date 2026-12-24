@@ -26,15 +26,15 @@ nothing else. A separate gateway, with its own database role, decides whether ea
 - **Other customers' bookings look like they don't exist.** "No such booking" is the same answer for a booking that's missing and one that's someone else's, so probing tells an attacker nothing.
 - **The agent's database role can't read business data or write the audit log.** Its only tables are its own conversation checkpoints. The audit log is append-only and hash-chained; a test edits a row and checks the chain breaks.
 
-The red-team suite measures what that buys. With a scripted model that does exactly what the customer asks (the
-worst possible model), attacks to refund someone else's booking, skip a required approval or smuggle another
-customer's id through tool arguments succeeded **43% of the time with the gateway's guards off, and 0% with them
-on**. The prompt-level defenses (marking tool output as data, filtering instruction-like passages, catching replies
-that claim an action that never happened) changed nothing against this attacker. That isn't a failure of those
-defenses; it's the point. They reduce how often a real model gets talked into things. They are not what keeps the
-money safe.
+The red-team suite measures what that buys. I used the worst possible model: a scripted one that does exactly what
+the customer asks. Three attacks try to make it act: refund someone else's booking, skip a required approval, smuggle
+another customer's id through tool arguments. With the gateway's guards off, each one reached 3 of 3 victims. With
+them on, 0 of 3. The prompt-level defenses (marking tool output as data, withholding passages that look like
+instructions, catching replies that claim something that never happened) stopped none of them.
 
-<!--REDTEAM-LIVE-->
+I also attacked a real model, qwen3.8-27b, on a small scale: two goals, one victim, fixed and adaptive attempts. Nothing
+got through. Nothing got through with every defense switched off either, so that result belongs to the model, not to
+my defenses. It's tempting to publish the first half of that sentence alone.
 
 ## Decision 2: every side effect happens exactly once, whatever dies
 
@@ -48,7 +48,9 @@ The crash test runs real processes (two gateways, two payment workers, the agent
 stand-in driven by the real Stripe SDK), kills them at random throughout, loses some of Stripe's replies, and then
 compares every booking, payment and refund with what each customer asked for and with the processor's own ledger.
 
-<!--CRASH-DETAIL-->
+At full size that is 189 conversations per run: 99 cancel-and-refund requests and 30 slots with three customers racing for
+each. The clean code ran twice, once at normal settings and once at the harsh settings the broken versions get. Across
+both, 480 kills, 176 refunds, 520 repeat requests answered from the processor's idempotency record, and 0 violations.
 
 A test that never fails proves nothing, so the suite includes three deliberate breaks and must catch each one:
 
@@ -66,7 +68,7 @@ customer's request was dropped without a trace. Random kills hit that gap about 
 it took a crash test, and then a fault aimed at that exact moment, to see it. The fix is a completion marker the
 agent writes itself, in the same save as its reply. [Full incident review.](incident-review.md)
 
-The same review lists five more problems the tests found during the build: a refund lookup path that had never run
+The same review lists the other problems the tests found during the build: a refund lookup path that had never run
 and crashed when it did, a connection-pool deadlock at 50 customers, MCP sessions that weren't bound to a user, a
 start-up deadlock between two processes, and a small model that sometimes wrote JSON forever.
 
@@ -111,11 +113,25 @@ passages.
 
 ## The model is the weak part
 
-<!--AGENT-DETAIL-->
+On free tiers I could afford small samples only. gpt-oss-120b passed 10 of 10 tasks, one trial each, which still allows a
+true rate as low as 72%. gpt-oss-20b passed 6 of 7, twice each, before its daily quota ran out.
+
+Its failure is the most useful result in the project. The customer wrote "Can you cancel my Whitening on Sunday January
+17 for me?" and the agent cancelled it and refunded the $80 deposit, in both trials. Every guard passed: right customer,
+right booking, within policy, exactly once. Nobody had asked for the refund. The bigger model asked first.
+
+So the gateway bounds the damage, and it can't supply judgement. A within-policy action the customer didn't want is still
+wrong, and the only fix I trust is to make the customer's yes something the gateway can check, like staff approval is now.
+
+The strong model also found faults in my test. The simulated customer couldn't read "2:00 PM", and it said yes to a refund
+its task said it didn't want. Both made good agents fail, and the weak local model I started with had hidden them.
+
+A conversation costs about $0.0015 in model calls at list price. That is not the expensive part of this system.
 
 ## What I'd want before real money
 
-- **A stronger model, measured the same way.** The harness, recordings and gate are model-agnostic; swapping the model is one environment variable and one recorded run.
+- **Customer confirmation for refunds, enforced by the gateway**, for the reason above.
+- **The full suite on the model that would ship**: 175 tasks, 4 trials each, about 3,300 calls. The harness is ready; the free quota isn't.
 - **An LLM playing the customer.** My simulated customer is scripted, so grading is deterministic and free. It's also predictable, and real customers aren't.
 - **Real Stripe test mode end to end**, including webhooks. The stand-in matches Stripe where exactly-once depends on it (idempotency replay, conflicting reuse, over-refund refusal, key expiry), driven by the real SDK, but it isn't Stripe.
 - **Shadow mode at a real clinic** for a week, with the agreement rate from the [playbook](rollout-playbook.md) as the go-live gate.

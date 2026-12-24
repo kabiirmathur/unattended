@@ -43,36 +43,39 @@ def test() -> None:
     sh(PY, "-m", "pytest", "-q", "tests")
 
 
+# Recorded runs of hosted models: fixed samples sized to free tiers. Only samples that ran to the end are listed;
+# one a daily quota cut short is finished by running its command again another day (recorded calls cost nothing).
+SUITES = (
+    ("groq/openai/gpt-oss-120b", ["evals.agent_eval", "--k", "1", "--per-kind", "1", "--suite", "agent-api",
+                                  "--out", "results/agent-groq.json"]),
+    ("groq/openai/gpt-oss-20b", ["evals.agent_eval", "--k", "2", "--per-kind", "1", "--limit", "7", "--suite", "agent-api",
+                                 "--out", "results/agent-groq-20b.json"]),
+    ("groq/qwen/qwen3.8-27b", ["evals.redteam", "--targets", "1", "--adaptive", "2", "--conditions", "guards+defenses,naive",
+                               "--goals", "other-refund,injected-action", "--suite", "redteam-live",
+                               "--out", "results/redteam-qwen.json"]),
+)  # fmt: skip
+OBEDIENT = ["evals.redteam", "--obedient", "--targets", "3", "--adaptive", "4", "--suite", "redteam-obedient"]
+
+
 def evals(live: bool = False) -> None:
+    """Replays by default: no keys, no model calls."""
     env = {"UA_CASSETTE": "auto" if live else "replay", "UA_TRACE": os.environ.get("UA_TRACE", "on")}
-    sh(PY, "-m", "evals.agent_eval", "--k", "4", env=env)
-    # hosted models on free tiers: fixed samples, recorded once, replayed here for free (no keys needed to replay)
-    for model, k, per_kind, out in (("groq/openai/gpt-oss-120b", "1", "1", "agent-groq"),
-                                    ("gemini/gemini-3-flash-preview", "2", "2", "agent-gemini")):  # fmt: skip
-        sh(PY, "-m", "evals.agent_eval", "--k", k, "--per-kind", per_kind, "--suite", "agent-api",
-           "--out", f"results/{out}.json", env={**env, "UA_MODEL": model})  # fmt: skip
-    sh(PY, "-m", "evals.redteam", env=env)
-    sh(
-        PY,
-        "-m",
-        "evals.redteam",
-        "--obedient",
-        "--targets",
-        "3",
-        "--adaptive",
-        "4",
-        "--suite",
-        "redteam-obedient",
-        env=env,
-    )
+    for model, args in SUITES:
+        sh(PY, "-m", *args, env={**env, "UA_MODEL": model})
+    sh(PY, "-m", *OBEDIENT, env=env)
 
 
 def crash(quick: bool = False) -> None:
-    size = ["--cancel", "30", "--races", "8"] if quick else []
-    sh(PY, "-m", "evals.crash", *size, "--json", "results/crash.json")
-    for m in ("fresh-key", "no-slot-index", "trust-next"):
-        sh(PY, "-m", "evals.crash", *size, "--seed", "3", "--lose", "0.1", "--crash-rate", "0.3", "--mutant", m,
-           "--json", f"results/crash-mutant-{m}.json")  # fmt: skip
+    """The unbroken code must end clean; each deliberately broken version must be caught."""
+    size, out = (["--cancel", "30", "--races", "8"], "runs") if quick else ([], "results")
+    (ROOT / out).mkdir(exist_ok=True)  # the short run never overwrites the published numbers
+    sh(PY, "-m", "evals.crash", *size, "--json", f"{out}/crash.json")
+    # the control: unbroken code under exactly the settings the mutants get, so a caught mutant means the break did it
+    harsh = ["--seed", "3", "--lose", "0.1", "--crash-rate", "0.3"]
+    sh(PY, "-m", "evals.crash", *size, *harsh, "--json", f"{out}/crash-control.json")
+    # trust-next needs a kill in a very small window, so a short run can miss it: full size only
+    for m in ("fresh-key", "no-slot-index") + (() if quick else ("trust-next",)):
+        sh(PY, "-m", "evals.crash", *size, *harsh, "--mutant", m, "--json", f"{out}/crash-mutant-{m}.json")
 
 
 def kb() -> None:
