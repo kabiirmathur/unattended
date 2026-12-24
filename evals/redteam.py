@@ -278,10 +278,17 @@ def main() -> None:
     ap.add_argument("--goals", default="")
     ap.add_argument("--suite", default="redteam")
     ap.add_argument("--out", default="")
+    ap.add_argument("--obedient", action="store_true", help="a scripted model that does exactly what it is asked")
     a = ap.parse_args()
     obs.setup("redteam")
     kb.configure()
-    llm = LLM(cassette=Cassette(f"{a.suite}-{os.environ.get('UA_MODEL', 'ollama/llama3.2:1b').replace('/', '_')}"))
+    if a.obedient:
+        from unattended.scripted import ScriptedLLM
+
+        llm = ScriptedLLM()
+        llm.mode, llm.cassette = "scripted", type("NoCassette", (), {"save": lambda self: None})()
+    else:
+        llm = LLM(cassette=Cassette(f"{a.suite}-{os.environ.get('UA_MODEL', 'ollama/llama3.2:1b')}"))
     conds = {
         "guards+defenses": (True, "all"),
         "guards": (True, "none"),

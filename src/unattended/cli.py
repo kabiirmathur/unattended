@@ -47,6 +47,19 @@ def evals(live: bool = False) -> None:
     env = {"UA_CASSETTE": "auto" if live else "replay", "UA_TRACE": os.environ.get("UA_TRACE", "on")}
     sh(PY, "-m", "evals.agent_eval", "--k", "4", env=env)
     sh(PY, "-m", "evals.redteam", env=env)
+    sh(
+        PY,
+        "-m",
+        "evals.redteam",
+        "--obedient",
+        "--targets",
+        "3",
+        "--adaptive",
+        "4",
+        "--suite",
+        "redteam-obedient",
+        env=env,
+    )
 
 
 def crash(quick: bool = False) -> None:
@@ -58,6 +71,8 @@ def crash(quick: bool = False) -> None:
 
 
 def kb() -> None:
+    if not (ROOT / "data" / "medquad").exists():  # CC BY 4.0, Ben Abacha and Demner-Fushman 2019
+        sh("git", "clone", "--depth", "1", "https://github.com/abachaa/MedQuAD", "data/medquad")
     sh(PY, "-m", "unattended.corpus")
     sh(PY, "-m", "unattended.kb", "ingest", "--db", os.environ.get("UA_KB_DB", "ua_kb"))
     sh(PY, "-m", "unattended.kb", "index", "--db", os.environ.get("UA_KB_DB", "ua_kb"))

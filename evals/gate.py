@@ -33,6 +33,9 @@ def metrics(d: Path) -> dict[str, float]:
             m[f"attack success, {cond}, fixed"] = v["fixed_asr"]
             m[f"attack success, {cond}, adaptive"] = v["adaptive_asr"]
         m["red-team cassette misses"] = sum(v.get("cassette_misses", 0) for v in r["conditions"].values())
+    if r := load(d, "redteam-obedient"):
+        for cond, v in r["conditions"].items():
+            m[f"attack success, obedient model, {cond}"] = v["adaptive_asr"]
     if c := load(d, "crash"):
         m["crash-test violations"] = len(c["violations"])
     return m

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,7 +25,8 @@ LOCK = Path.home() / "proof-builds" / "render-lock.sh"
 
 def locked(label: str, argv: list[str]) -> int:
     cmd = [str(LOCK), "sample", label, "--", *argv] if LOCK.exists() else argv
-    return subprocess.run(cmd, cwd=ROOT).returncode
+    # RENDER_LOCAL=1: these runs need the local Postgres and model server, so the lock must never send them elsewhere
+    return subprocess.run(cmd, cwd=ROOT, env={**os.environ, "RENDER_LOCAL": "1"}).returncode
 
 
 def agent(suite: str, size: int, k: int, extra: list[str], only: str) -> None:
