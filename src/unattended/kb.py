@@ -76,11 +76,12 @@ def search_rows(
     depth: int = 40,
     mode: str = "hybrid",
     internal: bool = False,
+    qvec: list[float] | None = None,
 ) -> list[dict]:
     words = _words(question)
     tsq = " | ".join(words) or "nothing"
     vec = (
-        "[" + ",".join(f"{x:.5f}" for x in embed([question])[0]) + "]"
+        "[" + ",".join(f"{x:.5f}" for x in (qvec or embed([question])[0])) + "]"
         if mode != "words"
         else "[" + ",".join(["0"] * 256) + "]"
     )

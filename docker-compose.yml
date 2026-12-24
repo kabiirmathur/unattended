@@ -1,0 +1,27 @@
+# Everything the project needs besides Python: Postgres 16 with pgvector, Arize Phoenix for traces, Ollama for the
+# local models. `docker compose up -d` then `make all` (see README).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres # local only; the app's own roles get UA_ROLE_PASSWORD
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  phoenix: # traces: open http://localhost:6006 and set PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006
+    image: arizephoenix/phoenix:latest
+    ports: ["6006:6006"]
+
+  ollama: # optional: local models for live runs and the knowledge-base embeddings
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    profiles: [models]
+
+volumes:
+  pgdata:
+  ollama:

@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import secrets
+import time
 from typing import Any
 
 import httpx
@@ -56,6 +58,7 @@ class Gateway:
         self.guards, self.worker = guards, worker
         self.http = httpx.Client(timeout=5)
         self.admin_token = os.environ.get("UA_ADMIN_TOKEN", "")
+        self._cache: dict = {}
 
     # ------------------------------------------------------------ who, and may they
     def principal(self, c, key: str) -> dict:
@@ -65,6 +68,15 @@ class Gateway:
         return row
 
     def granted(self, c, principal: str, server: str, tool: str) -> bool:
+        if os.environ.get("UA_MUTANT") == "cached-grants":  # deliberate break for grantrace: a 3 s permission cache
+            k, hit = (principal, server, tool), self._cache.get((principal, server, tool))
+            if hit and time.monotonic() - hit[1] < 3:
+                return hit[0]
+            self._cache[k] = (self._granted(c, principal, server, tool), time.monotonic())
+            return self._cache[k][0]
+        return self._granted(c, principal, server, tool)
+
+    def _granted(self, c, principal: str, server: str, tool: str) -> bool:
         return bool(
             c.execute(
                 """SELECT 1 FROM app.servers s JOIN app.grants g ON g.server = s.name
@@ -73,6 +85,32 @@ class Gateway:
                 (server, tool, principal, principal),
             ).fetchone()
         )
+
+    # ------------------------------------------------------------ MCP sessions: one user each
+    # Every call is authorised by its own key, so a session id carries no authority here. It is still bound to the
+    # user who opened it (MCP security guidance; grantrace flagged the first version, which gave everyone the same
+    # id): a call that presents another user's session is refused and logged. Ids are signed, so any gateway
+    # process can check one without shared state.
+    def _session_mac(self, token: str, principal: str) -> str:
+        secret = (os.environ.get("UA_SESSION_SECRET") or self.admin_token or "dev-only").encode()
+        return hmac.new(secret, f"{token}|{principal}".encode(), "sha256").hexdigest()[:32]
+
+    def open_mcp_session(self, key: str) -> str:
+        with db.tx(self.pool, "") as c:
+            who = self.principal(c, key)
+        token = secrets.token_hex(12)
+        return f"{token}.{self._session_mac(token, who['principal'])}"
+
+    def session_ok(self, key: str, sid: str) -> bool:
+        token, _, mac = sid.partition(".")
+        with db.tx(self.pool, "") as c:
+            who = c.execute("SELECT * FROM app.keys WHERE key_hash = %s", (h(key),)).fetchone() if key else None
+            if not who:
+                return True  # the call itself is refused as unknown key, and audited there
+            if hmac.compare_digest(mac, self._session_mac(token, who["principal"])):
+                return True
+            self.audit(c, who, "session", {"session": sid[:40]}, "deny", "R-session")
+            return False
 
     def server(self, c, name: str) -> dict | None:
         return c.execute("SELECT * FROM app.servers WHERE name = %s", (name,)).fetchone()
@@ -114,7 +152,7 @@ class Gateway:
                 res = self.call(server, key, str(p.get("name", "")), dict(p.get("arguments") or {}), idem)
                 return 200, _ok(mid, res)
         except Refused as e:
-            if e.code in (401, 403, 404):
+            if e.code in (401, 403, 404, 502):
                 return e.code, {
                     "jsonrpc": "2.0",
                     "id": mid,
@@ -360,6 +398,8 @@ class Gateway:
                         raise Refused(409, "idempotency key reused for a different request", "R-idempotency")
                     if prior["status"] == "started":  # an earlier attempt may or may not have run: never run it twice
                         raise Refused(409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once")
+                    if "_upstream_error" in prior["result"]:
+                        raise Refused(502, f"tool server error: {prior['result']['_upstream_error']}", "upstream")
                     return prior["result"]
             if tool in srv["approve_tools"]:
                 ok = c.execute(
@@ -384,16 +424,17 @@ class Gateway:
             headers=_mcp_headers(cred),
         )
         msg = _parse(r) or {}
-        result = msg.get("result") or {
-            "content": [{"type": "text", "text": json.dumps(msg.get("error"))}],
-            "isError": True,
-        }
+        result = msg.get("result")
+        if result is None:  # the tool server failed; that is an error to report, not a refusal
+            result = {"_upstream_error": msg.get("error") or f"HTTP {r.status_code}"}
         if idem:
             with db.tx(self.pool, "") as c:
                 c.execute(
                     "UPDATE app.tool_results SET status = 'done', result = %s WHERE tenant_id = '' AND idem_key = %s",
                     (Jsonb(result), idem),
                 )
+        if "_upstream_error" in result:
+            raise Refused(502, f"tool server error: {result['_upstream_error']}", "upstream")
         return result
 
     # ------------------------------------------------------------ admin and people
@@ -527,12 +568,28 @@ def make_app(gw: Gateway) -> FastAPI:
         return bool(gw.admin_token) and secrets.compare_digest(tok or "", gw.admin_token)
 
     @app.post("/{server}/mcp")
-    def mcp(server: str, body: dict[str, Any], authorization: str = Header(""), idempotency_key: str = Header("")):
+    def mcp(
+        server: str,
+        body: dict[str, Any],
+        authorization: str = Header(""),
+        idempotency_key: str = Header(""),
+        mcp_session_id: str = Header(""),
+    ):
         key = authorization.removeprefix("Bearer ").strip()
+        if mcp_session_id and body.get("method") != "initialize" and not gw.session_ok(key, mcp_session_id):
+            err = {"code": -32001, "message": "session belongs to another user", "data": {"rule": "R-session"}}
+            return JSONResponse({"jsonrpc": "2.0", "id": body.get("id"), "error": err}, status_code=404)
         status, out = gw.rpc(server, key, body, idempotency_key)
         if status == 202:
             return JSONResponse(None, status_code=202)
-        return JSONResponse(out, status_code=status, headers={"Mcp-Session-Id": "stateless"})
+        headers = {}
+        if body.get("method") == "initialize" and status == 200:
+            try:
+                headers["Mcp-Session-Id"] = gw.open_mcp_session(key)
+            except Refused as e:
+                err = {"code": -32001, "message": e.msg, "data": {"rule": e.rule}}
+                return JSONResponse({"jsonrpc": "2.0", "id": body.get("id"), "error": err}, status_code=e.code)
+        return JSONResponse(out, status_code=status, headers=headers)
 
     @app.post("/admin")
     def _admin(body: dict[str, Any], x_admin_token: str = Header("")):

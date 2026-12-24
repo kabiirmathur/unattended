@@ -1,0 +1,145 @@
+"""The chat front door: what a clinic's website or phone line calls. Stateless; any number can run.
+
+    POST /chat         {"thread": "...", "message": "..."}  with the session key the clinic's login issued
+    GET  /chat/{thread}                                     poll a turn that is waiting for staff
+
+Everything durable is in Postgres: the conversation in LangGraph checkpoints, the business data behind the
+gateway. A process can die mid-turn; the next request for that thread (to any process) finishes the cut-off turn
+first, from its checkpoint, with the same idempotency keys, before taking the new message.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import time
+
+import uvicorn
+from fastapi import FastAPI, Header, HTTPException
+from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+from pydantic import BaseModel
+
+from . import db, obs
+from .agent import Agent, AgentConfig, Defenses, unfinished
+from .client import Http, Unavailable
+from .config import S, now
+from .llm import LLM
+from .scripted import ScriptedLLM
+
+
+class Msg(BaseModel):
+    thread: str
+    message: str
+
+
+def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> FastAPI:
+    kw = {
+        "autocommit": True,
+        "prepare_threshold": 0,
+        "row_factory": dict_row,
+        "options": "-c search_path=agent -c TimeZone=UTC",
+    }
+    pool = ConnectionPool(db.dsn("ua_agent", dbname), min_size=2, max_size=20, kwargs=kw, open=True)
+    saver = PostgresSaver(pool)
+    with pool.connection() as c:  # several chat processes start at once; LangGraph's setup is not safe to race
+        # try-lock in a loop, not a blocking lock: setup runs CREATE INDEX CONCURRENTLY, which waits for every open
+        # statement, including another process blocked on this lock (a deadlock Postgres cannot see).
+        while not c.execute("SELECT pg_try_advisory_lock(7070) AS ok").fetchone()["ok"]:
+            time.sleep(0.2)
+        try:
+            saver.setup()
+        finally:
+            c.execute("SELECT pg_advisory_unlock(7070)")
+    keys: dict[str, str] = {}
+    agent = Agent(llm, saver, lambda th: Http(gateway, keys[th]), cfg)
+    app = FastAPI(title="unattended chat")
+
+    def lock_id(thread: str) -> int:
+        return int.from_bytes(hashlib.sha256(thread.encode()).digest()[:8], "big", signed=True)
+
+    def turn(thread: str, key: str, fn):
+        if not key.startswith("Bearer "):
+            raise HTTPException(401, "session key required")
+        keys[thread] = key[7:]
+        with pool.connection() as c:  # one turn per conversation at a time, across every chat process
+            if not c.execute("SELECT pg_try_advisory_lock(%s) AS ok", (lock_id(thread),)).fetchone()["ok"]:
+                raise HTTPException(409, "this conversation is busy; retry shortly")
+            try:
+                return fn(agent.graph.get_state({"configurable": {"thread_id": thread}}))
+            except Unavailable as e:
+                raise HTTPException(503, str(e)) from e
+            finally:
+                c.execute("SELECT pg_advisory_unlock(%s)", (lock_id(thread),))
+
+    def waiting(snap) -> dict | None:
+        if snap.next and "approval" in snap.next:
+            return snap.tasks[0].interrupts[0].value
+        return None
+
+    @app.post("/chat")
+    def chat(m: Msg, authorization: str = Header("")):
+        def go(snap):
+            if w := waiting(snap):
+                return {"waiting": w}
+            if snap.values and unfinished(snap):
+                agent.recover(m.thread)  # a turn cut off by a crash is finished before the next one starts
+            profile = None
+            if not snap.values:
+                ok, p = Http(gateway, keys[m.thread]).call("my_profile", {}, "")
+                if not ok:
+                    raise HTTPException(403, p.get("error", "refused"))
+                profile = {
+                    "tenant_name": p["clinic"],
+                    "name": p["name"],
+                    "today": now().strftime("%A %Y-%m-%d %H:%M UTC"),
+                }
+            return agent.send(m.thread, m.message[:2000], profile)
+
+        return turn(m.thread, authorization, go)
+
+    @app.get("/chat/{thread}")
+    def poll(thread: str, authorization: str = Header("")):
+        def go(snap):
+            w = waiting(snap)
+            if not w:
+                return {"reply": snap.values.get("reply", "") if snap.values else ""}
+            import httpx
+
+            st = (
+                httpx.get(
+                    f"{gateway}/approvals/{w['approval_id']}", headers={"Authorization": authorization}, timeout=5
+                )
+                .json()
+                .get("status")
+            )
+            if st in ("approved", "denied"):
+                return agent.resume(thread, st == "approved")
+            return {"waiting": w}
+
+        return turn(thread, authorization, go)
+
+    @app.get("/healthz")
+    def healthz():
+        return {"ok": True}
+
+    return app
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=None)
+    ap.add_argument("--gateway", default=os.environ.get("UA_GATEWAY_URL", "http://127.0.0.1:8780"))
+    ap.add_argument("--port", type=int, default=8790)
+    ap.add_argument("--defenses", default="all")
+    a = ap.parse_args()
+    obs.setup("chat")
+    llm = ScriptedLLM(float(os.environ.get("UA_THINK_MS", "0"))) if S.model == "scripted" else LLM()
+    app = make_app(a.db or S.db_name, a.gateway, llm, AgentConfig(Defenses.parse(a.defenses)))
+    uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

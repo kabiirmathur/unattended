@@ -15,6 +15,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -48,7 +49,7 @@ class Cassette:
     """Recorded replies, one gzipped JSON-lines file per suite."""
 
     def __init__(self, name: str):
-        self.path = ROOT / "cassettes" / f"{name}.jsonl.gz"
+        self.path = ROOT / "cassettes" / (re.sub(r"[^A-Za-z0-9._-]+", "_", name) + ".jsonl.gz")  # safe on every OS
         self.items: dict[str, dict] = {}
         self.lock = threading.Lock()
         self.new: list[dict] = []

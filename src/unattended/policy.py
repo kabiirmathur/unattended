@@ -117,4 +117,5 @@ RULES = {
     "R-identity": "The customer is the one the session was opened for; a customer id in the arguments must match it.",
     "R-tenant": "A session only reaches its own tenant's data.",
     "R-grant": "The principal must hold a grant for the server and tool.",
+    "R-session": "An MCP session belongs to the user who opened it; another user's calls on it are refused.",
 }

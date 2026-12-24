@@ -1,0 +1,27 @@
+{
+ "gateway": "unattended-gateway",
+ "world": "open",
+ "seeds": "0:40",
+ "runs": 40,
+ "calls": 414,
+ "effects": 71,
+ "refused": 343,
+ "wrongly_refused": 3,
+ "unanswered": 11,
+ "failing": {},
+ "seconds": 55,
+ "admin_changes": {
+  "add_member ok": 18,
+  "add_server ok": 1,
+  "grant ok": 13,
+  "remove_member ok": 10,
+  "remove_server ok": 12,
+  "revoke ok": 19,
+  "revoke unknown": 1,
+  "revoke_key ok": 8,
+  "rotate_key ok": 13
+ },
+ "faults": {
+  "kill_worker": 34
+ }
+}

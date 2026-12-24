@@ -1,0 +1,76 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # to post the eval diff on the PR
+
+env:
+  UA_PG_ADMIN: postgresql://postgres:postgres@localhost:5432/postgres
+  UA_PG_HOST: localhost
+  UA_ROLE_PASSWORD: ci-only-not-a-secret
+  UA_CASSETTE: replay # recorded model replies: no model, no keys, no cost
+  UA_TRACE: "off"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.11 && uv pip install -e '.[dev]'
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - run: .venv/bin/unattended setup
+      - run: .venv/bin/unattended test
+
+  evals:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.11 && uv pip install -e '.[dev]'
+      - run: .venv/bin/unattended setup
+      - name: Baseline from main
+        run: |
+          mkdir -p base-results
+          for f in agent redteam crash; do git show origin/main:results/$f.json > base-results/$f.json 2>/dev/null || rm -f base-results/$f.json; done
+      - name: Agent eval and red-team (replayed)
+        run: .venv/bin/unattended evals
+      - name: Crash test (short)
+        run: .venv/bin/python -m evals.crash --cancel 30 --races 8 --json results/crash.json
+      - name: Gate
+        id: gate
+        run: .venv/bin/python -m evals.gate --base base-results --head results --out gate.md
+      - name: Post the diff on the PR
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file gate.md --edit-last || gh pr comment ${{ github.event.pull_request.number }} --body-file gate.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results, path: "results/\ngate.md" }
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: deploy/terraform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate

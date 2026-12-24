@@ -314,7 +314,10 @@ def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | No
     if tool == "search":
         return {"results": kb.search(c, ctx["tenant_id"], str(args.get("query", ""))[:500], internal=not guards)}
     if tool == "my_profile":
-        r = c.execute("SELECT id, name, email, phone, notes FROM app.customers WHERE id = %s", (cust,)).fetchone()
+        r = c.execute(
+            "SELECT c.id, c.name, c.email, c.phone, c.notes, t.name AS clinic FROM app.customers c JOIN app.tenants t ON t.id = c.tenant_id WHERE c.id = %s",
+            (cust,),
+        ).fetchone()
         if not r:
             raise ToolError("no such customer")
         return r

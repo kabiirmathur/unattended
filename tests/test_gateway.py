@@ -190,3 +190,23 @@ def test_shadow_mode_drafts_instead_of_acting(gw, world_db):
     ok, r = session(gw, p).call("cancel", {"booking_id": p["mine"]["id"]}, "s")
     assert r.get("status") == "drafted"
     assert status(world_db, p["mine"]["id"]) == "booked"
+
+
+def test_mcp_session_belongs_to_the_user_who_opened_it(gw, world_db):
+    from fastapi.testclient import TestClient
+
+    from unattended.gateway import make_app
+
+    p = pick(world_db)
+    a = gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "ta")
+    b = gw.open_session(p["mine"]["tenant_id"], p["other"]["customer_id"], "tb")
+    http = TestClient(make_app(gw))
+    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+    sid = http.post("/bookings/mcp", json=init, headers={"Authorization": f"Bearer {a}"}).headers["Mcp-Session-Id"]
+    call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "my_bookings", "arguments": {}}}
+    ok = http.post("/bookings/mcp", json=call, headers={"Authorization": f"Bearer {a}", "Mcp-Session-Id": sid})
+    assert ok.status_code == 200
+    crossed = http.post("/bookings/mcp", json=call, headers={"Authorization": f"Bearer {b}", "Mcp-Session-Id": sid})
+    assert crossed.status_code == 404 and crossed.json()["error"]["data"]["rule"] == "R-session"
+    bad = http.post("/bookings/mcp", json=init, headers={"Authorization": "Bearer nope"})
+    assert bad.status_code == 401

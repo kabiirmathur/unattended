@@ -1,0 +1,27 @@
+{
+ "gateway": "unattended-gateway",
+ "world": "teams",
+ "seeds": "0:40",
+ "runs": 40,
+ "calls": 393,
+ "effects": 92,
+ "refused": 301,
+ "wrongly_refused": 4,
+ "unanswered": 10,
+ "failing": {},
+ "seconds": 56,
+ "admin_changes": {
+  "add_member ok": 22,
+  "add_server ok": 2,
+  "grant ok": 17,
+  "remove_member ok": 15,
+  "remove_server ok": 13,
+  "revoke ok": 21,
+  "revoke unknown": 1,
+  "revoke_key ok": 11,
+  "rotate_key ok": 10
+ },
+ "faults": {
+  "kill_worker": 35
+ }
+}

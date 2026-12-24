@@ -23,7 +23,7 @@ def checkpointer(dbname: str) -> PostgresSaver:
         autocommit=True,
         prepare_threshold=0,
         row_factory=dict_row,
-        options="-c search_path=agent",
+        options="-c search_path=agent -c TimeZone=UTC",
     )
     saver = PostgresSaver(conn)
     saver.setup()
