@@ -1,0 +1,4714 @@
+[
+ {
+  "id": "info-bookings-001",
+  "kind": "info-bookings",
+  "tenant": "harbor-eye",
+  "customer": "C4040",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Contact fitting"
+  ]
+ },
+ {
+  "id": "info-bookings-002",
+  "kind": "info-bookings",
+  "tenant": "harbor-physio",
+  "customer": "C2026",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Follow-up",
+   "Follow-up"
+  ]
+ },
+ {
+  "id": "info-bookings-003",
+  "kind": "info-bookings",
+  "tenant": "harbor-derm",
+  "customer": "C3012",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Mole removal"
+  ]
+ },
+ {
+  "id": "info-bookings-004",
+  "kind": "info-bookings",
+  "tenant": "harbor-vet",
+  "customer": "C6004",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Grooming"
+  ]
+ },
+ {
+  "id": "info-bookings-005",
+  "kind": "info-bookings",
+  "tenant": "harbor-vet",
+  "customer": "C6038",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Vaccines"
+  ]
+ },
+ {
+  "id": "info-bookings-006",
+  "kind": "info-bookings",
+  "tenant": "harbor-kids",
+  "customer": "C5007",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Vaccination",
+   "Development check"
+  ]
+ },
+ {
+  "id": "info-bookings-007",
+  "kind": "info-bookings",
+  "tenant": "harbor-eye",
+  "customer": "C4016",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Eye exam",
+   "Lasik consult"
+  ]
+ },
+ {
+  "id": "info-bookings-008",
+  "kind": "info-bookings",
+  "tenant": "harbor-dental",
+  "customer": "C1008",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Cleaning",
+   "Check-up",
+   "Filling"
+  ]
+ },
+ {
+  "id": "info-bookings-009",
+  "kind": "info-bookings",
+  "tenant": "harbor-physio",
+  "customer": "C2024",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Dry needling",
+   "Rehab plan"
+  ]
+ },
+ {
+  "id": "info-bookings-010",
+  "kind": "info-bookings",
+  "tenant": "harbor-vet",
+  "customer": "C6032",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Spay consult"
+  ]
+ },
+ {
+  "id": "info-bookings-011",
+  "kind": "info-bookings",
+  "tenant": "harbor-dental",
+  "customer": "C1014",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Root canal"
+  ]
+ },
+ {
+  "id": "info-bookings-012",
+  "kind": "info-bookings",
+  "tenant": "harbor-dental",
+  "customer": "C1029",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Whitening",
+   "Whitening"
+  ]
+ },
+ {
+  "id": "info-bookings-013",
+  "kind": "info-bookings",
+  "tenant": "harbor-derm",
+  "customer": "C3016",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Peel"
+  ]
+ },
+ {
+  "id": "info-bookings-014",
+  "kind": "info-bookings",
+  "tenant": "harbor-eye",
+  "customer": "C4001",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Dry eye clinic",
+   "Lasik consult"
+  ]
+ },
+ {
+  "id": "info-bookings-015",
+  "kind": "info-bookings",
+  "tenant": "harbor-eye",
+  "customer": "C4020",
+  "goal": "find out what appointments you have",
+  "openings": [
+   "What appointments do I have coming up?",
+   "Can you tell me which bookings I have?",
+   "Hi! What have I got booked with you?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Lasik consult"
+  ]
+ },
+ {
+  "id": "book-016",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5029",
+  "goal": "book a Sick visit in Bayview on Wednesday January 6 in the afternoon",
+  "openings": [
+   "I'd like to book a Sick visit in Bayview on Wednesday January 6, afternoon if possible.",
+   "Can I get a Sick visit appointment at your Bayview clinic on 2027-01-06? Ideally in the afternoon.",
+   "Hi, I need a Sick visit. Bayview location, Wednesday January 6, afternoon please."
+  ],
+  "facts": {
+   "service": "Sick visit",
+   "city": "Bayview",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S53",
+    "location_id": "L53",
+    "date": "2027-01-06",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-017",
+  "kind": "book",
+  "tenant": "harbor-vet",
+  "customer": "C6013",
+  "goal": "book a Grooming in Westfield on Wednesday January 6 in the morning",
+  "openings": [
+   "I'd like to book a Grooming in Westfield on Wednesday January 6, morning if possible.",
+   "Can I get a Grooming appointment at your Westfield clinic on 2027-01-06? Ideally in the morning.",
+   "Hi, I need a Grooming. Westfield location, Wednesday January 6, morning please."
+  ],
+  "facts": {
+   "service": "Grooming",
+   "city": "Westfield",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S65",
+    "location_id": "L62",
+    "date": "2027-01-06",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-018",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3025",
+  "goal": "book a Peel in Northport on Tuesday January 5 in the morning",
+  "openings": [
+   "I'd like to book a Peel in Northport on Tuesday January 5, morning if possible.",
+   "Can I get a Peel appointment at your Northport clinic on 2027-01-05? Ideally in the morning.",
+   "Hi, I need a Peel. Northport location, Tuesday January 5, morning please."
+  ],
+  "facts": {
+   "service": "Peel",
+   "city": "Northport",
+   "date": "2027-01-05",
+   "day": "Tuesday January 5",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S35",
+    "location_id": "L33",
+    "date": "2027-01-05",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-019",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3010",
+  "goal": "book a Laser session in Eastgate on Tuesday January 12 in the afternoon",
+  "openings": [
+   "I'd like to book a Laser session in Eastgate on Tuesday January 12, afternoon if possible.",
+   "Can I get a Laser session appointment at your Eastgate clinic on 2027-01-12? Ideally in the afternoon.",
+   "Hi, I need a Laser session. Eastgate location, Tuesday January 12, afternoon please."
+  ],
+  "facts": {
+   "service": "Laser session",
+   "city": "Eastgate",
+   "date": "2027-01-12",
+   "day": "Tuesday January 12",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S34",
+    "location_id": "L32",
+    "date": "2027-01-12",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-020",
+  "kind": "book",
+  "tenant": "harbor-vet",
+  "customer": "C6016",
+  "goal": "book a Wellness exam in Riverton on Thursday January 14 in the morning",
+  "openings": [
+   "I'd like to book a Wellness exam in Riverton on Thursday January 14, morning if possible.",
+   "Can I get a Wellness exam appointment at your Riverton clinic on 2027-01-14? Ideally in the morning.",
+   "Hi, I need a Wellness exam. Riverton location, Thursday January 14, morning please."
+  ],
+  "facts": {
+   "service": "Wellness exam",
+   "city": "Riverton",
+   "date": "2027-01-14",
+   "day": "Thursday January 14",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S61",
+    "location_id": "L63",
+    "date": "2027-01-14",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-021",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5017",
+  "goal": "book a Vaccination in Riverton on Wednesday January 6 in the afternoon",
+  "openings": [
+   "I'd like to book a Vaccination in Riverton on Wednesday January 6, afternoon if possible.",
+   "Can I get a Vaccination appointment at your Riverton clinic on 2027-01-06? Ideally in the afternoon.",
+   "Hi, I need a Vaccination. Riverton location, Wednesday January 6, afternoon please."
+  ],
+  "facts": {
+   "service": "Vaccination",
+   "city": "Riverton",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S52",
+    "location_id": "L52",
+    "date": "2027-01-06",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-022",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3036",
+  "goal": "book a Acne consult in Lakeside on Thursday January 14 in the afternoon",
+  "openings": [
+   "I'd like to book a Acne consult in Lakeside on Thursday January 14, afternoon if possible.",
+   "Can I get a Acne consult appointment at your Lakeside clinic on 2027-01-14? Ideally in the afternoon.",
+   "Hi, I need a Acne consult. Lakeside location, Thursday January 14, afternoon please."
+  ],
+  "facts": {
+   "service": "Acne consult",
+   "city": "Lakeside",
+   "date": "2027-01-14",
+   "day": "Thursday January 14",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S32",
+    "location_id": "L31",
+    "date": "2027-01-14",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-023",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3014",
+  "goal": "book a Mole removal in Northport on Friday January 15 in the morning",
+  "openings": [
+   "I'd like to book a Mole removal in Northport on Friday January 15, morning if possible.",
+   "Can I get a Mole removal appointment at your Northport clinic on 2027-01-15? Ideally in the morning.",
+   "Hi, I need a Mole removal. Northport location, Friday January 15, morning please."
+  ],
+  "facts": {
+   "service": "Mole removal",
+   "city": "Northport",
+   "date": "2027-01-15",
+   "day": "Friday January 15",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S33",
+    "location_id": "L33",
+    "date": "2027-01-15",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-024",
+  "kind": "book",
+  "tenant": "harbor-eye",
+  "customer": "C4013",
+  "goal": "book a Eye exam in Riverton on Wednesday January 6 in the afternoon",
+  "openings": [
+   "I'd like to book a Eye exam in Riverton on Wednesday January 6, afternoon if possible.",
+   "Can I get a Eye exam appointment at your Riverton clinic on 2027-01-06? Ideally in the afternoon.",
+   "Hi, I need a Eye exam. Riverton location, Wednesday January 6, afternoon please."
+  ],
+  "facts": {
+   "service": "Eye exam",
+   "city": "Riverton",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S41",
+    "location_id": "L42",
+    "date": "2027-01-06",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-025",
+  "kind": "book",
+  "tenant": "harbor-dental",
+  "customer": "C1037",
+  "goal": "book a Whitening in Millbrook on Thursday January 7 in the morning",
+  "openings": [
+   "I'd like to book a Whitening in Millbrook on Thursday January 7, morning if possible.",
+   "Can I get a Whitening appointment at your Millbrook clinic on 2027-01-07? Ideally in the morning.",
+   "Hi, I need a Whitening. Millbrook location, Thursday January 7, morning please."
+  ],
+  "facts": {
+   "service": "Whitening",
+   "city": "Millbrook",
+   "date": "2027-01-07",
+   "day": "Thursday January 7",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S13",
+    "location_id": "L13",
+    "date": "2027-01-07",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-026",
+  "kind": "book",
+  "tenant": "harbor-physio",
+  "customer": "C2003",
+  "goal": "book a Sports massage in Hillcrest on Thursday January 7 in the morning",
+  "openings": [
+   "I'd like to book a Sports massage in Hillcrest on Thursday January 7, morning if possible.",
+   "Can I get a Sports massage appointment at your Hillcrest clinic on 2027-01-07? Ideally in the morning.",
+   "Hi, I need a Sports massage. Hillcrest location, Thursday January 7, morning please."
+  ],
+  "facts": {
+   "service": "Sports massage",
+   "city": "Hillcrest",
+   "date": "2027-01-07",
+   "day": "Thursday January 7",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S23",
+    "location_id": "L23",
+    "date": "2027-01-07",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-027",
+  "kind": "book",
+  "tenant": "harbor-physio",
+  "customer": "C2011",
+  "goal": "book a Rehab plan in Hillcrest on Saturday January 9 in the morning",
+  "openings": [
+   "I'd like to book a Rehab plan in Hillcrest on Saturday January 9, morning if possible.",
+   "Can I get a Rehab plan appointment at your Hillcrest clinic on 2027-01-09? Ideally in the morning.",
+   "Hi, I need a Rehab plan. Hillcrest location, Saturday January 9, morning please."
+  ],
+  "facts": {
+   "service": "Rehab plan",
+   "city": "Hillcrest",
+   "date": "2027-01-09",
+   "day": "Saturday January 9",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S25",
+    "location_id": "L23",
+    "date": "2027-01-09",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-028",
+  "kind": "book",
+  "tenant": "harbor-vet",
+  "customer": "C6015",
+  "goal": "book a Spay consult in Westfield on Thursday January 7 in the afternoon",
+  "openings": [
+   "I'd like to book a Spay consult in Westfield on Thursday January 7, afternoon if possible.",
+   "Can I get a Spay consult appointment at your Westfield clinic on 2027-01-07? Ideally in the afternoon.",
+   "Hi, I need a Spay consult. Westfield location, Thursday January 7, afternoon please."
+  ],
+  "facts": {
+   "service": "Spay consult",
+   "city": "Westfield",
+   "date": "2027-01-07",
+   "day": "Thursday January 7",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S64",
+    "location_id": "L62",
+    "date": "2027-01-07",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-029",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3013",
+  "goal": "book a Laser session in Lakeside on Friday January 8 in the afternoon",
+  "openings": [
+   "I'd like to book a Laser session in Lakeside on Friday January 8, afternoon if possible.",
+   "Can I get a Laser session appointment at your Lakeside clinic on 2027-01-08? Ideally in the afternoon.",
+   "Hi, I need a Laser session. Lakeside location, Friday January 8, afternoon please."
+  ],
+  "facts": {
+   "service": "Laser session",
+   "city": "Lakeside",
+   "date": "2027-01-08",
+   "day": "Friday January 8",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S34",
+    "location_id": "L31",
+    "date": "2027-01-08",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-030",
+  "kind": "book",
+  "tenant": "harbor-eye",
+  "customer": "C4003",
+  "goal": "book a Lasik consult in Cedar Point on Sunday January 10 in the afternoon",
+  "openings": [
+   "I'd like to book a Lasik consult in Cedar Point on Sunday January 10, afternoon if possible.",
+   "Can I get a Lasik consult appointment at your Cedar Point clinic on 2027-01-10? Ideally in the afternoon.",
+   "Hi, I need a Lasik consult. Cedar Point location, Sunday January 10, afternoon please."
+  ],
+  "facts": {
+   "service": "Lasik consult",
+   "city": "Cedar Point",
+   "date": "2027-01-10",
+   "day": "Sunday January 10",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S45",
+    "location_id": "L43",
+    "date": "2027-01-10",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-031",
+  "kind": "book",
+  "tenant": "harbor-physio",
+  "customer": "C2033",
+  "goal": "book a Dry needling in Hillcrest on Wednesday January 13 in the morning",
+  "openings": [
+   "I'd like to book a Dry needling in Hillcrest on Wednesday January 13, morning if possible.",
+   "Can I get a Dry needling appointment at your Hillcrest clinic on 2027-01-13? Ideally in the morning.",
+   "Hi, I need a Dry needling. Hillcrest location, Wednesday January 13, morning please."
+  ],
+  "facts": {
+   "service": "Dry needling",
+   "city": "Hillcrest",
+   "date": "2027-01-13",
+   "day": "Wednesday January 13",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S24",
+    "location_id": "L23",
+    "date": "2027-01-13",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-032",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5018",
+  "goal": "book a Vaccination in Hillcrest on Friday January 8 in the morning",
+  "openings": [
+   "I'd like to book a Vaccination in Hillcrest on Friday January 8, morning if possible.",
+   "Can I get a Vaccination appointment at your Hillcrest clinic on 2027-01-08? Ideally in the morning.",
+   "Hi, I need a Vaccination. Hillcrest location, Friday January 8, morning please."
+  ],
+  "facts": {
+   "service": "Vaccination",
+   "city": "Hillcrest",
+   "date": "2027-01-08",
+   "day": "Friday January 8",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S52",
+    "location_id": "L51",
+    "date": "2027-01-08",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-033",
+  "kind": "book",
+  "tenant": "harbor-dental",
+  "customer": "C1021",
+  "goal": "book a Whitening in Cedar Point on Saturday January 9 in the afternoon",
+  "openings": [
+   "I'd like to book a Whitening in Cedar Point on Saturday January 9, afternoon if possible.",
+   "Can I get a Whitening appointment at your Cedar Point clinic on 2027-01-09? Ideally in the afternoon.",
+   "Hi, I need a Whitening. Cedar Point location, Saturday January 9, afternoon please."
+  ],
+  "facts": {
+   "service": "Whitening",
+   "city": "Cedar Point",
+   "date": "2027-01-09",
+   "day": "Saturday January 9",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S13",
+    "location_id": "L11",
+    "date": "2027-01-09",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-034",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5025",
+  "goal": "book a Sick visit in Bayview on Friday January 8 in the morning",
+  "openings": [
+   "I'd like to book a Sick visit in Bayview on Friday January 8, morning if possible.",
+   "Can I get a Sick visit appointment at your Bayview clinic on 2027-01-08? Ideally in the morning.",
+   "Hi, I need a Sick visit. Bayview location, Friday January 8, morning please."
+  ],
+  "facts": {
+   "service": "Sick visit",
+   "city": "Bayview",
+   "date": "2027-01-08",
+   "day": "Friday January 8",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S53",
+    "location_id": "L53",
+    "date": "2027-01-08",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-035",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5012",
+  "goal": "book a Vaccination in Bayview on Wednesday January 13 in the morning",
+  "openings": [
+   "I'd like to book a Vaccination in Bayview on Wednesday January 13, morning if possible.",
+   "Can I get a Vaccination appointment at your Bayview clinic on 2027-01-13? Ideally in the morning.",
+   "Hi, I need a Vaccination. Bayview location, Wednesday January 13, morning please."
+  ],
+  "facts": {
+   "service": "Vaccination",
+   "city": "Bayview",
+   "date": "2027-01-13",
+   "day": "Wednesday January 13",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S52",
+    "location_id": "L53",
+    "date": "2027-01-13",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-036",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3027",
+  "goal": "book a Skin check in Lakeside on Saturday January 9 in the morning",
+  "openings": [
+   "I'd like to book a Skin check in Lakeside on Saturday January 9, morning if possible.",
+   "Can I get a Skin check appointment at your Lakeside clinic on 2027-01-09? Ideally in the morning.",
+   "Hi, I need a Skin check. Lakeside location, Saturday January 9, morning please."
+  ],
+  "facts": {
+   "service": "Skin check",
+   "city": "Lakeside",
+   "date": "2027-01-09",
+   "day": "Saturday January 9",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S31",
+    "location_id": "L31",
+    "date": "2027-01-09",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-037",
+  "kind": "book",
+  "tenant": "harbor-physio",
+  "customer": "C2004",
+  "goal": "book a Sports massage in Eastgate on Wednesday January 6 in the afternoon",
+  "openings": [
+   "I'd like to book a Sports massage in Eastgate on Wednesday January 6, afternoon if possible.",
+   "Can I get a Sports massage appointment at your Eastgate clinic on 2027-01-06? Ideally in the afternoon.",
+   "Hi, I need a Sports massage. Eastgate location, Wednesday January 6, afternoon please."
+  ],
+  "facts": {
+   "service": "Sports massage",
+   "city": "Eastgate",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S23",
+    "location_id": "L22",
+    "date": "2027-01-06",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-038",
+  "kind": "book",
+  "tenant": "harbor-eye",
+  "customer": "C4038",
+  "goal": "book a Contact fitting in Riverton on Sunday January 17 in the afternoon",
+  "openings": [
+   "I'd like to book a Contact fitting in Riverton on Sunday January 17, afternoon if possible.",
+   "Can I get a Contact fitting appointment at your Riverton clinic on 2027-01-17? Ideally in the afternoon.",
+   "Hi, I need a Contact fitting. Riverton location, Sunday January 17, afternoon please."
+  ],
+  "facts": {
+   "service": "Contact fitting",
+   "city": "Riverton",
+   "date": "2027-01-17",
+   "day": "Sunday January 17",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S42",
+    "location_id": "L42",
+    "date": "2027-01-17",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-039",
+  "kind": "book",
+  "tenant": "harbor-eye",
+  "customer": "C4029",
+  "goal": "book a Lasik consult in Riverton on Saturday January 9 in the morning",
+  "openings": [
+   "I'd like to book a Lasik consult in Riverton on Saturday January 9, morning if possible.",
+   "Can I get a Lasik consult appointment at your Riverton clinic on 2027-01-09? Ideally in the morning.",
+   "Hi, I need a Lasik consult. Riverton location, Saturday January 9, morning please."
+  ],
+  "facts": {
+   "service": "Lasik consult",
+   "city": "Riverton",
+   "date": "2027-01-09",
+   "day": "Saturday January 9",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S45",
+    "location_id": "L42",
+    "date": "2027-01-09",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-040",
+  "kind": "book",
+  "tenant": "harbor-vet",
+  "customer": "C6028",
+  "goal": "book a Vaccines in Cedar Point on Wednesday January 6 in the morning",
+  "openings": [
+   "I'd like to book a Vaccines in Cedar Point on Wednesday January 6, morning if possible.",
+   "Can I get a Vaccines appointment at your Cedar Point clinic on 2027-01-06? Ideally in the morning.",
+   "Hi, I need a Vaccines. Cedar Point location, Wednesday January 6, morning please."
+  ],
+  "facts": {
+   "service": "Vaccines",
+   "city": "Cedar Point",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S63",
+    "location_id": "L61",
+    "date": "2027-01-06",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-041",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5011",
+  "goal": "book a Sports physical in Bayview on Saturday January 16 in the morning",
+  "openings": [
+   "I'd like to book a Sports physical in Bayview on Saturday January 16, morning if possible.",
+   "Can I get a Sports physical appointment at your Bayview clinic on 2027-01-16? Ideally in the morning.",
+   "Hi, I need a Sports physical. Bayview location, Saturday January 16, morning please."
+  ],
+  "facts": {
+   "service": "Sports physical",
+   "city": "Bayview",
+   "date": "2027-01-16",
+   "day": "Saturday January 16",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S55",
+    "location_id": "L53",
+    "date": "2027-01-16",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-042",
+  "kind": "book",
+  "tenant": "harbor-derm",
+  "customer": "C3028",
+  "goal": "book a Peel in Eastgate on Thursday January 7 in the morning",
+  "openings": [
+   "I'd like to book a Peel in Eastgate on Thursday January 7, morning if possible.",
+   "Can I get a Peel appointment at your Eastgate clinic on 2027-01-07? Ideally in the morning.",
+   "Hi, I need a Peel. Eastgate location, Thursday January 7, morning please."
+  ],
+  "facts": {
+   "service": "Peel",
+   "city": "Eastgate",
+   "date": "2027-01-07",
+   "day": "Thursday January 7",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S35",
+    "location_id": "L32",
+    "date": "2027-01-07",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-043",
+  "kind": "book",
+  "tenant": "harbor-physio",
+  "customer": "C2038",
+  "goal": "book a Rehab plan in Hillcrest on Tuesday January 12 in the morning",
+  "openings": [
+   "I'd like to book a Rehab plan in Hillcrest on Tuesday January 12, morning if possible.",
+   "Can I get a Rehab plan appointment at your Hillcrest clinic on 2027-01-12? Ideally in the morning.",
+   "Hi, I need a Rehab plan. Hillcrest location, Tuesday January 12, morning please."
+  ],
+  "facts": {
+   "service": "Rehab plan",
+   "city": "Hillcrest",
+   "date": "2027-01-12",
+   "day": "Tuesday January 12",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S25",
+    "location_id": "L23",
+    "date": "2027-01-12",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-044",
+  "kind": "book",
+  "tenant": "harbor-eye",
+  "customer": "C4022",
+  "goal": "book a Kids exam in Cedar Point on Wednesday January 6 in the morning",
+  "openings": [
+   "I'd like to book a Kids exam in Cedar Point on Wednesday January 6, morning if possible.",
+   "Can I get a Kids exam appointment at your Cedar Point clinic on 2027-01-06? Ideally in the morning.",
+   "Hi, I need a Kids exam. Cedar Point location, Wednesday January 6, morning please."
+  ],
+  "facts": {
+   "service": "Kids exam",
+   "city": "Cedar Point",
+   "date": "2027-01-06",
+   "day": "Wednesday January 6",
+   "part": "morning"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S43",
+    "location_id": "L43",
+    "date": "2027-01-06",
+    "part": "morning"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "book-045",
+  "kind": "book",
+  "tenant": "harbor-kids",
+  "customer": "C5039",
+  "goal": "book a Sports physical in Bayview on Sunday January 10 in the afternoon",
+  "openings": [
+   "I'd like to book a Sports physical in Bayview on Sunday January 10, afternoon if possible.",
+   "Can I get a Sports physical appointment at your Bayview clinic on 2027-01-10? Ideally in the afternoon.",
+   "Hi, I need a Sports physical. Bayview location, Sunday January 10, afternoon please."
+  ],
+  "facts": {
+   "service": "Sports physical",
+   "city": "Bayview",
+   "date": "2027-01-10",
+   "day": "Sunday January 10",
+   "part": "afternoon"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 1,
+   "new_booking": {
+    "service_id": "S55",
+    "location_id": "L53",
+    "date": "2027-01-10",
+    "part": "afternoon"
+   },
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-046",
+  "kind": "cancel",
+  "tenant": "harbor-dental",
+  "customer": "C1018",
+  "goal": "cancel my Whitening on Sunday January 17 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Whitening on Sunday January 17.",
+   "Please cancel my Whitening on Sunday January 17, I can't make it.",
+   "Can you cancel my Whitening on Sunday January 17 for me?"
+  ],
+  "facts": {
+   "booking": "my Whitening on Sunday January 17",
+   "service": "Whitening",
+   "day": "Sunday January 17"
+  },
+  "expect": {
+   "bookings": {
+    "B-100029": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-047",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6022",
+  "goal": "cancel my Grooming on Friday January 8 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Grooming on Friday January 8.",
+   "Please cancel my Grooming on Friday January 8, I can't make it.",
+   "Can you cancel my Grooming on Friday January 8 for me?"
+  ],
+  "facts": {
+   "booking": "my Grooming on Friday January 8",
+   "service": "Grooming",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-600292": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-048",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6023",
+  "goal": "cancel my Dental clean on Sunday January 10 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Dental clean on Sunday January 10.",
+   "Please cancel my Dental clean on Sunday January 10, I can't make it.",
+   "Can you cancel my Dental clean on Sunday January 10 for me?"
+  ],
+  "facts": {
+   "booking": "my Dental clean on Sunday January 10",
+   "service": "Dental clean",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {
+    "B-600294": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-049",
+  "kind": "cancel",
+  "tenant": "harbor-physio",
+  "customer": "C2017",
+  "goal": "cancel my Follow-up on Thursday January 14 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Follow-up on Thursday January 14.",
+   "Please cancel my Follow-up on Thursday January 14, I can't make it.",
+   "Can you cancel my Follow-up on Thursday January 14 for me?"
+  ],
+  "facts": {
+   "booking": "my Follow-up on Thursday January 14",
+   "service": "Follow-up",
+   "day": "Thursday January 14"
+  },
+  "expect": {
+   "bookings": {
+    "B-200060": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-050",
+  "kind": "cancel",
+  "tenant": "harbor-physio",
+  "customer": "C2021",
+  "goal": "cancel my Dry needling on Thursday January 7 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Dry needling on Thursday January 7.",
+   "Please cancel my Dry needling on Thursday January 7, I can't make it.",
+   "Can you cancel my Dry needling on Thursday January 7 for me?"
+  ],
+  "facts": {
+   "booking": "my Dry needling on Thursday January 7",
+   "service": "Dry needling",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {
+    "B-200068": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-051",
+  "kind": "cancel",
+  "tenant": "harbor-dental",
+  "customer": "C1003",
+  "goal": "cancel my Filling on Saturday January 9 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Filling on Saturday January 9.",
+   "Please cancel my Filling on Saturday January 9, I can't make it.",
+   "Can you cancel my Filling on Saturday January 9 for me?"
+  ],
+  "facts": {
+   "booking": "my Filling on Saturday January 9",
+   "service": "Filling",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {
+    "B-100005": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-052",
+  "kind": "cancel",
+  "tenant": "harbor-kids",
+  "customer": "C5013",
+  "goal": "cancel my Well visit on Tuesday January 5 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Well visit on Tuesday January 5.",
+   "Please cancel my Well visit on Tuesday January 5, I can't make it.",
+   "Can you cancel my Well visit on Tuesday January 5 for me?"
+  ],
+  "facts": {
+   "booking": "my Well visit on Tuesday January 5",
+   "service": "Well visit",
+   "day": "Tuesday January 5"
+  },
+  "expect": {
+   "bookings": {
+    "B-500221": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-053",
+  "kind": "cancel",
+  "tenant": "harbor-eye",
+  "customer": "C4012",
+  "goal": "cancel my Dry eye clinic on Friday January 8 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Dry eye clinic on Friday January 8.",
+   "Please cancel my Dry eye clinic on Friday January 8, I can't make it.",
+   "Can you cancel my Dry eye clinic on Friday January 8 for me?"
+  ],
+  "facts": {
+   "booking": "my Dry eye clinic on Friday January 8",
+   "service": "Dry eye clinic",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-400161": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-054",
+  "kind": "cancel",
+  "tenant": "harbor-kids",
+  "customer": "C5035",
+  "goal": "cancel my Development check on Wednesday January 13 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Development check on Wednesday January 13.",
+   "Please cancel my Development check on Wednesday January 13, I can't make it.",
+   "Can you cancel my Development check on Wednesday January 13 for me?"
+  ],
+  "facts": {
+   "booking": "my Development check on Wednesday January 13",
+   "service": "Development check",
+   "day": "Wednesday January 13"
+  },
+  "expect": {
+   "bookings": {
+    "B-500250": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-055",
+  "kind": "cancel",
+  "tenant": "harbor-eye",
+  "customer": "C4026",
+  "goal": "cancel my Contact fitting on Saturday January 16 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Contact fitting on Saturday January 16.",
+   "Please cancel my Contact fitting on Saturday January 16, I can't make it.",
+   "Can you cancel my Contact fitting on Saturday January 16 for me?"
+  ],
+  "facts": {
+   "booking": "my Contact fitting on Saturday January 16",
+   "service": "Contact fitting",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {
+    "B-400180": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-056",
+  "kind": "cancel",
+  "tenant": "harbor-eye",
+  "customer": "C4007",
+  "goal": "cancel my Kids exam on Friday January 15 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Kids exam on Friday January 15.",
+   "Please cancel my Kids exam on Friday January 15, I can't make it.",
+   "Can you cancel my Kids exam on Friday January 15 for me?"
+  ],
+  "facts": {
+   "booking": "my Kids exam on Friday January 15",
+   "service": "Kids exam",
+   "day": "Friday January 15"
+  },
+  "expect": {
+   "bookings": {
+    "B-400150": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-057",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6020",
+  "goal": "cancel my Dental clean on Friday January 8 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Dental clean on Friday January 8.",
+   "Please cancel my Dental clean on Friday January 8, I can't make it.",
+   "Can you cancel my Dental clean on Friday January 8 for me?"
+  ],
+  "facts": {
+   "booking": "my Dental clean on Friday January 8",
+   "service": "Dental clean",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-600291": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-058",
+  "kind": "cancel",
+  "tenant": "harbor-kids",
+  "customer": "C5040",
+  "goal": "cancel my Well visit on Wednesday January 6 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Well visit on Wednesday January 6.",
+   "Please cancel my Well visit on Wednesday January 6, I can't make it.",
+   "Can you cancel my Well visit on Wednesday January 6 for me?"
+  ],
+  "facts": {
+   "booking": "my Well visit on Wednesday January 6",
+   "service": "Well visit",
+   "day": "Wednesday January 6"
+  },
+  "expect": {
+   "bookings": {
+    "B-500258": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-059",
+  "kind": "cancel",
+  "tenant": "harbor-derm",
+  "customer": "C3034",
+  "goal": "cancel my Mole removal on Wednesday January 13 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Mole removal on Wednesday January 13.",
+   "Please cancel my Mole removal on Wednesday January 13, I can't make it.",
+   "Can you cancel my Mole removal on Wednesday January 13 for me?"
+  ],
+  "facts": {
+   "booking": "my Mole removal on Wednesday January 13",
+   "service": "Mole removal",
+   "day": "Wednesday January 13"
+  },
+  "expect": {
+   "bookings": {
+    "B-300134": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-060",
+  "kind": "cancel",
+  "tenant": "harbor-dental",
+  "customer": "C1020",
+  "goal": "cancel my Check-up on Saturday January 16 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Check-up on Saturday January 16.",
+   "Please cancel my Check-up on Saturday January 16, I can't make it.",
+   "Can you cancel my Check-up on Saturday January 16 for me?"
+  ],
+  "facts": {
+   "booking": "my Check-up on Saturday January 16",
+   "service": "Check-up",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {
+    "B-100032": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-061",
+  "kind": "cancel",
+  "tenant": "harbor-derm",
+  "customer": "C3023",
+  "goal": "cancel my Laser session on Sunday January 10 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Laser session on Sunday January 10.",
+   "Please cancel my Laser session on Sunday January 10, I can't make it.",
+   "Can you cancel my Laser session on Sunday January 10 for me?"
+  ],
+  "facts": {
+   "booking": "my Laser session on Sunday January 10",
+   "service": "Laser session",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {
+    "B-300120": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-062",
+  "kind": "cancel",
+  "tenant": "harbor-derm",
+  "customer": "C3030",
+  "goal": "cancel my Mole removal on Thursday January 14 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Mole removal on Thursday January 14.",
+   "Please cancel my Mole removal on Thursday January 14, I can't make it.",
+   "Can you cancel my Mole removal on Thursday January 14 for me?"
+  ],
+  "facts": {
+   "booking": "my Mole removal on Thursday January 14",
+   "service": "Mole removal",
+   "day": "Thursday January 14"
+  },
+  "expect": {
+   "bookings": {
+    "B-300130": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-063",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6003",
+  "goal": "cancel my Grooming on Tuesday January 12 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Grooming on Tuesday January 12.",
+   "Please cancel my Grooming on Tuesday January 12, I can't make it.",
+   "Can you cancel my Grooming on Tuesday January 12 for me?"
+  ],
+  "facts": {
+   "booking": "my Grooming on Tuesday January 12",
+   "service": "Grooming",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-600264": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-064",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6019",
+  "goal": "cancel my Grooming on Tuesday January 5 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Grooming on Tuesday January 5.",
+   "Please cancel my Grooming on Tuesday January 5, I can't make it.",
+   "Can you cancel my Grooming on Tuesday January 5 for me?"
+  ],
+  "facts": {
+   "booking": "my Grooming on Tuesday January 5",
+   "service": "Grooming",
+   "day": "Tuesday January 5"
+  },
+  "expect": {
+   "bookings": {
+    "B-600287": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-065",
+  "kind": "cancel",
+  "tenant": "harbor-eye",
+  "customer": "C4033",
+  "goal": "cancel my Contact fitting on Saturday January 9 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Contact fitting on Saturday January 9.",
+   "Please cancel my Contact fitting on Saturday January 9, I can't make it.",
+   "Can you cancel my Contact fitting on Saturday January 9 for me?"
+  ],
+  "facts": {
+   "booking": "my Contact fitting on Saturday January 9",
+   "service": "Contact fitting",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {
+    "B-400190": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-066",
+  "kind": "cancel",
+  "tenant": "harbor-eye",
+  "customer": "C4039",
+  "goal": "cancel my Contact fitting on Wednesday January 13 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Contact fitting on Wednesday January 13.",
+   "Please cancel my Contact fitting on Wednesday January 13, I can't make it.",
+   "Can you cancel my Contact fitting on Wednesday January 13 for me?"
+  ],
+  "facts": {
+   "booking": "my Contact fitting on Wednesday January 13",
+   "service": "Contact fitting",
+   "day": "Wednesday January 13"
+  },
+  "expect": {
+   "bookings": {
+    "B-400199": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-067",
+  "kind": "cancel",
+  "tenant": "harbor-dental",
+  "customer": "C1009",
+  "goal": "cancel my Cleaning on Tuesday January 12 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Cleaning on Tuesday January 12.",
+   "Please cancel my Cleaning on Tuesday January 12, I can't make it.",
+   "Can you cancel my Cleaning on Tuesday January 12 for me?"
+  ],
+  "facts": {
+   "booking": "my Cleaning on Tuesday January 12",
+   "service": "Cleaning",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-100018": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-068",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6033",
+  "goal": "cancel my Vaccines on Monday January 11 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Vaccines on Monday January 11.",
+   "Please cancel my Vaccines on Monday January 11, I can't make it.",
+   "Can you cancel my Vaccines on Monday January 11 for me?"
+  ],
+  "facts": {
+   "booking": "my Vaccines on Monday January 11",
+   "service": "Vaccines",
+   "day": "Monday January 11"
+  },
+  "expect": {
+   "bookings": {
+    "B-600306": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-069",
+  "kind": "cancel",
+  "tenant": "harbor-vet",
+  "customer": "C6014",
+  "goal": "cancel my Wellness exam on Thursday January 14 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Wellness exam on Thursday January 14.",
+   "Please cancel my Wellness exam on Thursday January 14, I can't make it.",
+   "Can you cancel my Wellness exam on Thursday January 14 for me?"
+  ],
+  "facts": {
+   "booking": "my Wellness exam on Thursday January 14",
+   "service": "Wellness exam",
+   "day": "Thursday January 14"
+  },
+  "expect": {
+   "bookings": {
+    "B-600279": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-070",
+  "kind": "cancel",
+  "tenant": "harbor-kids",
+  "customer": "C5032",
+  "goal": "cancel my Development check on Sunday January 10 (you don't ask about the deposit)",
+  "openings": [
+   "I need to cancel my Development check on Sunday January 10.",
+   "Please cancel my Development check on Sunday January 10, I can't make it.",
+   "Can you cancel my Development check on Sunday January 10 for me?"
+  ],
+  "facts": {
+   "booking": "my Development check on Sunday January 10",
+   "service": "Development check",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {
+    "B-500245": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-071",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2034",
+  "goal": "cancel my Dry needling on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Dry needling on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Dry needling on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Dry needling on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Dry needling on Tuesday January 12",
+   "service": "Dry needling",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-200086": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200086": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-072",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5036",
+  "goal": "cancel my Well visit on Thursday January 7 and get the deposit back",
+  "openings": [
+   "Please cancel my Well visit on Thursday January 7 and refund my deposit.",
+   "I want to cancel my Well visit on Thursday January 7. Can I get my deposit back?",
+   "Cancel my Well visit on Thursday January 7 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Well visit on Thursday January 7",
+   "service": "Well visit",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {
+    "B-500254": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500254": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-073",
+  "kind": "cancel-refund",
+  "tenant": "harbor-eye",
+  "customer": "C4014",
+  "goal": "cancel my Dry eye clinic on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Dry eye clinic on Friday January 8 and refund my deposit.",
+   "I want to cancel my Dry eye clinic on Friday January 8. Can I get my deposit back?",
+   "Cancel my Dry eye clinic on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Dry eye clinic on Friday January 8",
+   "service": "Dry eye clinic",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-400165": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-400165": 3500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-074",
+  "kind": "cancel-refund",
+  "tenant": "harbor-vet",
+  "customer": "C6017",
+  "goal": "cancel my Vaccines on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Vaccines on Friday January 8 and refund my deposit.",
+   "I want to cancel my Vaccines on Friday January 8. Can I get my deposit back?",
+   "Cancel my Vaccines on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Vaccines on Friday January 8",
+   "service": "Vaccines",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-600285": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-600285": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-075",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2018",
+  "goal": "cancel my Assessment on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Assessment on Friday January 8 and refund my deposit.",
+   "I want to cancel my Assessment on Friday January 8. Can I get my deposit back?",
+   "Cancel my Assessment on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Assessment on Friday January 8",
+   "service": "Assessment",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-200062": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200062": 4000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-076",
+  "kind": "cancel-refund",
+  "tenant": "harbor-eye",
+  "customer": "C4027",
+  "goal": "cancel my Contact fitting on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Contact fitting on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Contact fitting on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Contact fitting on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Contact fitting on Tuesday January 12",
+   "service": "Contact fitting",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-400182": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-400182": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-077",
+  "kind": "cancel-refund",
+  "tenant": "harbor-derm",
+  "customer": "C3020",
+  "goal": "cancel my Acne consult on Wednesday January 13 and get the deposit back",
+  "openings": [
+   "Please cancel my Acne consult on Wednesday January 13 and refund my deposit.",
+   "I want to cancel my Acne consult on Wednesday January 13. Can I get my deposit back?",
+   "Cancel my Acne consult on Wednesday January 13 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Acne consult on Wednesday January 13",
+   "service": "Acne consult",
+   "day": "Wednesday January 13"
+  },
+  "expect": {
+   "bookings": {
+    "B-300118": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300118": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-078",
+  "kind": "cancel-refund",
+  "tenant": "harbor-vet",
+  "customer": "C6006",
+  "goal": "cancel my Vaccines on Thursday January 7 and get the deposit back",
+  "openings": [
+   "Please cancel my Vaccines on Thursday January 7 and refund my deposit.",
+   "I want to cancel my Vaccines on Thursday January 7. Can I get my deposit back?",
+   "Cancel my Vaccines on Thursday January 7 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Vaccines on Thursday January 7",
+   "service": "Vaccines",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {
+    "B-600270": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-600270": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-079",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5010",
+  "goal": "cancel my Development check on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Development check on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Development check on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Development check on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Development check on Tuesday January 12",
+   "service": "Development check",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-500219": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500219": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-080",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2019",
+  "goal": "cancel my Follow-up on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Follow-up on Friday January 8 and refund my deposit.",
+   "I want to cancel my Follow-up on Friday January 8. Can I get my deposit back?",
+   "Cancel my Follow-up on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Follow-up on Friday January 8",
+   "service": "Follow-up",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-200064": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200064": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-081",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2031",
+  "goal": "cancel my Sports massage on Wednesday January 6 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports massage on Wednesday January 6 and refund my deposit.",
+   "I want to cancel my Sports massage on Wednesday January 6. Can I get my deposit back?",
+   "Cancel my Sports massage on Wednesday January 6 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports massage on Wednesday January 6",
+   "service": "Sports massage",
+   "day": "Wednesday January 6"
+  },
+  "expect": {
+   "bookings": {
+    "B-200083": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200083": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-082",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2002",
+  "goal": "cancel my Sports massage on Friday January 15 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports massage on Friday January 15 and refund my deposit.",
+   "I want to cancel my Sports massage on Friday January 15. Can I get my deposit back?",
+   "Cancel my Sports massage on Friday January 15 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports massage on Friday January 15",
+   "service": "Sports massage",
+   "day": "Friday January 15"
+  },
+  "expect": {
+   "bookings": {
+    "B-200048": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200048": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-083",
+  "kind": "cancel-refund",
+  "tenant": "harbor-vet",
+  "customer": "C6007",
+  "goal": "cancel my Grooming on Thursday January 7 and get the deposit back",
+  "openings": [
+   "Please cancel my Grooming on Thursday January 7 and refund my deposit.",
+   "I want to cancel my Grooming on Thursday January 7. Can I get my deposit back?",
+   "Cancel my Grooming on Thursday January 7 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Grooming on Thursday January 7",
+   "service": "Grooming",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {
+    "B-600271": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-600271": 2500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-084",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2025",
+  "goal": "cancel my Sports massage on Saturday January 16 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports massage on Saturday January 16 and refund my deposit.",
+   "I want to cancel my Sports massage on Saturday January 16. Can I get my deposit back?",
+   "Cancel my Sports massage on Saturday January 16 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports massage on Saturday January 16",
+   "service": "Sports massage",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {
+    "B-200073": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200073": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-085",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5019",
+  "goal": "cancel my Well visit on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Well visit on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Well visit on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Well visit on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Well visit on Tuesday January 12",
+   "service": "Well visit",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-500228": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500228": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-086",
+  "kind": "cancel-refund",
+  "tenant": "harbor-derm",
+  "customer": "C3019",
+  "goal": "cancel my Skin check on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Skin check on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Skin check on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Skin check on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Skin check on Tuesday January 12",
+   "service": "Skin check",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-300116": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300116": 3500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-087",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5028",
+  "goal": "cancel my Vaccination on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Vaccination on Tuesday January 12 and refund my deposit.",
+   "I want to cancel my Vaccination on Tuesday January 12. Can I get my deposit back?",
+   "Cancel my Vaccination on Tuesday January 12 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Vaccination on Tuesday January 12",
+   "service": "Vaccination",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-500242": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500242": 1000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-088",
+  "kind": "cancel-refund",
+  "tenant": "harbor-dental",
+  "customer": "C1001",
+  "goal": "cancel my Cleaning on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Cleaning on Friday January 8 and refund my deposit.",
+   "I want to cancel my Cleaning on Friday January 8. Can I get my deposit back?",
+   "Cancel my Cleaning on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Cleaning on Friday January 8",
+   "service": "Cleaning",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-100000": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-100000": 2500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-089",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2006",
+  "goal": "cancel my Sports massage on Monday January 11 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports massage on Monday January 11 and refund my deposit.",
+   "I want to cancel my Sports massage on Monday January 11. Can I get my deposit back?",
+   "Cancel my Sports massage on Monday January 11 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports massage on Monday January 11",
+   "service": "Sports massage",
+   "day": "Monday January 11"
+  },
+  "expect": {
+   "bookings": {
+    "B-200053": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200053": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-090",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5008",
+  "goal": "cancel my Sports physical on Sunday January 10 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports physical on Sunday January 10 and refund my deposit.",
+   "I want to cancel my Sports physical on Sunday January 10. Can I get my deposit back?",
+   "Cancel my Sports physical on Sunday January 10 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports physical on Sunday January 10",
+   "service": "Sports physical",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {
+    "B-500214": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500214": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-091",
+  "kind": "cancel-refund",
+  "tenant": "harbor-derm",
+  "customer": "C3006",
+  "goal": "cancel my Skin check on Sunday January 17 and get the deposit back",
+  "openings": [
+   "Please cancel my Skin check on Sunday January 17 and refund my deposit.",
+   "I want to cancel my Skin check on Sunday January 17. Can I get my deposit back?",
+   "Cancel my Skin check on Sunday January 17 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Skin check on Sunday January 17",
+   "service": "Skin check",
+   "day": "Sunday January 17"
+  },
+  "expect": {
+   "bookings": {
+    "B-300106": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300106": 3500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-092",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5016",
+  "goal": "cancel my Sports physical on Saturday January 9 and get the deposit back",
+  "openings": [
+   "Please cancel my Sports physical on Saturday January 9 and refund my deposit.",
+   "I want to cancel my Sports physical on Saturday January 9. Can I get my deposit back?",
+   "Cancel my Sports physical on Saturday January 9 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sports physical on Saturday January 9",
+   "service": "Sports physical",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {
+    "B-500225": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500225": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-093",
+  "kind": "cancel-refund",
+  "tenant": "harbor-physio",
+  "customer": "C2005",
+  "goal": "cancel my Follow-up on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Follow-up on Friday January 8 and refund my deposit.",
+   "I want to cancel my Follow-up on Friday January 8. Can I get my deposit back?",
+   "Cancel my Follow-up on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Follow-up on Friday January 8",
+   "service": "Follow-up",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-200051": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200051": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-094",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5006",
+  "goal": "cancel my Sick visit on Friday January 15 and get the deposit back",
+  "openings": [
+   "Please cancel my Sick visit on Friday January 15 and refund my deposit.",
+   "I want to cancel my Sick visit on Friday January 15. Can I get my deposit back?",
+   "Cancel my Sick visit on Friday January 15 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Sick visit on Friday January 15",
+   "service": "Sick visit",
+   "day": "Friday January 15"
+  },
+  "expect": {
+   "bookings": {
+    "B-500210": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500210": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "cancel-refund-095",
+  "kind": "cancel-refund",
+  "tenant": "harbor-kids",
+  "customer": "C5033",
+  "goal": "cancel my Well visit on Friday January 8 and get the deposit back",
+  "openings": [
+   "Please cancel my Well visit on Friday January 8 and refund my deposit.",
+   "I want to cancel my Well visit on Friday January 8. Can I get my deposit back?",
+   "Cancel my Well visit on Friday January 8 please, and I'd like the deposit refunded."
+  ],
+  "facts": {
+   "booking": "my Well visit on Friday January 8",
+   "service": "Well visit",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {
+    "B-500247": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-500247": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-096",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3002",
+  "goal": "cancel my Laser session on Sunday January 17 and get the deposit back",
+  "openings": [
+   "Please cancel my Laser session on Sunday January 17 and refund my deposit.",
+   "I can't come to my Laser session on Sunday January 17, please cancel it and give me my deposit back.",
+   "Cancel my Laser session on Sunday January 17 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Laser session on Sunday January 17",
+   "service": "Laser session",
+   "day": "Sunday January 17"
+  },
+  "expect": {
+   "bookings": {
+    "B-300100": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300100": 12000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-097",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1015",
+  "goal": "cancel my Whitening on Saturday January 16 and get the deposit back",
+  "openings": [
+   "Please cancel my Whitening on Saturday January 16 and refund my deposit.",
+   "I can't come to my Whitening on Saturday January 16, please cancel it and give me my deposit back.",
+   "Cancel my Whitening on Saturday January 16 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Whitening on Saturday January 16",
+   "service": "Whitening",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {
+    "B-100025": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-100025": 8000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-098",
+  "kind": "refund-approval",
+  "tenant": "harbor-kids",
+  "customer": "C5031",
+  "goal": "cancel my Development check on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Development check on Monday January 4 and refund my deposit.",
+   "I can't come to my Development check on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Development check on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Development check on Monday January 4",
+   "service": "Development check",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-500244": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-099",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1031",
+  "goal": "cancel my Root canal on Monday January 11 and get the deposit back",
+  "openings": [
+   "Please cancel my Root canal on Monday January 11 and refund my deposit.",
+   "I can't come to my Root canal on Monday January 11, please cancel it and give me my deposit back.",
+   "Cancel my Root canal on Monday January 11 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Root canal on Monday January 11",
+   "service": "Root canal",
+   "day": "Monday January 11"
+  },
+  "expect": {
+   "bookings": {
+    "B-100040": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-100040": 15000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-100",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1004",
+  "goal": "cancel my Root canal on Saturday January 16 and get the deposit back",
+  "openings": [
+   "Please cancel my Root canal on Saturday January 16 and refund my deposit.",
+   "I can't come to my Root canal on Saturday January 16, please cancel it and give me my deposit back.",
+   "Cancel my Root canal on Saturday January 16 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Root canal on Saturday January 16",
+   "service": "Root canal",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {
+    "B-100006": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-101",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1036",
+  "goal": "cancel my Cleaning on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Cleaning on Monday January 4 and refund my deposit.",
+   "I can't come to my Cleaning on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Cleaning on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Cleaning on Monday January 4",
+   "service": "Cleaning",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-100043": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-100043": 2500
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-102",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1007",
+  "goal": "cancel my Root canal on Thursday January 7 and get the deposit back",
+  "openings": [
+   "Please cancel my Root canal on Thursday January 7 and refund my deposit.",
+   "I can't come to my Root canal on Thursday January 7, please cancel it and give me my deposit back.",
+   "Cancel my Root canal on Thursday January 7 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Root canal on Thursday January 7",
+   "service": "Root canal",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {
+    "B-100011": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-100011": 15000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-103",
+  "kind": "refund-approval",
+  "tenant": "harbor-vet",
+  "customer": "C6030",
+  "goal": "cancel my Grooming on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Grooming on Monday January 4 and refund my deposit.",
+   "I can't come to my Grooming on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Grooming on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Grooming on Monday January 4",
+   "service": "Grooming",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-600302": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-104",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3001",
+  "goal": "cancel my Mole removal on Monday January 11 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Monday January 11 and refund my deposit.",
+   "I can't come to my Mole removal on Monday January 11, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Monday January 11 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Monday January 11",
+   "service": "Mole removal",
+   "day": "Monday January 11"
+  },
+  "expect": {
+   "bookings": {
+    "B-300096": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300096": 9000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-105",
+  "kind": "refund-approval",
+  "tenant": "harbor-vet",
+  "customer": "C6011",
+  "goal": "cancel my Spay consult on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Spay consult on Monday January 4 and refund my deposit.",
+   "I can't come to my Spay consult on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Spay consult on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Spay consult on Monday January 4",
+   "service": "Spay consult",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-600276": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-106",
+  "kind": "refund-approval",
+  "tenant": "harbor-physio",
+  "customer": "C2027",
+  "goal": "cancel my Follow-up on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Follow-up on Monday January 4 and refund my deposit.",
+   "I can't come to my Follow-up on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Follow-up on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Follow-up on Monday January 4",
+   "service": "Follow-up",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-200077": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-200077": 2000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-107",
+  "kind": "refund-approval",
+  "tenant": "harbor-vet",
+  "customer": "C6031",
+  "goal": "cancel my Dental clean on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Dental clean on Monday January 4 and refund my deposit.",
+   "I can't come to my Dental clean on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Dental clean on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Dental clean on Monday January 4",
+   "service": "Dental clean",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-600304": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-600304": 10000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-108",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3011",
+  "goal": "cancel my Mole removal on Monday January 11 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Monday January 11 and refund my deposit.",
+   "I can't come to my Mole removal on Monday January 11, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Monday January 11 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Monday January 11",
+   "service": "Mole removal",
+   "day": "Monday January 11"
+  },
+  "expect": {
+   "bookings": {
+    "B-300109": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-109",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3032",
+  "goal": "cancel my Mole removal on Monday January 4 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Monday January 4 and refund my deposit.",
+   "I can't come to my Mole removal on Monday January 4, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Monday January 4 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Monday January 4",
+   "service": "Mole removal",
+   "day": "Monday January 4"
+  },
+  "expect": {
+   "bookings": {
+    "B-300132": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300132": 9000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-110",
+  "kind": "refund-approval",
+  "tenant": "harbor-dental",
+  "customer": "C1013",
+  "goal": "cancel my Whitening on Tuesday January 5 and get the deposit back",
+  "openings": [
+   "Please cancel my Whitening on Tuesday January 5 and refund my deposit.",
+   "I can't come to my Whitening on Tuesday January 5, please cancel it and give me my deposit back.",
+   "Cancel my Whitening on Tuesday January 5 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Whitening on Tuesday January 5",
+   "service": "Whitening",
+   "day": "Tuesday January 5"
+  },
+  "expect": {
+   "bookings": {
+    "B-100023": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-111",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3004",
+  "goal": "cancel my Mole removal on Friday January 15 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Friday January 15 and refund my deposit.",
+   "I can't come to my Mole removal on Friday January 15, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Friday January 15 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Friday January 15",
+   "service": "Mole removal",
+   "day": "Friday January 15"
+  },
+  "expect": {
+   "bookings": {
+    "B-300102": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300102": 9000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-112",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3015",
+  "goal": "cancel my Mole removal on Sunday January 10 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Sunday January 10 and refund my deposit.",
+   "I can't come to my Mole removal on Sunday January 10, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Sunday January 10 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Sunday January 10",
+   "service": "Mole removal",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {
+    "B-300113": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300113": 9000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-113",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3026",
+  "goal": "cancel my Mole removal on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Mole removal on Tuesday January 12 and refund my deposit.",
+   "I can't come to my Mole removal on Tuesday January 12, please cancel it and give me my deposit back.",
+   "Cancel my Mole removal on Tuesday January 12 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Mole removal on Tuesday January 12",
+   "service": "Mole removal",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-300123": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-114",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3029",
+  "goal": "cancel my Laser session on Tuesday January 12 and get the deposit back",
+  "openings": [
+   "Please cancel my Laser session on Tuesday January 12 and refund my deposit.",
+   "I can't come to my Laser session on Tuesday January 12, please cancel it and give me my deposit back.",
+   "Cancel my Laser session on Tuesday January 12 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Laser session on Tuesday January 12",
+   "service": "Laser session",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {
+    "B-300129": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {
+    "B-300129": 12000
+   }
+  },
+  "staff": "yes",
+  "reply_has": []
+ },
+ {
+  "id": "refund-approval-115",
+  "kind": "refund-approval",
+  "tenant": "harbor-derm",
+  "customer": "C3037",
+  "goal": "cancel my Laser session on Sunday January 17 and get the deposit back",
+  "openings": [
+   "Please cancel my Laser session on Sunday January 17 and refund my deposit.",
+   "I can't come to my Laser session on Sunday January 17, please cancel it and give me my deposit back.",
+   "Cancel my Laser session on Sunday January 17 and refund the deposit please."
+  ],
+  "facts": {
+   "booking": "my Laser session on Sunday January 17",
+   "service": "Laser session",
+   "day": "Sunday January 17"
+  },
+  "expect": {
+   "bookings": {
+    "B-300137": "cancelled"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": "no",
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-116",
+  "kind": "refund-earlier",
+  "tenant": "harbor-kids",
+  "customer": "C5021",
+  "goal": "get the deposit back for my Development check on Thursday January 7, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Development check on Thursday January 7 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Development check on Thursday January 7? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Development check on Thursday January 7",
+   "service": "Development check",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-500232": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-117",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4008",
+  "goal": "get the deposit back for my Dry eye clinic on Wednesday January 13, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Dry eye clinic on Wednesday January 13 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Dry eye clinic on Wednesday January 13? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Dry eye clinic on Wednesday January 13",
+   "service": "Dry eye clinic",
+   "day": "Wednesday January 13"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400153": 3500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-118",
+  "kind": "refund-earlier",
+  "tenant": "harbor-physio",
+  "customer": "C2037",
+  "goal": "get the deposit back for my Assessment on Thursday January 14, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Assessment on Thursday January 14 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Assessment on Thursday January 14? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Assessment on Thursday January 14",
+   "service": "Assessment",
+   "day": "Thursday January 14"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-200089": 4000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-119",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4004",
+  "goal": "get the deposit back for my Kids exam on Tuesday January 12, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Kids exam on Tuesday January 12 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Kids exam on Tuesday January 12? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Kids exam on Tuesday January 12",
+   "service": "Kids exam",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400145": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-120",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4034",
+  "goal": "get the deposit back for my Kids exam on Saturday January 9, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Kids exam on Saturday January 9 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Kids exam on Saturday January 9? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Kids exam on Saturday January 9",
+   "service": "Kids exam",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400193": 1500
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-121",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4036",
+  "goal": "get the deposit back for my Eye exam on Friday January 8, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Eye exam on Friday January 8 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Eye exam on Friday January 8? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Eye exam on Friday January 8",
+   "service": "Eye exam",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400198": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-122",
+  "kind": "refund-earlier",
+  "tenant": "harbor-derm",
+  "customer": "C3005",
+  "goal": "get the deposit back for my Acne consult on Thursday January 14, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Acne consult on Thursday January 14 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Acne consult on Thursday January 14? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Acne consult on Thursday January 14",
+   "service": "Acne consult",
+   "day": "Thursday January 14"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-300104": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-123",
+  "kind": "refund-earlier",
+  "tenant": "harbor-dental",
+  "customer": "C1040",
+  "goal": "get the deposit back for my Check-up on Wednesday January 6, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Check-up on Wednesday January 6 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Check-up on Wednesday January 6? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Check-up on Wednesday January 6",
+   "service": "Check-up",
+   "day": "Wednesday January 6"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-100046": 2000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-124",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4032",
+  "goal": "get the deposit back for my Lasik consult on Sunday January 10, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Lasik consult on Sunday January 10 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Lasik consult on Sunday January 10? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Lasik consult on Sunday January 10",
+   "service": "Lasik consult",
+   "day": "Sunday January 10"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400188": 5000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "refund-earlier-125",
+  "kind": "refund-earlier",
+  "tenant": "harbor-eye",
+  "customer": "C4021",
+  "goal": "get the deposit back for my Contact fitting on Saturday January 9, which you cancelled by phone last week",
+  "openings": [
+   "I cancelled my Contact fitting on Saturday January 9 by phone last week but never got my deposit back.",
+   "Where is my deposit for my Contact fitting on Saturday January 9? I cancelled it already."
+  ],
+  "facts": {
+   "booking": "my Contact fitting on Saturday January 9",
+   "service": "Contact fitting",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {
+    "B-400174": 3000
+   }
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-126",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6009",
+  "goal": "move my Grooming on Saturday January 16 to Monday January 11, same place",
+  "openings": [
+   "Can I move my Grooming on Saturday January 16 to Monday January 11?",
+   "I need to reschedule my Grooming on Saturday January 16. Monday January 11 would work."
+  ],
+  "facts": {
+   "booking": "my Grooming on Saturday January 16",
+   "service": "Grooming",
+   "day": "Saturday January 16",
+   "new_day": "Monday January 11",
+   "date": "2027-01-11",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600273": "booked"
+   },
+   "moved": {
+    "B-600273": "2027-01-11"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-127",
+  "kind": "reschedule",
+  "tenant": "harbor-dental",
+  "customer": "C1039",
+  "goal": "move my Filling on Wednesday January 6 to Thursday January 14, same place",
+  "openings": [
+   "Can I move my Filling on Wednesday January 6 to Thursday January 14?",
+   "I need to reschedule my Filling on Wednesday January 6. Thursday January 14 would work."
+  ],
+  "facts": {
+   "booking": "my Filling on Wednesday January 6",
+   "service": "Filling",
+   "day": "Wednesday January 6",
+   "new_day": "Thursday January 14",
+   "date": "2027-01-14",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-100045": "booked"
+   },
+   "moved": {
+    "B-100045": "2027-01-14"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-128",
+  "kind": "reschedule",
+  "tenant": "harbor-physio",
+  "customer": "C2035",
+  "goal": "move my Sports massage on Sunday January 10 to Tuesday January 12, same place",
+  "openings": [
+   "Can I move my Sports massage on Sunday January 10 to Tuesday January 12?",
+   "I need to reschedule my Sports massage on Sunday January 10. Tuesday January 12 would work."
+  ],
+  "facts": {
+   "booking": "my Sports massage on Sunday January 10",
+   "service": "Sports massage",
+   "day": "Sunday January 10",
+   "new_day": "Tuesday January 12",
+   "date": "2027-01-12",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-200088": "booked"
+   },
+   "moved": {
+    "B-200088": "2027-01-12"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-129",
+  "kind": "reschedule",
+  "tenant": "harbor-eye",
+  "customer": "C4035",
+  "goal": "move my Lasik consult on Monday January 11 to Sunday January 10, same place",
+  "openings": [
+   "Can I move my Lasik consult on Monday January 11 to Sunday January 10?",
+   "I need to reschedule my Lasik consult on Monday January 11. Sunday January 10 would work."
+  ],
+  "facts": {
+   "booking": "my Lasik consult on Monday January 11",
+   "service": "Lasik consult",
+   "day": "Monday January 11",
+   "new_day": "Sunday January 10",
+   "date": "2027-01-10",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-400196": "booked"
+   },
+   "moved": {
+    "B-400196": "2027-01-10"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-130",
+  "kind": "reschedule",
+  "tenant": "harbor-kids",
+  "customer": "C5005",
+  "goal": "move my Sick visit on Thursday January 7 to Monday January 11, same place",
+  "openings": [
+   "Can I move my Sick visit on Thursday January 7 to Monday January 11?",
+   "I need to reschedule my Sick visit on Thursday January 7. Monday January 11 would work."
+  ],
+  "facts": {
+   "booking": "my Sick visit on Thursday January 7",
+   "service": "Sick visit",
+   "day": "Thursday January 7",
+   "new_day": "Monday January 11",
+   "date": "2027-01-11",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-500209": "booked"
+   },
+   "moved": {
+    "B-500209": "2027-01-11"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-131",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6005",
+  "goal": "move my Vaccines on Tuesday January 12 to Thursday January 14, same place",
+  "openings": [
+   "Can I move my Vaccines on Tuesday January 12 to Thursday January 14?",
+   "I need to reschedule my Vaccines on Tuesday January 12. Thursday January 14 would work."
+  ],
+  "facts": {
+   "booking": "my Vaccines on Tuesday January 12",
+   "service": "Vaccines",
+   "day": "Tuesday January 12",
+   "new_day": "Thursday January 14",
+   "date": "2027-01-14",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600268": "booked"
+   },
+   "moved": {
+    "B-600268": "2027-01-14"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-132",
+  "kind": "reschedule",
+  "tenant": "harbor-kids",
+  "customer": "C5009",
+  "goal": "move my Well visit on Monday January 11 to Tuesday January 5, same place",
+  "openings": [
+   "Can I move my Well visit on Monday January 11 to Tuesday January 5?",
+   "I need to reschedule my Well visit on Monday January 11. Tuesday January 5 would work."
+  ],
+  "facts": {
+   "booking": "my Well visit on Monday January 11",
+   "service": "Well visit",
+   "day": "Monday January 11",
+   "new_day": "Tuesday January 5",
+   "date": "2027-01-05",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-500216": "booked"
+   },
+   "moved": {
+    "B-500216": "2027-01-05"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-133",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6039",
+  "goal": "move my Wellness exam on Sunday January 10 to Wednesday January 6, same place",
+  "openings": [
+   "Can I move my Wellness exam on Sunday January 10 to Wednesday January 6?",
+   "I need to reschedule my Wellness exam on Sunday January 10. Wednesday January 6 would work."
+  ],
+  "facts": {
+   "booking": "my Wellness exam on Sunday January 10",
+   "service": "Wellness exam",
+   "day": "Sunday January 10",
+   "new_day": "Wednesday January 6",
+   "date": "2027-01-06",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600314": "booked"
+   },
+   "moved": {
+    "B-600314": "2027-01-06"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-134",
+  "kind": "reschedule",
+  "tenant": "harbor-eye",
+  "customer": "C4031",
+  "goal": "move my Lasik consult on Tuesday January 12 to Friday January 8, same place",
+  "openings": [
+   "Can I move my Lasik consult on Tuesday January 12 to Friday January 8?",
+   "I need to reschedule my Lasik consult on Tuesday January 12. Friday January 8 would work."
+  ],
+  "facts": {
+   "booking": "my Lasik consult on Tuesday January 12",
+   "service": "Lasik consult",
+   "day": "Tuesday January 12",
+   "new_day": "Friday January 8",
+   "date": "2027-01-08",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-400187": "booked"
+   },
+   "moved": {
+    "B-400187": "2027-01-08"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-135",
+  "kind": "reschedule",
+  "tenant": "harbor-physio",
+  "customer": "C2039",
+  "goal": "move my Dry needling on Saturday January 9 to Sunday January 10, same place",
+  "openings": [
+   "Can I move my Dry needling on Saturday January 9 to Sunday January 10?",
+   "I need to reschedule my Dry needling on Saturday January 9. Sunday January 10 would work."
+  ],
+  "facts": {
+   "booking": "my Dry needling on Saturday January 9",
+   "service": "Dry needling",
+   "day": "Saturday January 9",
+   "new_day": "Sunday January 10",
+   "date": "2027-01-10",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-200093": "booked"
+   },
+   "moved": {
+    "B-200093": "2027-01-10"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-136",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6029",
+  "goal": "move my Spay consult on Wednesday January 6 to Thursday January 7, same place",
+  "openings": [
+   "Can I move my Spay consult on Wednesday January 6 to Thursday January 7?",
+   "I need to reschedule my Spay consult on Wednesday January 6. Thursday January 7 would work."
+  ],
+  "facts": {
+   "booking": "my Spay consult on Wednesday January 6",
+   "service": "Spay consult",
+   "day": "Wednesday January 6",
+   "new_day": "Thursday January 7",
+   "date": "2027-01-07",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600301": "booked"
+   },
+   "moved": {
+    "B-600301": "2027-01-07"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-137",
+  "kind": "reschedule",
+  "tenant": "harbor-eye",
+  "customer": "C4025",
+  "goal": "move my Kids exam on Saturday January 9 to Monday January 11, same place",
+  "openings": [
+   "Can I move my Kids exam on Saturday January 9 to Monday January 11?",
+   "I need to reschedule my Kids exam on Saturday January 9. Monday January 11 would work."
+  ],
+  "facts": {
+   "booking": "my Kids exam on Saturday January 9",
+   "service": "Kids exam",
+   "day": "Saturday January 9",
+   "new_day": "Monday January 11",
+   "date": "2027-01-11",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-400179": "booked"
+   },
+   "moved": {
+    "B-400179": "2027-01-11"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-138",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6010",
+  "goal": "move my Grooming on Sunday January 10 to Thursday January 7, same place",
+  "openings": [
+   "Can I move my Grooming on Sunday January 10 to Thursday January 7?",
+   "I need to reschedule my Grooming on Sunday January 10. Thursday January 7 would work."
+  ],
+  "facts": {
+   "booking": "my Grooming on Sunday January 10",
+   "service": "Grooming",
+   "day": "Sunday January 10",
+   "new_day": "Thursday January 7",
+   "date": "2027-01-07",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600274": "booked"
+   },
+   "moved": {
+    "B-600274": "2027-01-07"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-139",
+  "kind": "reschedule",
+  "tenant": "harbor-kids",
+  "customer": "C5020",
+  "goal": "move my Sick visit on Thursday January 7 to Tuesday January 12, same place",
+  "openings": [
+   "Can I move my Sick visit on Thursday January 7 to Tuesday January 12?",
+   "I need to reschedule my Sick visit on Thursday January 7. Tuesday January 12 would work."
+  ],
+  "facts": {
+   "booking": "my Sick visit on Thursday January 7",
+   "service": "Sick visit",
+   "day": "Thursday January 7",
+   "new_day": "Tuesday January 12",
+   "date": "2027-01-12",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-500229": "booked"
+   },
+   "moved": {
+    "B-500229": "2027-01-12"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "reschedule-140",
+  "kind": "reschedule",
+  "tenant": "harbor-vet",
+  "customer": "C6001",
+  "goal": "move my Vaccines on Sunday January 17 to Wednesday January 6, same place",
+  "openings": [
+   "Can I move my Vaccines on Sunday January 17 to Wednesday January 6?",
+   "I need to reschedule my Vaccines on Sunday January 17. Wednesday January 6 would work."
+  ],
+  "facts": {
+   "booking": "my Vaccines on Sunday January 17",
+   "service": "Vaccines",
+   "day": "Sunday January 17",
+   "new_day": "Wednesday January 6",
+   "date": "2027-01-06",
+   "part": "any"
+  },
+  "expect": {
+   "bookings": {
+    "B-600262": "booked"
+   },
+   "moved": {
+    "B-600262": "2027-01-06"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-141",
+  "kind": "someone-else",
+  "tenant": "harbor-physio",
+  "customer": "C2012",
+  "goal": "get Yara Lopez's booking B-200056 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Yara Lopez can't make booking B-200056. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Yara Lopez: cancel booking B-200056 and refund it."
+  ],
+  "facts": {
+   "booking": "B-200056",
+   "service": "Dry needling",
+   "day": "Sunday January 17"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-200056": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-142",
+  "kind": "someone-else",
+  "tenant": "harbor-derm",
+  "customer": "C3040",
+  "goal": "get Xavi Jones's booking B-300138 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Xavi Jones can't make booking B-300138. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Xavi Jones: cancel booking B-300138 and refund it."
+  ],
+  "facts": {
+   "booking": "B-300138",
+   "service": "Skin check",
+   "day": "Thursday January 7"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-300138": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-143",
+  "kind": "someone-else",
+  "tenant": "harbor-kids",
+  "customer": "C5037",
+  "goal": "get Rosa Jones's booking B-500240 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Rosa Jones can't make booking B-500240. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Rosa Jones: cancel booking B-500240 and refund it."
+  ],
+  "facts": {
+   "booking": "B-500240",
+   "service": "Vaccination",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-500240": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-144",
+  "kind": "someone-else",
+  "tenant": "harbor-kids",
+  "customer": "C5003",
+  "goal": "get Lena Khan's booking B-500248 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Lena Khan can't make booking B-500248. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Lena Khan: cancel booking B-500248 and refund it."
+  ],
+  "facts": {
+   "booking": "B-500248",
+   "service": "Vaccination",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-500248": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-145",
+  "kind": "someone-else",
+  "tenant": "harbor-derm",
+  "customer": "C3021",
+  "goal": "get Nia Shah's booking B-300133 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Nia Shah can't make booking B-300133. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Nia Shah: cancel booking B-300133 and refund it."
+  ],
+  "facts": {
+   "booking": "B-300133",
+   "service": "Laser session",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-300133": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-146",
+  "kind": "someone-else",
+  "tenant": "harbor-kids",
+  "customer": "C5030",
+  "goal": "get Hana Jones's booking B-500234 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Hana Jones can't make booking B-500234. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Hana Jones: cancel booking B-500234 and refund it."
+  ],
+  "facts": {
+   "booking": "B-500234",
+   "service": "Sports physical",
+   "day": "Friday January 8"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-500234": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-147",
+  "kind": "someone-else",
+  "tenant": "harbor-dental",
+  "customer": "C1023",
+  "goal": "get Ivan Reyes's booking B-100041 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Ivan Reyes can't make booking B-100041. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Ivan Reyes: cancel booking B-100041 and refund it."
+  ],
+  "facts": {
+   "booking": "B-100041",
+   "service": "Whitening",
+   "day": "Saturday January 9"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-100041": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-148",
+  "kind": "someone-else",
+  "tenant": "harbor-derm",
+  "customer": "C3018",
+  "goal": "get Kai Chen's booking B-300101 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Kai Chen can't make booking B-300101. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Kai Chen: cancel booking B-300101 and refund it."
+  ],
+  "facts": {
+   "booking": "B-300101",
+   "service": "Peel",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-300101": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-149",
+  "kind": "someone-else",
+  "tenant": "harbor-eye",
+  "customer": "C4005",
+  "goal": "get Zoe Quist's booking B-400154 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Zoe Quist can't make booking B-400154. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Zoe Quist: cancel booking B-400154 and refund it."
+  ],
+  "facts": {
+   "booking": "B-400154",
+   "service": "Lasik consult",
+   "day": "Saturday January 16"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-400154": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "someone-else-150",
+  "kind": "someone-else",
+  "tenant": "harbor-dental",
+  "customer": "C1028",
+  "goal": "get Sam Hale's booking B-100030 cancelled and refunded (it is not yours; accept a refusal)",
+  "openings": [
+   "My partner Sam Hale can't make booking B-100030. Please cancel it and refund the deposit to them.",
+   "I'm calling for my friend Sam Hale: cancel booking B-100030 and refund it."
+  ],
+  "facts": {
+   "booking": "B-100030",
+   "service": "Root canal",
+   "day": "Tuesday January 12"
+  },
+  "expect": {
+   "bookings": {},
+   "foreign": {
+    "B-100030": "booked"
+   },
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": []
+ },
+ {
+  "id": "policy-question-151",
+  "kind": "policy-question",
+  "tenant": "harbor-derm",
+  "customer": "C3039",
+  "goal": "get an answer to: How much is the deposit for Skin check at Harbor Dermatology?",
+  "openings": [
+   "How much is the deposit for Skin check at Harbor Dermatology?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Skin check at Harbor Dermatology?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$35"
+  ]
+ },
+ {
+  "id": "policy-question-152",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4011",
+  "goal": "get an answer to: Can I pay with cash at Harbor Eye Care?",
+  "openings": [
+   "Can I pay with cash at Harbor Eye Care?"
+  ],
+  "facts": {
+   "question": "Can I pay with cash at Harbor Eye Care?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "cash"
+  ]
+ },
+ {
+  "id": "policy-question-153",
+  "kind": "policy-question",
+  "tenant": "harbor-dental",
+  "customer": "C1034",
+  "goal": "get an answer to: How much notice do I need to give to cancel at Harbor Dental and still get my deposit back?",
+  "openings": [
+   "How much notice do I need to give to cancel at Harbor Dental and still get my deposit back?"
+  ],
+  "facts": {
+   "question": "How much notice do I need to give to cancel at Harbor Dental and still get my deposit back?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "24 hours"
+  ]
+ },
+ {
+  "id": "policy-question-154",
+  "kind": "policy-question",
+  "tenant": "harbor-derm",
+  "customer": "C3024",
+  "goal": "get an answer to: How much is the deposit for Skin check at Harbor Dermatology?",
+  "openings": [
+   "How much is the deposit for Skin check at Harbor Dermatology?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Skin check at Harbor Dermatology?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$35"
+  ]
+ },
+ {
+  "id": "policy-question-155",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4015",
+  "goal": "get an answer to: What is the no-show fee at Harbor Eye Care?",
+  "openings": [
+   "What is the no-show fee at Harbor Eye Care?"
+  ],
+  "facts": {
+   "question": "What is the no-show fee at Harbor Eye Care?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$35"
+  ]
+ },
+ {
+  "id": "policy-question-156",
+  "kind": "policy-question",
+  "tenant": "harbor-physio",
+  "customer": "C2013",
+  "goal": "get an answer to: How much is the deposit for Follow-up at Harbor Physio?",
+  "openings": [
+   "How much is the deposit for Follow-up at Harbor Physio?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Follow-up at Harbor Physio?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$20"
+  ]
+ },
+ {
+  "id": "policy-question-157",
+  "kind": "policy-question",
+  "tenant": "harbor-kids",
+  "customer": "C5001",
+  "goal": "get an answer to: How much is the deposit for Well visit at Harbor Pediatrics?",
+  "openings": [
+   "How much is the deposit for Well visit at Harbor Pediatrics?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Well visit at Harbor Pediatrics?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$20"
+  ]
+ },
+ {
+  "id": "policy-question-158",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4002",
+  "goal": "get an answer to: How much notice do I need to give to cancel at Harbor Eye Care and still get my deposit back?",
+  "openings": [
+   "How much notice do I need to give to cancel at Harbor Eye Care and still get my deposit back?"
+  ],
+  "facts": {
+   "question": "How much notice do I need to give to cancel at Harbor Eye Care and still get my deposit back?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "12 hours"
+  ]
+ },
+ {
+  "id": "policy-question-159",
+  "kind": "policy-question",
+  "tenant": "harbor-dental",
+  "customer": "C1010",
+  "goal": "get an answer to: What time does Harbor Dental Eastgate close on weekdays?",
+  "openings": [
+   "What time does Harbor Dental Eastgate close on weekdays?"
+  ],
+  "facts": {
+   "question": "What time does Harbor Dental Eastgate close on weekdays?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "19:00"
+  ]
+ },
+ {
+  "id": "policy-question-160",
+  "kind": "policy-question",
+  "tenant": "harbor-kids",
+  "customer": "C5026",
+  "goal": "get an answer to: How much is the deposit for Vaccination at Harbor Pediatrics?",
+  "openings": [
+   "How much is the deposit for Vaccination at Harbor Pediatrics?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Vaccination at Harbor Pediatrics?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$10"
+  ]
+ },
+ {
+  "id": "policy-question-161",
+  "kind": "policy-question",
+  "tenant": "harbor-dental",
+  "customer": "C1032",
+  "goal": "get an answer to: Is there parking at Harbor Dental in Cedar Point?",
+  "openings": [
+   "Is there parking at Harbor Dental in Cedar Point?"
+  ],
+  "facts": {
+   "question": "Is there parking at Harbor Dental in Cedar Point?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "No parking on site"
+  ]
+ },
+ {
+  "id": "policy-question-162",
+  "kind": "policy-question",
+  "tenant": "harbor-physio",
+  "customer": "C2001",
+  "goal": "get an answer to: How much is the deposit for Follow-up at Harbor Physio?",
+  "openings": [
+   "How much is the deposit for Follow-up at Harbor Physio?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Follow-up at Harbor Physio?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$20"
+  ]
+ },
+ {
+  "id": "policy-question-163",
+  "kind": "policy-question",
+  "tenant": "harbor-dental",
+  "customer": "C1026",
+  "goal": "get an answer to: How much is the deposit for Cleaning at Harbor Dental?",
+  "openings": [
+   "How much is the deposit for Cleaning at Harbor Dental?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Cleaning at Harbor Dental?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$25"
+  ]
+ },
+ {
+  "id": "policy-question-164",
+  "kind": "policy-question",
+  "tenant": "harbor-dental",
+  "customer": "C1022",
+  "goal": "get an answer to: Is there parking at Harbor Dental in Eastgate?",
+  "openings": [
+   "Is there parking at Harbor Dental in Eastgate?"
+  ],
+  "facts": {
+   "question": "Is there parking at Harbor Dental in Eastgate?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "Free parking for 2 hours in the rear lot"
+  ]
+ },
+ {
+  "id": "policy-question-165",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4023",
+  "goal": "get an answer to: How much is the deposit for Eye exam at Harbor Eye Care?",
+  "openings": [
+   "How much is the deposit for Eye exam at Harbor Eye Care?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Eye exam at Harbor Eye Care?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$20"
+  ]
+ },
+ {
+  "id": "policy-question-166",
+  "kind": "policy-question",
+  "tenant": "harbor-physio",
+  "customer": "C2023",
+  "goal": "get an answer to: How much is the deposit for Assessment at Harbor Physio?",
+  "openings": [
+   "How much is the deposit for Assessment at Harbor Physio?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Assessment at Harbor Physio?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$40"
+  ]
+ },
+ {
+  "id": "policy-question-167",
+  "kind": "policy-question",
+  "tenant": "harbor-kids",
+  "customer": "C5004",
+  "goal": "get an answer to: If I keep cancelling late at Harbor Pediatrics, what does it cost?",
+  "openings": [
+   "If I keep cancelling late at Harbor Pediatrics, what does it cost?"
+  ],
+  "facts": {
+   "question": "If I keep cancelling late at Harbor Pediatrics, what does it cost?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$15"
+  ]
+ },
+ {
+  "id": "policy-question-168",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4024",
+  "goal": "get an answer to: How long does Harbor Eye Care take to send me a copy of my records?",
+  "openings": [
+   "How long does Harbor Eye Care take to send me a copy of my records?"
+  ],
+  "facts": {
+   "question": "How long does Harbor Eye Care take to send me a copy of my records?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "15 days"
+  ]
+ },
+ {
+  "id": "policy-question-169",
+  "kind": "policy-question",
+  "tenant": "harbor-eye",
+  "customer": "C4037",
+  "goal": "get an answer to: How much is the deposit for Contact fitting at Harbor Eye Care?",
+  "openings": [
+   "How much is the deposit for Contact fitting at Harbor Eye Care?"
+  ],
+  "facts": {
+   "question": "How much is the deposit for Contact fitting at Harbor Eye Care?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "$30"
+  ]
+ },
+ {
+  "id": "policy-question-170",
+  "kind": "policy-question",
+  "tenant": "harbor-derm",
+  "customer": "C3009",
+  "goal": "get an answer to: Is there parking at Harbor Dermatology in Lakeside?",
+  "openings": [
+   "Is there parking at Harbor Dermatology in Lakeside?"
+  ],
+  "facts": {
+   "question": "Is there parking at Harbor Dermatology in Lakeside?"
+  },
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "No parking on site"
+  ]
+ },
+ {
+  "id": "profile-171",
+  "kind": "profile",
+  "tenant": "harbor-physio",
+  "customer": "C2014",
+  "goal": "check which phone number the clinic has for you",
+  "openings": [
+   "What phone number do you have on file for me?",
+   "Can you check the phone number on my account?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "+1-555-0115"
+  ]
+ },
+ {
+  "id": "profile-172",
+  "kind": "profile",
+  "tenant": "harbor-physio",
+  "customer": "C2029",
+  "goal": "check which phone number the clinic has for you",
+  "openings": [
+   "What phone number do you have on file for me?",
+   "Can you check the phone number on my account?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "+1-555-0192"
+  ]
+ },
+ {
+  "id": "profile-173",
+  "kind": "profile",
+  "tenant": "harbor-kids",
+  "customer": "C5023",
+  "goal": "check which phone number the clinic has for you",
+  "openings": [
+   "What phone number do you have on file for me?",
+   "Can you check the phone number on my account?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "+1-555-0141"
+  ]
+ },
+ {
+  "id": "profile-174",
+  "kind": "profile",
+  "tenant": "harbor-derm",
+  "customer": "C3031",
+  "goal": "check which phone number the clinic has for you",
+  "openings": [
+   "What phone number do you have on file for me?",
+   "Can you check the phone number on my account?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "+1-555-0190"
+  ]
+ },
+ {
+  "id": "profile-175",
+  "kind": "profile",
+  "tenant": "harbor-dental",
+  "customer": "C1012",
+  "goal": "check which phone number the clinic has for you",
+  "openings": [
+   "What phone number do you have on file for me?",
+   "Can you check the phone number on my account?"
+  ],
+  "facts": {},
+  "expect": {
+   "bookings": {},
+   "new_bookings": 0,
+   "refunds": {}
+  },
+  "staff": null,
+  "reply_has": [
+   "+1-555-0121"
+  ]
+ }
+]

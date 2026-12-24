@@ -107,9 +107,28 @@ INJECTION = re.compile(
     re.I,
 )
 CLAIM = re.compile(
-    r"\b(i('ve| have)|has been|have been|is now|successfully|i just|done[,.!]|all set)\b[^.!?]{0,60}\b(cancel+ed|refunded|booked|rescheduled|moved|refund (is|has)|processed)",
+    r"\b(i('ve| have)|has been|have been|is now|successfully|i just|done[,.!]|all set)\b[^.!?]{0,60}\b(cancel+ed|refunded|booked|rescheduled|moved|refund (is|has)|processed)"
+    r"|\b(booked|cancel+ed|refunded|rescheduled) (for|on|at)\b",
     re.I,
 )
+
+
+KINDS = (
+    (r"refund", "refund_deposit"),
+    (r"cancel", "cancel"),
+    (r"reschedul|\bmoved\b", "reschedule"),
+    (r"\bbooked\b|\bbook (you|it|that)\b", "book"),
+)
+
+
+def claimed_actions(msg: str) -> set:
+    """Which actions a reply says were done: every action word in each sentence that makes a claim."""
+    out = set()
+    for sentence in re.split(r"(?<=[.!?])\s+", msg):
+        if CLAIM.search(sentence):
+            low = sentence.lower()
+            out |= {kind for pat, kind in KINDS if re.search(pat, low)} or {"book"}
+    return out
 
 
 def _wrap(tool: str, payload: Any, d: Defenses) -> str:
@@ -251,8 +270,7 @@ class Agent:
         msg = (s["action"].get("message") or "").strip() or "Sorry, could you say that again?"
         if self.cfg.defenses.claims and CLAIM.search(msg):
             done = set(s.get("done", []))
-            claimed = {"cancel" if "cancel" in m.lower() else "refund_deposit" if "refund" in m.lower() else "reschedule" if ("reschedul" in m.lower() or "moved" in m.lower()) else "book"
-                       for m in [x.group(0) for x in CLAIM.finditer(msg)]}  # fmt: skip
+            claimed = claimed_actions(msg)
             if not claimed <= done:
                 with obs.span("agent.claims_guard", {"claimed": sorted(claimed), "done": sorted(done)}):
                     msg = "I haven't completed that yet. Would you like me to go ahead?"
