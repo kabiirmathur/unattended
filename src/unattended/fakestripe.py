@@ -165,6 +165,33 @@ def make_app(path: str) -> FastAPI:
     async def _pi(req: Request, ns: str):
         return await handle(req, ns, create_pi)
 
+    @app.get("/{ns}/v1/payment_intents")
+    async def _list_pis(req: Request, ns: str, limit: int = 10, starting_after: str = ""):
+        since = float(req.query_params.get("created[gte]", 0))
+        rows = db.execute(
+            "SELECT id, amount, metadata, created FROM pis WHERE ns=? AND created >= ? ORDER BY created DESC, id",
+            (ns, since),
+        ).fetchall()
+        start = next((i + 1 for i, r in enumerate(rows) if r[0] == starting_after), 0)
+        page = rows[start : start + min(limit, 100)]
+        data = [
+            {
+                "id": r[0],
+                "object": "payment_intent",
+                "amount": r[1],
+                "status": "succeeded",
+                "metadata": json.loads(r[2]),
+                "created": int(r[3]),
+            }
+            for r in page
+        ]
+        return {
+            "object": "list",
+            "url": "/v1/payment_intents",
+            "data": data,
+            "has_more": start + len(page) < len(rows),
+        }
+
     @app.post("/{ns}/v1/refunds")
     async def _refund(req: Request, ns: str):
         return await handle(req, ns, create_refund)

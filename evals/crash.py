@@ -90,7 +90,7 @@ class Proc:
 
 
 def working(agent: Proc) -> bool:
-    """Past its start-up (a second or two of imports), so a kill interrupts real work."""
+    """Past its start-up, so a kill interrupts real work. On a slow machine a fixed wait can kill it every time."""
     return (OUT / f"{agent.name}.log").read_text().count("READY") >= agent.starts
 
 

@@ -58,7 +58,7 @@ my defenses. It's tempting to publish the first half of that sentence alone.
 Three things make that true, and each one was tested by breaking it on purpose:
 
 1. **Every tool call has an idempotency key** built from the conversation, the turn and the step. If a worker dies after the gateway did the work but before the agent saved the result, the replayed call returns the stored result instead of acting again.
-2. **Refunds go through an outbox.** The gateway writes "refund this" in the same transaction as the business change. Payment workers claim jobs with leases and send them to Stripe with a key fixed per job, so every retry is the same request. A job older than 23 hours looks the refund up at Stripe first, because Stripe forgets idempotency keys after 24 hours.
+2. **Deposits and refunds go through an outbox.** The gateway writes "refund this" in the same transaction as the business change. Payment workers claim jobs with leases and send them to Stripe with a key fixed per job, so every retry is the same request. A job older than 23 hours is looked up at Stripe first, because Stripe forgets idempotency keys after 24 hours.
 3. **One live booking per slot is a database constraint**, not a check in code.
 
 The crash test runs real processes (two gateways, two payment workers, the agent worker and a local Stripe

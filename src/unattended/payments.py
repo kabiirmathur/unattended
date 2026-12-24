@@ -5,10 +5,10 @@ library either way. Why it can't pay twice, even if it is killed at any instruct
 
   * the outbox row is written in the same transaction as the decision, so a decision is never lost or doubled
   * the Idempotency-Key sent to Stripe is the row's own id, so a retry after a crash or a lost answer gets the
-    first answer back instead of a second refund
+    first answer back instead of a second charge or refund
   * two workers can hold the same row (one presumed dead, still running): both send the same key
-  * Stripe forgets keys after 24 hours, so a row first tried more than 23 hours ago is looked up by its id in the
-    refund's metadata before it is sent again
+  * Stripe forgets keys after 24 hours, so a deposit or refund from more than 23 hours ago is looked up at Stripe by
+    its own id (kept in the metadata) before it is sent again
   * our own database is checked under a row lock as well: refunds for one payment can't add up to more than it
 """
 
@@ -64,6 +64,17 @@ class Provider:
         p = {"amount": amount, "currency": "usd", "confirm": True, "payment_method": "pm_card_visa",
              "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"}, "metadata": {**metadata, "ref": ref}}  # fmt: skip
         return self._do(self.client.v1.payment_intents.create, p, f"ua-{ref}").id
+
+    def find_charge(self, ref: str, since: datetime) -> str | None:
+        """The payment already made for this deposit, if any. A plain list, not Stripe's search: search can lag behind
+        what was just written, and this answer decides whether a card is charged."""
+        created = {"gte": int((since - timedelta(hours=1)).timestamp())}  # an hour of slack between the two clocks
+        for pi in self.client.v1.payment_intents.list({"created": created, "limit": 100}).auto_paging_iter():
+            if _meta(pi).get("ref") == ref and pi.status not in ("requires_payment_method", "canceled"):
+                if pi.status != "succeeded":
+                    raise NotReady(f"an earlier attempt is still {pi.status}")
+                return pi.id
+        return None
 
     def refund(self, ref: str, payment_intent: str, amount: int, metadata: dict) -> str:
         p = {"payment_intent": payment_intent, "amount": amount, "metadata": {**metadata, "ref": ref}}
@@ -140,15 +151,17 @@ class Worker:
     def _send(self, row: dict) -> str:
         pl = row["payload"]
         self._maybe_crash("before_send")
+        key_may_be_gone = row["created_at"] < datetime.now(UTC) - timedelta(hours=23)  # Stripe keeps keys for 24
         if row["kind"] == "charge":
+            if key_may_be_gone and (found := self.p.find_charge(row["ref_id"], row["created_at"])):
+                return found
             return self.p.charge(row["ref_id"], pl["amount"], {"booking_id": pl["booking_id"]})
         with db.tx(self.pool, "*") as c:
             pay = c.execute("SELECT * FROM app.payments WHERE id = %s", (pl["payment_id"],)).fetchone()
         if pay["status"] != "succeeded" or not pay["provider_id"]:
             raise NotReady("deposit not settled yet")
-        if row["created_at"] < datetime.now(UTC) - timedelta(hours=23):  # Stripe may have forgotten our key
-            if found := self.p.find_refund(pay["provider_id"], row["ref_id"]):
-                return found
+        if key_may_be_gone and (found := self.p.find_refund(pay["provider_id"], row["ref_id"])):
+            return found
         return self.p.refund(row["ref_id"], pay["provider_id"], pl["amount"], {"booking_id": pl["booking_id"]})
 
     def _finish(self, row: dict, provider_id: str | None, error: str | None) -> None:
