@@ -101,9 +101,11 @@ def main() -> None:
     agent = Agent(ScriptedLLM(think_ms=15), crashy(checkpointer(a.db)), client_for, AgentConfig())
     http = httpx.Client(timeout=3)
     out = Path(a.plan).with_name("progress.json")
+    random.shuffle(plan["threads"])  # a worker lives a second or two: always starting at the top would starve the rest
+    done: dict = {}  # finished in this worker's lifetime; the next worker works it out again from the checkpoints
     while True:
-        done, moved = {}, False
-        for t in plan["threads"]:
+        moved = False
+        for t in [t for t in plan["threads"] if t["thread"] not in done]:
             try:
                 moved |= step(agent, http, gws, keys, t, done)
             except Exception as e:  # a gateway that is down right now: the step is retried from its checkpoint

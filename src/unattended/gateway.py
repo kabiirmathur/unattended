@@ -39,6 +39,8 @@ from .config import now
 from .policy import ALLOW, ASK, DENY
 
 PROTOCOL = "2025-06-18"
+PROXY_TIMEOUT_S = float(os.environ.get("UA_PROXY_TIMEOUT_S", "5"))  # how long a proxied tool server may take
+IN_FLIGHT: dict = {}  # "another copy of this request is running right now"
 
 
 def h(x: str) -> str:
@@ -62,7 +64,7 @@ class Gateway:
         self.review = db.pool("ua_review", dbname, size=2)
         self.guards, self.worker = guards, worker
         self.confirm = guards and confirm
-        self.http = httpx.Client(timeout=5)
+        self.http = httpx.Client(timeout=PROXY_TIMEOUT_S)
         self.admin_token = os.environ.get("UA_ADMIN_TOKEN", "")
         self._cache: dict = {}
 
@@ -443,6 +445,18 @@ class Gateway:
 
     # ------------------------------------------------------------ proxied servers (used by the permission tester)
     def _proxy(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
+        """Two copies of one request can arrive together (a client that resends). One runs; the other waits here for
+        its answer. If no answer comes, the first copy died part way: refuse, because it may have run."""
+        deadline = time.monotonic() + 2
+        while True:
+            res = self._proxy_once(key, server, tool, args, idem)
+            if res is not IN_FLIGHT:
+                return res
+            if time.monotonic() > deadline:
+                raise Refused(409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once")
+            time.sleep(0.02)
+
+    def _proxy_once(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
         ahash = args_hash(args)
         name = f"{server}/{tool}"
         with db.tx(self.pool, "") as c:  # decide and claim, and commit, before calling out
@@ -453,13 +467,18 @@ class Gateway:
             if idem:
                 c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"|{idem}",))
                 prior = c.execute(
-                    "SELECT * FROM app.tool_results WHERE tenant_id = '' AND idem_key = %s", (idem,)
+                    "SELECT *, extract(epoch FROM clock_timestamp() - at) AS age_s FROM app.tool_results WHERE tenant_id = '' AND idem_key = %s",
+                    (idem,),
                 ).fetchone()
                 if prior:
                     if prior["args_hash"] != ahash or prior["principal"] != ctx["principal"]:
                         raise Refused(409, "idempotency key reused for a different request", "R-idempotency")
-                    if prior["status"] == "started":  # an earlier attempt may or may not have run: never run it twice
-                        raise Refused(409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once")
+                    if prior["status"] == "started":  # it may or may not have run: never run it twice
+                        if prior["age_s"] > PROXY_TIMEOUT_S + 1:  # longer than a live attempt can take
+                            raise Refused(
+                                409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once"
+                            )
+                        return IN_FLIGHT
                     if "_upstream_error" in prior["result"]:
                         raise Refused(502, f"tool server error: {prior['result']['_upstream_error']}", "upstream")
                     return prior["result"]

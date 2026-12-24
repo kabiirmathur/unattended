@@ -238,3 +238,42 @@ def test_kill_switch_stops_every_change_but_not_reads(gw, world_db):
     assert not ok and r["rule"] == "R-off"
     assert status(world_db, p["mine"]["id"]) == "booked"
     assert s.call("my_bookings", {}, "")[0]
+
+
+def test_two_copies_of_one_request_run_once_and_both_get_the_answer(gw, world_db):
+    """A client that sends the same request twice at the same moment. grantrace found the second copy being refused
+    with "unknown outcome" while the first was still running."""
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    ran, started = [], threading.Event()
+
+    class SlowTool:
+        def post(self, url, json, headers):
+            ran.append(json["params"]["name"])
+            started.set()
+            time.sleep(0.3)
+            return type("R", (), {"text": '{"result": {"content": [], "answer": 42}}', "status_code": 200})()
+
+    gw.http = SlowTool()
+    gw.admin([["add_server", ["up", "http://tool"]], ["add_key", ["bob", "k-bob"]], ["grant", ["bob", "up", "read"]]])
+    with ThreadPoolExecutor(2) as ex:
+        first = ex.submit(gw.call, "up", "k-bob", "read", {"x": 1}, "same-key")
+        started.wait(5)
+        second = ex.submit(gw.call, "up", "k-bob", "read", {"x": 1}, "same-key")
+        assert first.result()["answer"] == second.result()["answer"] == 42
+    assert ran == ["read"]
+
+
+def test_a_request_whose_first_copy_died_is_refused_not_run_again(gw, world_db):
+    from unattended.gateway import Refused, args_hash
+
+    gw.admin([["add_server", ["up", "http://tool"]], ["add_key", ["bob", "k-bob"]], ["grant", ["bob", "up", "read"]]])
+    with db.admin(world_db) as c:  # claimed a minute ago by a gateway that was then killed
+        c.execute(
+            "INSERT INTO app.tool_results (tenant_id, idem_key, principal, tool, args_hash, status, result, at) VALUES ('', 'k', 'bob', 'up/read', %s, 'started', '{}', now() - interval '1 minute')",
+            (args_hash({"x": 1}),),
+        )
+    with pytest.raises(Refused, match="unknown outcome"):
+        gw.call("up", "k-bob", "read", {"x": 1}, "k")
