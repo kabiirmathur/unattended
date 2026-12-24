@@ -7,6 +7,7 @@ exactly the same state, as tau-bench resets its database per task.
 from __future__ import annotations
 
 import contextlib
+import json
 import socket
 import threading
 import time
@@ -99,6 +100,13 @@ def clone(name: str, stripe: FakeStripe | None = None) -> str:
         raise RuntimeError("template stayed busy")
     if stripe:
         stripe.clone(TEMPLATE, name)
+        with db.admin(name) as c:
+            row = c.execute("SELECT provider_id FROM app.payments WHERE provider_id IS NOT NULL LIMIT 1").fetchone()
+        if row and row["provider_id"] not in json.dumps(stripe.ledger(name)):
+            db.drop(name)
+            raise RuntimeError(
+                f"{TEMPLATE} was built by another checkout, so it doesn't match this one's card ledger: run `unattended setup`"
+            )
     return name
 
 
