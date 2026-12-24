@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 from unattended import db, world
 from unattended.client import InProcess
 from unattended.gateway import Gateway
@@ -60,12 +62,14 @@ def test_deposit_retried_after_key_expiry_is_looked_up_not_charged_again(world_d
         assert w.step()  # charged
         assert len(stripe.ledger(world_db)["payment_intents"]) == before + 1
         with db.admin(world_db) as c:  # ...but the answer was lost, and the row was retried a day later
-            c.execute(
-                "UPDATE app.outbox SET status = 'pending', created_at = now() - interval '25 hours', locked_until = NULL WHERE kind = 'charge'"
-            )
+            ref = c.execute(
+                """UPDATE app.outbox SET status = 'pending', created_at = now() - interval '25 hours', locked_until = NULL
+                   WHERE id = (SELECT max(id) FROM app.outbox WHERE kind = 'charge') RETURNING ref_id"""
+            ).fetchone()["ref_id"]
         stripe.fault(clock_skew_s=25 * 3600)
         assert w.step()
-        assert len(stripe.ledger(world_db)["payment_intents"]) == before + 1, "the customer was charged twice"
+        charges = [pi for pi in stripe.ledger(world_db)["payment_intents"].values() if pi["metadata"]["ref"] == ref]
+        assert len(charges) == 1, f"the customer was charged {len(charges)} times"
     finally:
         stripe.fault(clock_skew_s=0)
         g.pool.close()
@@ -93,4 +97,18 @@ def test_a_declined_card_fails_that_deposit_and_the_worker_carries_on(world_db, 
         assert (rows[1]["status"], rows[1]["payment"]) == ("done", "succeeded")
     finally:
         stripe.fault(decline=0)
+        w.pool.close()
+
+
+def test_the_lookup_reads_every_page(world_db, stripe):
+    world.clone(world_db, stripe)
+    w = Worker(world_db, Provider(stripe.ns(world_db)), "t")
+    try:
+        ledger = stripe.ledger(world_db)["payment_intents"]
+        assert len(ledger) > 200  # Stripe lists at most 100 at a time
+        since = datetime.now(UTC) - timedelta(days=30)
+        found = [w.p.find_charge(ledger[pid]["metadata"]["ref"], since) for pid in list(ledger)[::60]]
+        assert found == list(ledger)[::60]
+        assert w.p.find_charge("P-never-charged", since) is None
+    finally:
         w.pool.close()
