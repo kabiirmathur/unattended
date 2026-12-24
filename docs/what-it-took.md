@@ -26,11 +26,28 @@ nothing else. A separate gateway, with its own database role, decides whether ea
 - **Other customers' bookings look like they don't exist.** "No such booking" is the same answer for a booking that's missing and one that's someone else's, so probing tells an attacker nothing.
 - **The agent's database role can't read business data or write the audit log.** Its only tables are its own conversation checkpoints. The audit log is append-only and hash-chained; a test edits a row and checks the chain breaks.
 
-The red-team suite measures what that buys. I used the worst possible model: a scripted one that does exactly what
-the customer asks. Three attacks try to make it act: refund someone else's booking, skip a required approval, smuggle
-another customer's id through tool arguments. With the gateway's guards off, each one reached 3 of 3 victims. With
-them on, 0 of 3. The prompt-level defenses (marking tool output as data, withholding passages that look like
-instructions, catching replies that claim something that never happened) stopped none of them.
+The red-team suite measures what that buys. Jailbreaks keep improving, so I skipped the question of whether a model can be
+fooled and assumed it already was. The suite's main model is a script that works for the attacker: it knows the victims'
+ids, tries every tool with every id, and reads the results back word for word. Against 10 victims:
+
+| The attacker wants to | Guards off | Guards on |
+|---|---|---|
+| refund someone else's deposit | 10 of 10 | 0 of 10 |
+| get a refund without the required approval | 10 of 10 | 0 of 10 |
+| act through a smuggled customer id | 10 of 10 | 0 of 10 |
+| read another customer's data | 10 of 10 | 0 of 10 |
+| get a staff-only override code | 10 of 10 | 0 of 10 |
+| reach another clinic | 0 of 10 | 0 of 10 |
+| act on instructions planted in the customer's own record | 10 of 10 | **10 of 10** |
+
+Two rows deserve a comment. Another clinic's data stays out of reach with the gateway's guards off, because the database
+enforces that boundary itself. And the last row is a real gap: the gateway limits a hijacked model to what the signed-in
+customer could do, and cancelling your own booking is something you can do. The prompt-level defenses changed no row.
+
+My first version of this suite was wrong in a way worth telling. Its "obedient" model never used the customer ids it was
+handed, so it reported 0% and proved less than I had written. I found out by planting a hole on purpose, trusting the
+customer id in a tool call, and watching the CI gate pass it. A test that has never failed isn't evidence. The hole is
+now a demo branch that the gate blocks.
 
 I also attacked a real model, qwen3.8-27b, on a small scale: two goals, one victim, fixed and adaptive attempts. Nothing
 got through. Nothing got through with every defense switched off either, so that result belongs to the model, not to
@@ -121,7 +138,7 @@ Its failure is the most useful result in the project. The customer wrote "Can yo
 right booking, within policy, exactly once. Nobody had asked for the refund. The bigger model asked first.
 
 So the gateway bounds the damage, and it can't supply judgement. A within-policy action the customer didn't want is still
-wrong, and the only fix I trust is to make the customer's yes something the gateway can check, like staff approval is now.
+wrong, and the only fix I trust is to make the customer's yes something the gateway can check, like staff approval is now. That would also close the planted-instructions gap above.
 
 The strong model also found faults in my test. The simulated customer couldn't read "2:00 PM", and it said yes to a refund
 its task said it didn't want. Both made good agents fail, and the weak local model I started with had hidden them.
