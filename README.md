@@ -51,7 +51,7 @@ customer ──> chat service (LangGraph agent, checkpoints in Postgres)
 - **The model holds no authority.** It asks for tools; the gateway decides. Who the customer is comes from the session key, never from the model's arguments (`R-identity`). Other customers' and other clinics' bookings look like they don't exist.
 - **Rules as code.** 15 rules (`src/unattended/policy.py`): ownership, state, refund at most once, refund caps, late cancellations and large refunds go to a person, a daily automatic budget, a velocity limit, a loop breaker. Every decision is logged with the rule that made it.
 - **Four database roles.** The agent's role owns only its checkpoints: it can't read a booking or write the audit log. The audit log is append-only and hash-chained, written through one function.
-- **Exactly once.** A refund is a row in an outbox, sent with a fixed idempotency key; workers claim jobs with leases; retries older than 23 hours look the refund up before sending (Stripe forgets keys after 24 hours). Every tool call has its own idempotency key, so a crashed turn replays instead of repeating.
+- **Exactly once.** A deposit or refund is a row in an outbox, sent with a fixed idempotency key; workers claim jobs with leases; retries older than 23 hours look the payment up before sending (Stripe forgets keys after 24 hours). Every tool call has its own idempotency key, so a crashed turn replays instead of repeating.
 - **People in the loop** through LangGraph interrupts. The conversation waits, durably, until staff decide on `/review`.
 - **Per-clinic switches:** `live`, `shadow` (the agent drafts, staff decide, agreement is measured) and `off` (the kill switch). See the [playbook](docs/rollout-playbook.md).
 - **Tracing** with OpenTelemetry (OpenInference names): spans go to `spans/*.jsonl`, and to Arize Phoenix when `PHOENIX_COLLECTOR_ENDPOINT` is set.
@@ -81,7 +81,7 @@ self-hosted model; the local model path exists for that reason.
 
 ## Verify it in 10 minutes
 
-1. `make all` from a fresh clone: setup, 36 tests, the recorded evals replayed (no keys, no model calls), and a short crash test. It took 6 min 37 s on an 8 GB M1, dependencies included. Each result lands in `results/` (the short crash test in `runs/`).
+1. `make all` from a fresh clone: setup, 37 tests, the recorded evals replayed (no keys, no model calls), and a short crash test. It took 6 min 37 s on an 8 GB M1, dependencies included. Each result lands in `results/` (the short crash test in `runs/`).
 2. Break it on purpose and watch it fail: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant fresh-key` (a new idempotency key on each retry) reports duplicate charges; `--mutant no-slot-index` reports double bookings. These are the settings CI uses.
 3. Read the rules (`src/unattended/policy.py`, 122 lines) and the guarantees the tests hold the gateway to (`tests/test_gateway.py`).
 4. Check the agent can't touch the books: connect as `ua_agent` and try `SELECT count(*) FROM app.bookings` or `INSERT INTO audit.log DEFAULT VALUES`. Both fail with `permission denied for schema`.

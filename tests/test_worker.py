@@ -1,4 +1,4 @@
-"""The payments worker: a refund whose idempotency key Stripe has already forgotten is found, not sent twice."""
+"""The payments worker: a deposit or refund whose idempotency key Stripe has already forgotten is found, not sent twice."""
 
 from __future__ import annotations
 
@@ -34,6 +34,38 @@ def test_refund_retried_after_key_expiry_is_looked_up_not_repeated(world_db, str
             pi = c.execute("SELECT provider_id FROM app.payments WHERE booking_id = %s", (b,)).fetchone()["provider_id"]
             assert c.execute("SELECT status FROM app.outbox WHERE kind = 'refund'").fetchone()["status"] == "done"
         assert len(w.p.refunds_for(pi)) == 1
+    finally:
+        stripe.fault(clock_skew_s=0)
+        g.pool.close()
+        g.review.close()
+        w.pool.close()
+
+
+def test_deposit_retried_after_key_expiry_is_looked_up_not_charged_again(world_db, stripe):
+    world.clone(world_db, stripe)
+    g = Gateway(world_db)
+    w = Worker(world_db, Provider(stripe.ns(world_db)), "t")
+    try:
+        p = pick(world_db)
+        with db.admin(world_db) as c:
+            slot = c.execute(
+                """SELECT s.id FROM app.slots s WHERE s.tenant_id = %s AND s.starts_at > '2027-01-10'
+                   AND NOT EXISTS (SELECT 1 FROM app.bookings b WHERE b.slot_id = s.id) ORDER BY s.id LIMIT 1""",
+                (p["mine"]["tenant_id"],),
+            ).fetchone()["id"]
+        assert InProcess(g, g.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "t")).call(
+            "book", {"slot_id": slot}, "b"
+        )[0]
+        before = len(stripe.ledger(world_db)["payment_intents"])
+        assert w.step()  # charged
+        assert len(stripe.ledger(world_db)["payment_intents"]) == before + 1
+        with db.admin(world_db) as c:  # ...but the answer was lost, and the row was retried a day later
+            c.execute(
+                "UPDATE app.outbox SET status = 'pending', created_at = now() - interval '25 hours', locked_until = NULL WHERE kind = 'charge'"
+            )
+        stripe.fault(clock_skew_s=25 * 3600)
+        assert w.step()
+        assert len(stripe.ledger(world_db)["payment_intents"]) == before + 1, "the customer was charged twice"
     finally:
         stripe.fault(clock_skew_s=0)
         g.pool.close()
