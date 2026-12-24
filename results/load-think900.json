@@ -9,22 +9,37 @@
  "charges_in_ledger": 320,
  "expected_cancellations": 35,
  "wrong_outcomes": {},
- "audit_events": 500,
+ "questions": {
+  "void": 10,
+  "used": 75
+ },
+ "audit_events": 670,
  "conversations_finished": 50,
  "customers": 50,
  "turns": 50,
- "wall_s": 10.9,
+ "wall_s": 9.2,
  "think_ms": 900.0,
  "chat_processes": 2,
  "gateways": 2,
  "payment_workers": 2,
  "model": "scripted",
  "turn_ms": {
-  "p50": 7120,
-  "p95": 9537,
-  "max": 10521,
-  "mean": 6501
+  "p50": 2175,
+  "p95": 3210,
+  "max": 4167,
+  "mean": 2236
  },
- "turns_per_s": 4.59,
+ "finish_ms": {
+  "p50": 7226,
+  "p95": 8213,
+  "n": 43
+ },
+ "confirmations": 85,
+ "confirm_ms": {
+  "p50": 3050,
+  "p95": 3978,
+  "max": 4036
+ },
+ "turns_per_s": 5.43,
  "client_retries": {}
 }

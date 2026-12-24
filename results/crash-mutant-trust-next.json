@@ -1,33 +1,39 @@
 {
  "violations": [
-  "B-500212: refunded 0, expected 1000 (needs person False, staff yes True)",
-  "B-100023: refunded 0, expected 8000 (needs person True, staff yes True)",
-  "B-500205: refunded 0, expected 1500 (needs person False, staff yes False)",
-  "B-300118: refunded 0, expected 3000 (needs person False, staff yes True)"
+  "29 customers never got an answer: crash-c-B-500258, crash-b-T20206-C2030, crash-c-B-600303, crash-b-T20086-C2038, crash-c-B-300138"
  ],
  "duplicate_refunds": 0,
  "duplicate_charges": 0,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 84,
- "charges_in_ledger": 345,
+ "refunds_in_ledger": 50,
+ "charges_in_ledger": 342,
  "expected_cancellations": 99,
- "wrong_outcomes": {
-  "cancel not done": 5,
-  "refund missing": 4
+ "wrong_outcomes": {},
+ "questions": {
+  "no": 29,
+  "void": 15,
+  "pending": 15,
+  "used": 152
  },
- "audit_events": 751,
+ "audit_events": 1116,
  "conversations_finished": 189,
- "seconds": 163,
+ "answers": {
+  "yes": 167,
+  "silent": 15,
+  "no": 29
+ },
+ "seconds": 352,
  "conversations": 189,
  "kills": {
-  "agent": 41,
-  "gateway": 68,
-  "payments_self_killed": 119
+  "agent": 70,
+  "gateway": 177,
+  "gateway_self_killed_after_spending_a_yes": 17,
+  "payments_self_killed": 81
  },
- "processor_calls": 1196,
- "processor_replays": 296,
+ "processor_calls": 368,
+ "processor_replays": 123,
  "mutant": "trust-next",
  "settings": {
   "seed": 3,
@@ -37,6 +43,10 @@
   "n_cancel": 120,
   "n_races": 30
  },
- "turns_resumed_after_a_crash": 48,
- "steps_retried_after_gateway_errors": 1
+ "agent_killed_at_a_chosen_moment": {
+  "after the message was saved": 29,
+  "before the pause was saved": 37
+ },
+ "turns_resumed_after_a_crash": 103,
+ "steps_retried_after_gateway_errors": 2
 }

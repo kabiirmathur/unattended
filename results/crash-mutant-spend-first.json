@@ -1,0 +1,63 @@
+{
+ "violations": [
+  "16 customers who said yes, and nothing happened",
+  "B-400202: booked, customer said yes",
+  "B-400185: booked, customer said yes",
+  "B-400180: booked, customer said yes",
+  "B-400192: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-400172: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-500205: booked, customer said yes",
+  "B-100007: booked, customer said yes",
+  "B-100000: refunded 0, expected 2500 (needs person False, staff yes True)"
+ ],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 0,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 30,
+ "refunds_in_ledger": 50,
+ "charges_in_ledger": 345,
+ "expected_cancellations": 99,
+ "wrong_outcomes": {
+  "cancel not done": 5,
+  "refund missing": 3
+ },
+ "questions": {
+  "no": 32,
+  "void": 11,
+  "pending": 16,
+  "used": 177
+ },
+ "audit_events": 1209,
+ "conversations_finished": 189,
+ "answers": {
+  "yes": 188,
+  "no": 32,
+  "silent": 16
+ },
+ "seconds": 386,
+ "conversations": 189,
+ "kills": {
+  "agent": 74,
+  "gateway": 176,
+  "gateway_self_killed_after_spending_a_yes": 16,
+  "payments_self_killed": 73
+ },
+ "processor_calls": 249,
+ "processor_replays": 93,
+ "mutant": "spend-first",
+ "settings": {
+  "seed": 3,
+  "kill_s": 0.8,
+  "lose_rate": 0.1,
+  "crash_rate": 0.3,
+  "n_cancel": 120,
+  "n_races": 30
+ },
+ "agent_killed_at_a_chosen_moment": {
+  "after the message was saved": 21,
+  "before the pause was saved": 48
+ },
+ "turns_resumed_after_a_crash": 136,
+ "steps_retried_after_gateway_errors": 0
+}

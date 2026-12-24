@@ -1,48 +1,59 @@
 {
  "violations": [
-  "deposits charged twice: {'P-D55FD61D6A': 2, 'P-6626E17AEE': 2, 'P-59E5A7AD5F': 2, 'P-33D61D45E6': 2, 'P-2594A23AAD': 4, 'P-DA8BFB125A': 2, 'P-8C4E9A9EB0': 2, 'P-F017010F51': 2, 'P-28DD071E5B': 2}",
-  "33 outbox rows never finished",
-  "refunds differ: ledger-only 33, database-only 0",
-  "charges differ: ledger 356, database 345",
-  "B-500215: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-300124: refunded 0, expected 9000 (needs person True, staff yes True)",
-  "B-500218: refunded 0, expected 1500 (needs person False, staff yes False)",
-  "B-400168: refunded 0, expected 5000 (needs person False, staff yes False)",
-  "B-500212: refunded 0, expected 1000 (needs person False, staff yes True)",
-  "B-100005: refunded 0, expected 5000 (needs person False, staff yes False)",
-  "B-200090: refunded 0, expected 6000 (needs person True, staff yes True)",
-  "B-200067: refunded 0, expected 6000 (needs person True, staff yes True)",
-  "B-500256: refunded 0, expected 1000 (needs person False, staff yes True)",
-  "B-600295: refunded 0, expected 2000 (needs person False, staff yes True)",
-  "B-600301: refunded 0, expected 2000 (needs person False, staff yes True)",
-  "B-600303: refunded 0, expected 10000 (needs person True, staff yes True)",
-  "B-200054: refunded 0, expected 3000 (needs person False, staff yes False)",
-  "B-600313: refunded 0, expected 1500 (needs person False, staff yes True)",
-  "B-100014: refunded 0, expected 2000 (needs person False, staff yes False)",
-  "B-500216: refunded 0, expected 2000 (needs person False, staff yes False)"
+  "deposits charged twice: {'P-2B16B5D808': 3, 'P-E1F1ED0320': 3, 'P-AC79C4B922': 2, 'P-313EDBCB83': 2, 'P-1FC3BB4CB7': 4, 'P-AAAA9E6AC9': 2, 'P-39DF03D267': 3, 'P-D43A670721': 3, 'P-A68D524A8D': 2, 'P-8AC97CC017': 3, 'P-372235946F': 3, 'P-CDAFC5E3C9': 3, 'P-B68326E0D6': 2, 'P-751D2B6891': 2, 'P-C493B1F5AC': 2, 'P-9B47C0BB01': 2, 'P-3156F9CC43': 2}",
+  "15 outbox rows never finished",
+  "refunds differ: ledger-only 15, database-only 0",
+  "charges differ: ledger 371, database 345",
+  "B-500218: refunded 0, expected 1500 (needs person False, staff yes True)",
+  "B-500225: refunded 0, expected 1500 (needs person False, staff yes True)",
+  "B-400202: refunded 0, expected 3000 (needs person False, staff yes False)",
+  "B-300103: refunded 0, expected 12000 (needs person True, staff yes True)",
+  "B-200074: refunded 0, expected 2000 (needs person True, staff yes True)",
+  "B-600278: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-300116: refunded 0, expected 3500 (needs person False, staff yes True)",
+  "B-500209: refunded 0, expected 2000 (needs person False, staff yes False)",
+  "B-100037: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-600277: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-100007: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-300101: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-100000: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-100018: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-500254: refunded 0, expected 2000 (needs person False, staff yes False)"
  ],
  "duplicate_refunds": 0,
- "duplicate_charges": 9,
+ "duplicate_charges": 17,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 88,
- "charges_in_ledger": 356,
+ "refunds_in_ledger": 59,
+ "charges_in_ledger": 371,
  "expected_cancellations": 99,
  "wrong_outcomes": {
-  "refund missing": 33
+  "refund missing": 15
  },
- "audit_events": 769,
+ "questions": {
+  "no": 31,
+  "void": 26,
+  "pending": 18,
+  "used": 176
+ },
+ "audit_events": 1259,
  "conversations_finished": 189,
- "seconds": 242,
+ "answers": {
+  "no": 31,
+  "yes": 202,
+  "silent": 18
+ },
+ "seconds": 460,
  "conversations": 189,
  "kills": {
-  "agent": 79,
-  "gateway": 94,
-  "payments_self_killed": 94
+  "agent": 76,
+  "gateway": 226,
+  "gateway_self_killed_after_spending_a_yes": 24,
+  "payments_self_killed": 87
  },
- "processor_calls": 763,
- "processor_replays": 154,
+ "processor_calls": 256,
+ "processor_replays": 0,
  "mutant": "fresh-key",
  "settings": {
   "seed": 3,
@@ -52,6 +63,10 @@
   "n_cancel": 120,
   "n_races": 30
  },
- "turns_resumed_after_a_crash": 70,
- "steps_retried_after_gateway_errors": 0
+ "agent_killed_at_a_chosen_moment": {
+  "after the message was saved": 37,
+  "before the pause was saved": 47
+ },
+ "turns_resumed_after_a_crash": 161,
+ "steps_retried_after_gateway_errors": 5
 }

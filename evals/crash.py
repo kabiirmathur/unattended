@@ -531,6 +531,9 @@ def check(name: str, plan: dict, ledger: dict, said: dict | None) -> dict:
             (line.split(": ", 1)[1] for line in reversed(log) if line.startswith(stuck[0] + ": ")), "no error logged"
         )
         v.insert(0, f"{len(stuck)} conversations never finished: {', '.join(stuck[:5])} (last error: {why})")
+    # a dropped request leaves nothing else behind: never asked, so no yes, so no change is expected either
+    if silent := [th for th, reply in progress.items() if not reply]:
+        v.append(f"{len(silent)} customers never got an answer: {', '.join(silent[:5])}")
     return {
         "violations": v,
         "duplicate_refunds": len(dup_refunds),

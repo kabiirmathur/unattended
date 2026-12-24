@@ -5,21 +5,33 @@
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 88,
+ "refunds_in_ledger": 59,
  "charges_in_ledger": 345,
  "expected_cancellations": 99,
  "wrong_outcomes": {},
- "audit_events": 771,
+ "questions": {
+  "no": 30,
+  "void": 16,
+  "pending": 18,
+  "used": 176
+ },
+ "audit_events": 1235,
  "conversations_finished": 189,
- "seconds": 223,
+ "answers": {
+  "yes": 192,
+  "no": 30,
+  "silent": 18
+ },
+ "seconds": 431,
  "conversations": 189,
  "kills": {
-  "agent": 69,
-  "gateway": 87,
-  "payments_self_killed": 123
+  "agent": 66,
+  "gateway": 208,
+  "gateway_self_killed_after_spending_a_yes": 24,
+  "payments_self_killed": 93
  },
- "processor_calls": 1384,
- "processor_replays": 366,
+ "processor_calls": 360,
+ "processor_replays": 121,
  "mutant": "",
  "settings": {
   "seed": 3,
@@ -29,6 +41,10 @@
   "n_cancel": 120,
   "n_races": 30
  },
- "turns_resumed_after_a_crash": 65,
+ "agent_killed_at_a_chosen_moment": {
+  "after the message was saved": 41,
+  "before the pause was saved": 45
+ },
+ "turns_resumed_after_a_crash": 151,
  "steps_retried_after_gateway_errors": 0
 }

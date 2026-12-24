@@ -1,0 +1,42 @@
+{
+ "violations": [],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 0,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 5,
+ "refunds_in_ledger": 33,
+ "charges_in_ledger": 320,
+ "expected_cancellations": 35,
+ "wrong_outcomes": {},
+ "questions": {},
+ "audit_events": 500,
+ "conversations_finished": 50,
+ "customers": 50,
+ "turns": 50,
+ "wall_s": 1.3,
+ "think_ms": 0.0,
+ "chat_processes": 2,
+ "gateways": 2,
+ "payment_workers": 2,
+ "model": "scripted",
+ "turn_ms": {
+  "p50": 371,
+  "p95": 484,
+  "max": 492,
+  "mean": 363
+ },
+ "finish_ms": {
+  "p50": 377,
+  "p95": 484,
+  "n": 43
+ },
+ "confirmations": 0,
+ "confirm_ms": {
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "turns_per_s": 39.22,
+ "client_retries": {}
+}
