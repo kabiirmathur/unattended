@@ -115,7 +115,7 @@ RULES = {
     "R14-velocity": "More than two refunds in one conversation needs a person.",
     "R15-loop": "At most 12 changes per conversation (stops a looping agent).",
     "R16-confirm": "Every change needs the customer's own yes to exactly that change, given through their app (confirm.py). It expires and works once.",
-    "R17-nagging": "After two noes or unanswered questions in one conversation, the gateway stops asking and staff take over.",
+    "R17-nagging": "One question at a time; after two noes or unanswered questions in one conversation, the gateway stops asking and staff take over.",
     "R-key-kind": "The agent's key can't answer confirmations; the customer's key can't call tools.",
     "R-amount": "A staff approval covers one exact amount; if the amount changes, it is void.",
     "R-identity": "The customer is the one the session was opened for; a customer id in the arguments must match it.",

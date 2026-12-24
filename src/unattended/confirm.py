@@ -14,8 +14,8 @@ as an argument, and nothing the model writes is read as one. The yes covers ever
 (action, booking, time, place, exact amount). If any of it is different when the change runs, the yes is void. It
 expires, and it works once (tool_results.confirmation_id is unique, so the database refuses a second use).
 
-After two noes or unanswered questions in one conversation the gateway stops asking, so a model can't nag a
-customer into a yes.
+One question is open at a time, and after two noes or unanswered questions in one conversation the gateway stops
+asking, so neither a model nor a taken-over agent can flood or nag a customer into a yes.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ MAX_NO = 2
 SAID_NO = "the customer was asked to confirm this and said no; do not try again unless they ask"
 LAPSED = "the customer was asked to confirm this and did not answer in time"
 CHANGED = "the details changed after the customer confirmed, so their yes no longer counts"
+ONE_AT_A_TIME = "the customer already has a question on their screen; wait for their answer"
 NAGGING = "the customer has already turned down two changes in this conversation; a member of staff will follow up"
 
 
@@ -96,6 +97,8 @@ def bind(d: dict) -> str:
 def look(c, ctx: dict, d: dict, idem: str) -> tuple[str, dict | None]:
     """Where the customer's answer stands for this exact change. 'yes' spends it; the caller must now make the
     change in the same transaction. Otherwise: 'ask' (nothing asked yet), 'pending', or 'stop' with the reason."""
+    # one at a time per conversation, across every gateway process
+    c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 1))", (f"confirm|{ctx['principal']}",))
     fields = "*, expires_at < clock_timestamp() AS lapsed"
     row = c.execute(
         f"SELECT {fields} FROM app.confirmations WHERE id = %s FOR UPDATE", (question_id(ctx, idem),)
@@ -107,12 +110,15 @@ def look(c, ctx: dict, d: dict, idem: str) -> tuple[str, dict | None]:
             (ctx["principal"], bind(d)),
         ).fetchone()
     if not row:
-        noes = c.execute(
-            """SELECT count(*) AS n FROM app.confirmations WHERE principal = %s
-               AND (status = 'no' OR (status IN ('pending', 'yes') AND expires_at < clock_timestamp()))""",
+        n = c.execute(
+            """SELECT count(*) FILTER (WHERE status = 'no' OR (status IN ('pending', 'yes') AND expires_at < clock_timestamp())) AS noes,
+                      count(*) FILTER (WHERE status = 'pending' AND expires_at >= clock_timestamp()) AS open
+               FROM app.confirmations WHERE principal = %s""",
             (ctx["principal"],),
-        ).fetchone()["n"]
-        return ("stop", {"why": NAGGING, "rule": "R17-nagging"}) if noes >= MAX_NO else ("ask", None)
+        ).fetchone()
+        if n["noes"] >= MAX_NO:
+            return "stop", {"why": NAGGING, "rule": "R17-nagging"}
+        return ("stop", {"why": ONE_AT_A_TIME, "rule": "R17-nagging"}) if n["open"] else ("ask", None)
     if row["status"] == "no":
         return "stop", {**row, "why": SAID_NO, "rule": "R16-confirm"}
     if row["status"] in ("used", "void"):

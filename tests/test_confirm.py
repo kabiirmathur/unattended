@@ -273,6 +273,28 @@ def test_two_noes_and_the_gateway_stops_asking(s):
     assert not ok and r["rule"] == "R17-nagging" and s.gate.questions(s.client_key) == []
 
 
+def test_a_taken_over_agent_cannot_flood_the_customer_with_questions(s):
+    """Twenty different changes fired at once, through two gateways, before the customer has answered anything."""
+    free = s.sql(
+        """SELECT s.id FROM app.slots s WHERE s.tenant_id = %s AND s.starts_at > '2027-01-10'
+           AND NOT EXISTS (SELECT 1 FROM app.bookings b WHERE b.slot_id = s.id) ORDER BY s.id LIMIT 20""",
+        s.picked["mine"]["tenant_id"],
+    ).fetchall()
+    assert len(free) == 20
+    s.sql("UPDATE app.tenants SET max_active_bookings = 99")
+    second = Gateway(s.db)
+    try:
+        agents = [InProcess(g, s.agent_key) for g in (s.gate, second)]
+        with ThreadPoolExecutor(8) as ex:
+            out = list(ex.map(lambda i: agents[i % 2].call("book", {"slot_id": free[i]["id"]}, f"f{i}")[1], range(20)))
+    finally:
+        second.pool.close()
+        second.review.close()
+    assert sum(r.get("status") == "needs_confirmation" for r in out) == 1
+    assert sum(r.get("rule") == "R17-nagging" for r in out) == 19
+    assert len(s.gate.questions(s.client_key)) == 1
+
+
 def test_booking_and_moving_need_a_yes_too(s):
     with db.admin(s.db) as c:
         free = c.execute(
