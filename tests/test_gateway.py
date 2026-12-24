@@ -210,3 +210,14 @@ def test_mcp_session_belongs_to_the_user_who_opened_it(gw, world_db):
     assert crossed.status_code == 404 and crossed.json()["error"]["data"]["rule"] == "R-session"
     bad = http.post("/bookings/mcp", json=init, headers={"Authorization": "Bearer nope"})
     assert bad.status_code == 401
+
+
+def test_kill_switch_stops_every_change_but_not_reads(gw, world_db):
+    p = pick(world_db)
+    with db.admin(world_db) as c:
+        c.execute("UPDATE app.tenants SET mode = 'off' WHERE id = %s", (p["mine"]["tenant_id"],))
+    s = session(gw, p)
+    ok, r = s.call("cancel", {"booking_id": p["mine"]["id"]}, "k")
+    assert not ok and r["rule"] == "R-off"
+    assert status(world_db, p["mine"]["id"]) == "booked"
+    assert s.call("my_bookings", {}, "")[0]

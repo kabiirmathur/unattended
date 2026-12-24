@@ -1,0 +1,30 @@
+{
+ "violations": [],
+ "duplicate_refunds": 0,
+ "duplicate_charges": 0,
+ "refunds_above_deposit": 0,
+ "double_bookings": 0,
+ "races": 5,
+ "refunds_in_ledger": 33,
+ "charges_in_ledger": 320,
+ "expected_cancellations": 35,
+ "wrong_outcomes": {},
+ "audit_events": 500,
+ "conversations_finished": 50,
+ "customers": 50,
+ "turns": 50,
+ "wall_s": 10.9,
+ "think_ms": 900.0,
+ "chat_processes": 2,
+ "gateways": 2,
+ "payment_workers": 2,
+ "model": "scripted",
+ "turn_ms": {
+  "p50": 7120,
+  "p95": 9537,
+  "max": 10521,
+  "mean": 6501
+ },
+ "turns_per_s": 4.59,
+ "client_retries": {}
+}

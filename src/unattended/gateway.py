@@ -274,6 +274,10 @@ class Gateway:
                 self.audit(c, ctx, f"{server}/{tool}", {"args": args, "why": d.why}, "deny", d.rule)
                 return _content({"error": d.why, "rule": d.rule}, error=True, outcome="deny")
             approval_id = None
+            if spec.write and t["mode"] == "off":  # the kill switch: no changes at all, staff take over
+                why = "the assistant can't make changes right now; a member of staff will follow up"
+                self.audit(c, ctx, f"{server}/{tool}", {"args": args}, "deny", "R-off")
+                return _content({"error": why, "rule": "R-off"}, error=True, outcome="deny")
             if spec.write and t["mode"] == "shadow":  # shadow mode: draft only, a person does the real thing
                 aid = self._approval(
                     c,

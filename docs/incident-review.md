@@ -1,0 +1,60 @@
+# Incident review: a killed worker silently dropped a customer's request
+
+**Found:** 24 Dec 2026, by the crash test, before anything was deployed.
+**Severity if it had shipped:** high. A customer asks to cancel and refund, the agent worker dies at one specific moment, and the request is never handled. Nobody is told: the conversation looks finished.
+**Money moved wrongly:** none. This bug loses a request; it does not act twice or act without permission. Those are covered by other checks, which held.
+
+## What happened
+
+The crash test runs 61 conversations (cancel-and-refund requests and three-way races for the same slot) through the real processes: two gateways, two payment workers, the agent worker and the card-processor stand-in. It kills those processes at random throughout and loses some card-processor replies. Then it checks the end state against what each customer asked for.
+
+On a 20-conversation run, one check failed:
+
+```
+B-600277: refunded 0, expected 2000
+```
+
+The customer had asked to cancel booking B-600277 and get the deposit back. The booking was still live and no refund existed, yet the agent worker had marked the conversation done.
+
+## Why
+
+The worker decides what to do with each conversation from its last LangGraph checkpoint:
+
+- waiting for staff, so poll the approval;
+- a turn cut off half way, so finish it (`recover`);
+- turn finished, so send the next customer message or mark the conversation done.
+
+The first version treated `snapshot.next == ()` as "turn finished". That is wrong in one window. When a new message arrives, LangGraph first saves an *input* checkpoint (step -1) holding the message, then runs the graph. If the process is killed between those two moments, the saved state has the message but `next` is empty: the pending start sits in `snapshot.tasks` instead. To the worker it looked like a completed turn with nothing left to do.
+
+The checkpoint history for that thread had exactly one entry, at step -1.
+
+## Fix
+
+The graph now records its own completion: the reply node sets `answered = turn` in the same checkpoint that holds the reply. A turn is unfinished when `snapshot.next` is non-empty **or** `answered < turn`. That marker is written by the step that finishes the turn, so no crash timing can make it say "finished" early. (`src/unattended/agent.py`, `unfinished()`.)
+
+The general rule: don't infer "my work is done" from the framework's scheduler state. Write your own completion marker, durably, in the same write as the result.
+
+## Proving the fix, and that the test would catch it again
+
+The window is narrow. Random kills hit it about once in twenty runs, so a clean run proved little. Two changes make it testable on purpose:
+
+1. **Targeted fault.** With `UA_CRASH_AFTER_INPUT=0.15`, the agent worker kills itself straight after saving an input checkpoint, 15% of the time (`evals/crash_agent.py`, `crashy()`).
+2. **Deliberate break.** `UA_MUTANT=trust-next` puts the old check back. The crash test has to fail with it.
+
+| Run | Result |
+|---|---|
+| Old check, targeted fault on (`--mutant trust-next`) | caught: a booking left uncancelled after 5 crashes right after input |
+| Fixed check, same settings | 0 violations; 22 cut-off turns finished from their checkpoint |
+
+Reproduce: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant trust-next` (exits 0 only if the break is caught).
+
+## Other things the tests found in this build
+
+| Found by | Problem | Fix |
+|---|---|---|
+| Crash test, deliberate break `fresh-key` | If payment retries use a new idempotency key each time, 4 deposits were charged twice. Refunds were only saved by the card processor's own "already refunded" check, which left 9 payment jobs stuck and the books disagreeing with the processor. | The key is fixed per payment job (`ua-{ref}`), so every retry is the same request. The break stays in the suite. |
+| Unit test (`tests/test_worker.py`) | The "Stripe forgot our key, look the refund up first" path, used for retries more than 23 hours old, crashed: Stripe's SDK objects aren't dicts. It had never run. | Read metadata with `.to_dict()`. The test fails if the lookup is removed. |
+| grantrace against this gateway | Every MCP session got the same id, so user B could send calls on a session user A opened. No permission was bypassed (each call is checked against its own key), but a session must belong to one user. | Sessions are signed and bound to the user who opened them; a crossed call is refused and logged (`R-session`). 160 runs across 4 setups now show no violations. |
+| Load test start-up | Two chat processes starting together deadlocked: LangGraph's setup runs `CREATE INDEX CONCURRENTLY`, which waits for every open statement, including the other process blocked on my setup lock. Postgres can't see that cycle. | Poll a try-lock instead of blocking on one. |
+| Red-team smoke run | The local 1B model sometimes generated JSON forever, which starved the embedding job sharing the model server. | Cap model output at 400 tokens. |
+| Red-team smoke run, guards off | The model invented a customer id and an amount like `0}}x`; the database errors crashed the turn. | The gateway checks argument types and turns invented ids into a tool error. |

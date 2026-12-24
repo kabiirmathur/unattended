@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import threading
 import time
 
 import uvicorn
@@ -42,7 +43,13 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
         "row_factory": dict_row,
         "options": "-c search_path=agent -c TimeZone=UTC",
     }
-    pool = ConnectionPool(db.dsn("ua_agent", dbname), min_size=2, max_size=20, kwargs=kw, open=True)
+    # Bounded concurrency per process. Each running turn holds one connection for its conversation lock and needs
+    # at most one more at a time for checkpoints, so two pools of the same size can never starve each other. (One
+    # shared pool deadlocked at 50 customers: every connection held a lock while the turns waited to checkpoint.)
+    n = int(os.environ.get("UA_CHAT_CONCURRENCY", "8"))
+    slots = threading.BoundedSemaphore(n)
+    pool = ConnectionPool(db.dsn("ua_agent", dbname), min_size=1, max_size=n + 1, kwargs=kw, open=True)
+    locks = ConnectionPool(db.dsn("ua_agent", dbname), min_size=1, max_size=n, kwargs=kw, open=True)
     saver = PostgresSaver(pool)
     with pool.connection() as c:  # several chat processes start at once; LangGraph's setup is not safe to race
         # try-lock in a loop, not a blocking lock: setup runs CREATE INDEX CONCURRENTLY, which waits for every open
@@ -64,7 +71,7 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
         if not key.startswith("Bearer "):
             raise HTTPException(401, "session key required")
         keys[thread] = key[7:]
-        with pool.connection() as c:  # one turn per conversation at a time, across every chat process
+        with slots, locks.connection() as c:  # one turn per conversation at a time, across every chat process
             if not c.execute("SELECT pg_try_advisory_lock(%s) AS ok", (lock_id(thread),)).fetchone()["ok"]:
                 raise HTTPException(409, "this conversation is busy; retry shortly")
             try:

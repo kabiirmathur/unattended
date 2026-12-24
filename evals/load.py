@@ -141,7 +141,12 @@ def run(n: int, think_ms: float, chats: int, name: str = "ua_load") -> dict:
         for p in c_ports:
             crash.wait_http(f"http://127.0.0.1:{p}/healthz", 120)
         n_races = max(1, n * 15 // 50 // 3)
-        plan = crash.make_plan(name, urls[0], token, n - 3 * n_races, n_races, r)
+        want_cancel = n - 3 * n_races
+        plan = crash.make_plan(name, urls[0], token, want_cancel + 10, n_races, r)  # some draws repeat a customer
+        cancels = [t for t in plan["threads"] if t["thread"].startswith("crash-c-")]
+        for t in cancels[want_cancel:]:  # trim back to exactly n customers
+            plan["threads"].remove(t)
+            plan["expect"]["cancel"].pop(t["thread"].removeprefix("crash-c-"))
         lat, errors, done = [], Counter(), {}
 
         async def main():

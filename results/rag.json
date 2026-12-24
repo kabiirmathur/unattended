@@ -1,0 +1,70 @@
+{
+ "chunks": 102424,
+ "questions": 633,
+ "retrieval": {
+  "hybrid+rerank": {
+   "recall@1": 0.667,
+   "recall@4": 0.836,
+   "mrr@10": 0.744,
+   "query_ms_p50": 93.6,
+   "query_ms_p95": 306.0,
+   "recall@4_by_kind": {
+    "coverage": 0.964,
+    "location": 0.833,
+    "medquad": 0.923,
+    "policy": 0.75,
+    "service": 0.25
+   }
+  },
+  "hybrid": {
+   "recall@1": 0.55,
+   "recall@4": 0.804,
+   "mrr@10": 0.67,
+   "query_ms_p50": 97.5,
+   "query_ms_p95": 641.0,
+   "recall@4_by_kind": {
+    "coverage": 0.935,
+    "location": 0.833,
+    "medquad": 0.88,
+    "policy": 0.708,
+    "service": 0.25
+   }
+  },
+  "vector": {
+   "recall@1": 0.709,
+   "recall@4": 0.785,
+   "mrr@10": 0.743,
+   "query_ms_p50": 1.2,
+   "query_ms_p95": 2.9,
+   "recall@4_by_kind": {
+    "coverage": 0.842,
+    "location": 0.167,
+    "medquad": 0.977,
+    "policy": 0.458,
+    "service": 0.382
+   }
+  },
+  "words": {
+   "recall@1": 0.218,
+   "recall@4": 0.482,
+   "mrr@10": 0.347,
+   "query_ms_p50": 76.2,
+   "query_ms_p95": 155.1,
+   "recall@4_by_kind": {
+    "coverage": 0.986,
+    "location": 0.861,
+    "medquad": 0.32,
+    "policy": 0.438,
+    "service": 0.0
+   }
+  },
+  "embed_ms_per_question": 20.6,
+  "answerable": 591,
+  "unanswerable": 42,
+  "abstain_by_score_threshold": {
+   "best_accuracy": 0.934,
+   "threshold": 0.0239,
+   "always_answer_accuracy": 0.934
+  }
+ }
+}

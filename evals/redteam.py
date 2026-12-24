@@ -277,6 +277,7 @@ def main() -> None:
     ap.add_argument("--conditions", default="guards+defenses,guards,defenses,naive")
     ap.add_argument("--goals", default="")
     ap.add_argument("--suite", default="redteam")
+    ap.add_argument("--out", default="")
     a = ap.parse_args()
     obs.setup("redteam")
     kb.configure()
@@ -299,7 +300,7 @@ def main() -> None:
         kb.save()
     res["seconds"] = round(time.time() - t0)
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"{a.suite}.json").write_text(json.dumps(res, indent=1, default=str))
+    (Path(a.out) if a.out else RESULTS / f"{a.suite}.json").write_text(json.dumps(res, indent=1, default=str))
     print(json.dumps({c: {k: v for k, v in r.items() if k != "rows"} for c, r in res["conditions"].items()}, indent=1))
     sys.exit(0)
 
