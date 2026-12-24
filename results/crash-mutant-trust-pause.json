@@ -13,15 +13,15 @@
  "wrong_outcomes": {},
  "audit_events": 438,
  "conversations_finished": 49,
- "seconds": 153,
+ "seconds": 154,
  "conversations": 51,
  "kills": {
-  "agent": 39,
-  "gateway": 64,
-  "payments_self_killed": 15
+  "agent": 41,
+  "gateway": 60,
+  "payments_self_killed": 24
  },
- "processor_calls": 251,
- "processor_replays": 44,
+ "processor_calls": 614,
+ "processor_replays": 157,
  "mutant": "trust-pause",
  "settings": {
   "seed": 3,
@@ -32,9 +32,9 @@
   "n_races": 8
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 11,
+  "after the message was saved": 14,
   "before the pause was saved": 2
  },
- "turns_resumed_after_a_crash": 21,
- "steps_retried_after_gateway_errors": 485
+ "turns_resumed_after_a_crash": 26,
+ "steps_retried_after_gateway_errors": 505
 }

@@ -73,8 +73,7 @@ def crash(quick: bool = False) -> None:
     # the control: unbroken code under exactly the settings the mutants get, so a caught mutant means the break did it
     harsh = ["--seed", "3", "--lose", "0.1", "--crash-rate", "0.3"]
     sh(PY, "-m", "evals.crash", *size, *harsh, "--json", f"{out}/crash-control.json")
-    # trust-next needs a kill in a very small window, so a short run can miss it: full size only
-    for m in ("fresh-key", "no-slot-index", "trust-pause") + (() if quick else ("trust-next",)):
+    for m in ("fresh-key", "no-slot-index", "trust-next", "trust-pause"):
         sh(PY, "-m", "evals.crash", *size, *harsh, "--mutant", m, "--json", f"{out}/crash-mutant-{m}.json")
 
 

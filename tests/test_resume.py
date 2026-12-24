@@ -1,4 +1,4 @@
-"""A worker dies between saving "the approval step is next" and saving what the approval is about."""
+"""A worker dies between two saves that belong together, and the next one has to pick the conversation up."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from unattended import chat, db, gateway, world
-from unattended.agent import Agent
+from unattended.agent import Agent, unfinished
 from unattended.payments import Provider, Worker
 from unattended.runtime import Runtime
 from unattended.scripted import ScriptedLLM
@@ -102,3 +102,39 @@ def test_a_crash_just_before_the_pause_is_saved_does_not_strand_the_customer(cut
         assert len(w.p.refunds_for(b["provider_id"])) == 1
     finally:
         w.pool.close()
+
+
+def test_a_crash_just_after_the_message_is_saved_does_not_drop_it(world_db):
+    """The first bug the crash test found: nothing is "next" in the saved state, yet nothing was done either."""
+    rt = Runtime(world_db, ScriptedLLM())
+    whole, start_saved = type(rt.saver), threading.Event()
+
+    class Dying(whole):
+        def put(self, config, checkpoint, metadata, new_versions):
+            if metadata["source"] == "loop":  # the checkpoint that would schedule the first real step
+                assert start_saved.wait(5)
+                raise Died
+            return super().put(config, checkpoint, metadata, new_versions)
+
+        def put_writes(self, config, writes, task_id, task_path=""):
+            super().put_writes(config, writes, task_id, task_path)
+            start_saved.set()
+
+    try:
+        with db.admin(world_db) as c:
+            b = c.execute("SELECT * FROM app.bookings WHERE status = 'booked' ORDER BY id LIMIT 1").fetchone()
+        profile = rt.open(b["tenant_id"], b["customer_id"], "th")
+        rt.saver.__class__ = Dying
+        with pytest.raises(Died):
+            rt.agent.send("th", f"Please cancel booking {b['id']}.", profile)
+        rt.saver.__class__ = whole
+        snap = rt.agent.graph.get_state({"configurable": {"thread_id": "th"}})
+        assert snap.next == () and unfinished(snap)
+        assert "cancelled" in rt.agent.recover("th")["reply"]
+        with db.admin(world_db) as c:
+            assert (
+                c.execute("SELECT status FROM app.bookings WHERE id = %s", (b["id"],)).fetchone()["status"]
+                == "cancelled"
+            )
+    finally:
+        rt.close()

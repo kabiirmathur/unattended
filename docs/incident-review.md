@@ -24,7 +24,7 @@ The worker decides what to do with each conversation from its last LangGraph che
 - a turn cut off half way, so finish it (`recover`);
 - turn finished, so send the next customer message or mark the conversation done.
 
-The first version treated `snapshot.next == ()` as "turn finished". That is wrong in one window. When a new message arrives, LangGraph first saves an *input* checkpoint (step -1) holding the message, then runs the graph. If the process is killed between those two moments, the saved state has the message but `next` is empty: the pending start sits in `snapshot.tasks` instead. To the worker it looked like a completed turn with nothing left to do.
+The first version treated `snapshot.next == ()` as "turn finished". That is wrong in one window. When a new message arrives, LangGraph first saves an *input* checkpoint (step -1) holding the message, then saves what its start step wrote, then schedules the first real step. If the process is killed between those last two, the saved state has the message but `next` is empty: the pending start sits in `snapshot.tasks` instead. To the worker it looked like a completed turn with nothing left to do.
 
 The checkpoint history for that thread had exactly one entry, at step -1.
 
@@ -38,7 +38,7 @@ The general rule: don't infer "my work is done" from the framework's scheduler s
 
 The window is narrow. Random kills hit it about once in twenty runs, so a clean run proved little. Two changes make it testable on purpose:
 
-1. **Targeted fault.** With `UA_CRASH_AFTER_INPUT=0.15`, the agent worker kills itself straight after saving an input checkpoint, 15% of the time (`evals/crash_agent.py`, `crashy()`).
+1. **Targeted fault.** With `UA_CRASH_AFTER_INPUT=0.15`, the agent worker kills itself between those last two saves, 15% of the time (`evals/crash_agent.py`, `crashy()`).
 2. **Deliberate break.** `UA_MUTANT=trust-next` puts the old check back. The crash test has to fail with it.
 
 | Run | Result |
@@ -47,6 +47,8 @@ The window is narrow. Random kills hit it about once in twenty runs, so a clean 
 | Fixed check, same settings | 0 violations; 22 cut-off turns finished from their checkpoint |
 
 Reproduce: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant trust-next` (exits 0 only if the break is caught).
+
+**Correction, 25 Dec.** The targeted fault first fired one save too early, on the input checkpoint, where `next` still names the start step and the old check gets it right. The break was caught only when a kill happened to land a moment later, and one full-size run missed it: 24 of those kills, 0 violations. The fault now waits for the start step to be saved and kills the worker in place of the next save, and three short runs out of three caught the break (seeds 3, 4 and 5). The fixed check ends the seed 3 run with 0 violations. A unit test also stops at exactly that point (`tests/test_resume.py`).
 
 ## Other things the tests found in this build
 
