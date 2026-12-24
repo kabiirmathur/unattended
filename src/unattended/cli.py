@@ -73,7 +73,8 @@ def crash(quick: bool = False) -> None:
     # the control: unbroken code under exactly the settings the mutants get, so a caught mutant means the break did it
     harsh = ["--seed", "3", "--lose", "0.1", "--crash-rate", "0.3"]
     sh(PY, "-m", "evals.crash", *size, *harsh, "--json", f"{out}/crash-control.json")
-    for m in ("fresh-key", "no-slot-index", "trust-next", "trust-pause"):
+    # the last two put back bugs that tests/test_resume.py also checks, in seconds: full size only
+    for m in ("fresh-key", "no-slot-index") + (() if quick else ("trust-next", "trust-pause")):
         sh(PY, "-m", "evals.crash", *size, *harsh, "--mutant", m, "--json", f"{out}/crash-mutant-{m}.json")
 
 
