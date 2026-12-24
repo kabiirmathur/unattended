@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+runs/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/corpus/
+spans/
