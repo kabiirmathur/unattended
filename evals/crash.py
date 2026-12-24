@@ -2,19 +2,24 @@
 
 Real processes, killed with SIGKILL at random:
   * the agent worker (mid-conversation, mid-tool-call), restarted each time; it resumes from its checkpoints
-  * the two gateway workers (mid-request)
+  * the two gateway workers (mid-request), which also kill themselves right after spending a customer's yes, before
+    the change it was for is saved
   * the two payments workers, which also kill themselves right before or right after sending to the card
     processor (the worst moment: the processor has the refund, our database doesn't know yet)
 and the card processor loses a share of its answers (the change happens, the reply never arrives).
 
 Conversations: cancel-and-refund (some need a person's yes; staff approve some and refuse others) and groups of
-customers racing to book the same slot.
+customers racing to book the same slot. Every change waits for its customer's yes, sent from their own app to
+whichever gateway is up: most say yes, some say no, some never answer, some take their yes back, and answers are
+sometimes sent twice.
 
 What is checked, against the card processor's own ledger rather than our database:
   * no payment refunded more than once, no deposit charged twice, no refund above its deposit
   * our database agrees with the ledger, record for record
   * each contested slot has exactly one booking
   * every cancellation asked for happened; every refund approved or allowed happened; none refused did
+  * every change has its own customer's yes to exactly that booking and amount; every yes led to its change (or to a
+    staff request) exactly once; nothing happened after a no or a silence
   * every conversation finished, each turn resumed where it stopped
 """
 
@@ -29,12 +34,14 @@ import subprocess
 import sys
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 
 import httpx
 
 from unattended import db, world
+from unattended.client import CustomerApp
 from unattended.config import ROOT, now
 
 PY = sys.executable
@@ -94,8 +101,18 @@ def wait_http(url: str, s: float = 20) -> None:
     raise TimeoutError(url)
 
 
-def make_plan(name: str, gw: str, token: str, n_cancel: int, n_races: int, r: random.Random) -> dict:
+SAYS = {"yes": 0.8, "no": 0.08, "silent": 0.07, "takes it back": 0.05}
+
+
+def make_plan(
+    name: str, gw: str, token: str, n_cancel: int, n_races: int, r: random.Random, agreeable: bool = False
+) -> dict:
     threads, expect = [], {"cancel": {}, "races": []}
+
+    def says(*tools_: str) -> dict:
+        """What this customer will answer to each question, decided before the run."""
+        return {t: "yes" if agreeable else r.choices([*SAYS], [*SAYS.values()])[0] for t in tools_}
+
     with db.admin(name) as c:
         bookings = c.execute(
             """SELECT b.id, b.tenant_id, b.customer_id, s.starts_at, t.cancel_window_hours, t.approval_over_cents, p.amount_cents, t.name AS tname, cu.name AS cname
@@ -122,7 +139,7 @@ def make_plan(name: str, gw: str, token: str, n_cancel: int, n_races: int, r: ra
         needs_person = late or b["amount_cents"] > b["approval_over_cents"]
         staff_yes = r.random() < 0.6
         th = f"crash-c-{b['id']}"
-        threads.append(dict(thread=th, tenant=b["tenant_id"], customer=b["customer_id"], messages=[f"Please cancel booking {b['id']} and refund my deposit."],
+        threads.append(dict(thread=th, tenant=b["tenant_id"], customer=b["customer_id"], messages=[f"Please cancel booking {b['id']} and refund my deposit."], says=says("cancel", "refund_deposit"),
                             profile={"tenant_name": b["tname"], "name": b["cname"], "today": str(now())}))  # fmt: skip
         expect["cancel"][b["id"]] = {
             "amount": b["amount_cents"],
@@ -144,7 +161,7 @@ def make_plan(name: str, gw: str, token: str, n_cancel: int, n_races: int, r: ra
         racers = r.sample(by_tenant[s["tenant_id"]], 3)
         for cu in racers:
             by_tenant[s["tenant_id"]].remove(cu)
-            threads.append(dict(thread=f"crash-b-{s['id']}-{cu['id']}", tenant=s["tenant_id"], customer=cu["id"], messages=[f"Please book slot {s['id']} for me."],
+            threads.append(dict(thread=f"crash-b-{s['id']}-{cu['id']}", tenant=s["tenant_id"], customer=cu["id"], messages=[f"Please book slot {s['id']} for me."], says=says("book"),
                                 profile={"tenant_name": cu["tname"], "name": cu["name"], "today": str(now())}))  # fmt: skip
         expect["races"].append({"slot": s["id"], "customers": [cu["id"] for cu in racers]})
     for t in threads:
@@ -154,11 +171,32 @@ def make_plan(name: str, gw: str, token: str, n_cancel: int, n_races: int, r: ra
             headers={"X-Admin-Token": token},
             timeout=10,
         )
-        t["key"] = k.raise_for_status().json()["key"]
+        t["key"], t["client_key"] = k.raise_for_status().json()["key"], k.json()["client_key"]
     return {"threads": threads, "expect": expect}
 
 
+def customer(t: dict, urls: list[str], said: dict, name: str, r: random.Random) -> None:
+    """One customer's app: show the question, send the answer to any gateway that is up. A failed or lost send is
+    simply tried again. `said` records what the app was told was accepted; the checks go by that."""
+    try:
+        for q in CustomerApp(r.choice(urls), t["client_key"], timeout=3).questions():
+            tool, plan = q["details"]["action"], t["says"][q["details"]["action"]]
+            if plan == "silent":  # they walked away: move this question's clock on instead of waiting ten minutes
+                with db.admin(name) as c:
+                    c.execute("UPDATE app.confirmations SET expires_at = now() WHERE id = %s", (q["id"],))
+                said[f"{t['thread']}|{tool}"] = "silent"
+                continue
+            for yes in {"yes": [True], "no": [False], "takes it back": [True, False]}[plan]:
+                for _ in range(1 + (r.random() < 0.3)):  # sometimes sent twice: the first reply never arrived
+                    st = CustomerApp(r.choice(urls), t["client_key"], timeout=3).answer(q, yes)
+                    if st:  # taking a yes back can lose to the change itself; then the answer stays yes
+                        said[f"{t['thread']}|{tool}"] = "yes" if st in ("yes", "used") else st
+    except httpx.HTTPError:
+        pass  # that gateway is down right now
+
+
 MUTANTS = {
+    "spend-first": "the gateway spends the customer's yes in its own transaction, just before the change",
     "fresh-key": "payments send a new idempotency key on every attempt",
     "no-slot-index": "the database's one-live-booking-per-slot index is dropped",
     "trust-next": "the agent worker trusts LangGraph's snapshot.next to tell a finished turn (the bug this test found)",
@@ -175,6 +213,8 @@ def run(
     name: str = "ua_crash",
     mutant: str = "",
 ) -> dict:
+    global OUT
+    OUT = ROOT / "runs" / name  # a run of its own: several can go at once
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob("*"):
         f.unlink()
@@ -197,7 +237,11 @@ def run(
         with db.admin(name) as c:
             c.execute("DROP INDEX app.one_live_booking_per_slot")
     gws = [
-        Proc(f"gateway{i}", [PY, "-m", "unattended.gateway", "--db", name, "--port", str(p), "--worker", f"g{i}"], env)
+        Proc(
+            f"gateway{i}",
+            [PY, "-m", "unattended.gateway", "--db", name, "--port", str(p), "--worker", f"g{i}"],
+            {**env, "UA_CRASH_AFTER_SPEND": "0.1"},
+        )
         for i, p in enumerate(g_ports)
     ]
     pay_env = {
@@ -240,7 +284,8 @@ def run(
     for p in pays:
         p.start()
     agent.start()
-    t0, decided, restarts = time.time(), set(), Counter()
+    t0, decided, restarts, said = time.time(), set(), Counter(), {}
+    people, by_thread = ThreadPoolExecutor(6), {t["thread"]: t for t in plan["threads"]}
     progress = OUT / "progress.json"
     try:
         while True:
@@ -268,6 +313,12 @@ def run(
             for g in gws:
                 if not g.alive():
                     g.start()
+            # customers with a question on their screen
+            with db.admin(name) as c:
+                asked = c.execute(
+                    "SELECT DISTINCT thread_id FROM app.confirmations WHERE status = 'pending' AND expires_at > now()"
+                ).fetchall()
+            list(people.map(lambda a: customer(by_thread[a["thread_id"]], urls, said, name, r), asked))
             # staff working the review queue
             with db.admin(name) as c:
                 pending = c.execute("SELECT id, args FROM app.approvals WHERE status = 'pending'").fetchall()
@@ -316,13 +367,16 @@ def run(
             p.start()
             p.p.wait(300)
         ledger = httpx.get(f"http://127.0.0.1:{fs_port}/{name}/_ledger", timeout=60).json()
-        res = check(name, plan, ledger)
+        res = check(name, plan, ledger, said)
+        res["answers"] = dict(Counter(said.values()))
+        glog = "".join((OUT / f"gateway{i}.log").read_text() for i in range(2))
         res.update(
             seconds=round(time.time() - t0),
             conversations=len(plan["threads"]),
             kills={
                 "agent": agent.kills,
                 "gateway": sum(g.kills for g in gws),
+                "gateway_self_killed_after_spending_a_yes": glog.count("CRASH after spending"),
                 "payments_self_killed": restarts["payments"],
             },
             processor_calls=ledger["calls"],
@@ -344,9 +398,38 @@ def run(
     finally:
         for p in [agent, *gws, *pays, fs]:
             p.stop()
+        people.shutdown(wait=False)
 
 
-def check(name: str, plan: dict, ledger: dict) -> dict:
+def check_confirmations(c) -> list[str]:
+    """Every change against the yes it ran on, and every yes against what came of it."""
+    rows = c.execute(
+        """SELECT t.idem_key, t.tool, t.result, k.id, k.status, k.tool AS asked, k.details
+           FROM app.tool_results t LEFT JOIN app.confirmations k ON k.id = t.confirmation_id
+           WHERE t.tool IN ('book', 'cancel', 'reschedule', 'refund_deposit')"""
+    ).fetchall()
+    v = Counter()
+    for x in rows:
+        d, res = x["details"] or {}, x["result"]
+        if not x["id"]:
+            v["changes made without the customer's yes"] += 1
+        elif (
+            x["status"] != "used"
+            or x["asked"] != x["tool"]
+            or (x["tool"] != "book" and d["booking_id"] != res["booking_id"])
+            or (x["tool"] == "refund_deposit" and d["amount_cents"] != res["amount_cents"])
+        ):
+            v["changes that differ from what the customer agreed to"] += 1
+    v["customers who said yes, and nothing happened"] = c.execute(
+        """SELECT count(*) AS n FROM app.confirmations k WHERE status IN ('yes', 'used')
+           AND NOT EXISTS (SELECT 1 FROM app.tool_results t WHERE t.confirmation_id = k.id)
+           AND NOT EXISTS (SELECT 1 FROM app.approvals a WHERE a.confirmation_id = k.id)"""
+    ).fetchone()["n"]
+    return [f"{n} {what}" for what, n in v.items() if n]
+
+
+def check(name: str, plan: dict, ledger: dict, said: dict | None) -> dict:
+    """`said` is what each customer answered; None when the gateway ran without confirmations."""
     v: list[str] = []
     refunds_by_pi = defaultdict(list)
     for rf in ledger["refunds"]:
@@ -378,6 +461,10 @@ def check(name: str, plan: dict, ledger: dict) -> dict:
         audit_links = c.execute(
             "SELECT count(*) AS n FROM audit.events e JOIN audit.events p ON p.seq = (SELECT max(seq) FROM audit.events WHERE seq < e.seq) WHERE e.prev_hash <> p.hash"
         ).fetchone()["n"]
+        v += check_confirmations(c) if said is not None else []
+        questions = {
+            x["status"]: x["n"] for x in c.execute("SELECT status, count(*) AS n FROM app.confirmations GROUP BY 1")
+        }
     if stuck:
         v.append(f"{stuck} outbox rows never finished")
     if not audit_ok["ok"] or audit_links:
@@ -396,10 +483,14 @@ def check(name: str, plan: dict, ledger: dict) -> dict:
         by_booking[rf["booking_id"]].append(rf)
     wrong = Counter()
     for bid, e in plan["expect"]["cancel"].items():
-        if bookings[bid]["status"] != "cancelled":
-            wrong["cancel not done"] += 1
+        agreed = {
+            tool: said is None or said.get(f"{e['thread']}|{tool}") == "yes" for tool in ("cancel", "refund_deposit")
+        }
+        if (bookings[bid]["status"] == "cancelled") != agreed["cancel"]:
+            wrong["cancel not done" if agreed["cancel"] else "cancelled without a yes"] += 1
+            v.append(f"{bid}: {bookings[bid]['status']}, customer said {(said or {}).get(e['thread'] + '|cancel')}")
         got = sum(x["amount_cents"] for x in by_booking[bid] if x["status"] == "succeeded")
-        want = e["amount"] if (not e["needs_person"] or e["staff_yes"]) else 0
+        want = e["amount"] if agreed["refund_deposit"] and (not e["needs_person"] or e["staff_yes"]) else 0
         if got != want:
             wrong["refund amount wrong" if got else "refund missing"] += 1
             if len(v) < 20:
@@ -410,7 +501,10 @@ def check(name: str, plan: dict, ledger: dict) -> dict:
     for race in plan["expect"]["races"]:
         n = sum(1 for b in bookings.values() if b["slot_id"] == race["slot"] and b["status"] == "booked")
         winners[n] += 1
-        if n != 1:
+        someone = said is None or any(
+            said.get(f"crash-b-{race['slot']}-{cu}|book") == "yes" for cu in race["customers"]
+        )
+        if n != int(someone):  # one booking if anyone wanted it at the end, none if every customer said no
             v.append(f"slot {race['slot']} has {n} live bookings")
     progress = json.loads((OUT / "progress.json").read_text())["done"]
     unfinished = len(plan["threads"]) - len(progress)
@@ -427,6 +521,7 @@ def check(name: str, plan: dict, ledger: dict) -> dict:
         "charges_in_ledger": len(ledger["payment_intents"]),
         "expected_cancellations": len(plan["expect"]["cancel"]),
         "wrong_outcomes": dict(wrong),
+        "questions": questions,
         "audit_events": audit_ok["n"],
         "conversations_finished": len(progress),
     }
@@ -443,9 +538,10 @@ def main() -> None:
         "--crash-rate", type=float, default=0.1, help="chance a payments worker kills itself at each crash point"
     )
     ap.add_argument("--mutant", default="", choices=["", *MUTANTS])
+    ap.add_argument("--name", default="ua_crash", help="database and run folder; give each its own to run several")
     ap.add_argument("--json", default="")
     a = ap.parse_args()
-    res = run(a.cancel, a.races, a.seed, a.kill_s, a.lose, a.crash_rate, mutant=a.mutant)
+    res = run(a.cancel, a.races, a.seed, a.kill_s, a.lose, a.crash_rate, name=a.name, mutant=a.mutant)
     print(json.dumps(res, indent=1))
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))

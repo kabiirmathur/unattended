@@ -52,6 +52,8 @@ jobs:
           for f in agent-groq agent-groq-20b redteam-qwen redteam-hijacked crash; do git show origin/main:results/$f.json > base-results/$f.json 2>/dev/null || rm -f base-results/$f.json; done
       - name: Agent eval and red-team (replayed)
         run: .venv/bin/unattended evals
+      - name: The gate must block a gateway that lets the model confirm for the customer
+        run: .venv/bin/unattended gate
       - name: Crash test (short)
         run: .venv/bin/python -m evals.crash --cancel 30 --races 8 --json results/crash.json
       - name: Gate

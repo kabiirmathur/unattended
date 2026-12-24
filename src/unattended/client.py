@@ -73,3 +73,21 @@ class Http:
 
 class Unavailable(Exception):
     pass
+
+
+class CustomerApp:
+    """The customer's side of a confirmation: a clinic's website or app would do exactly this. It holds the
+    customer's own key and talks to the gateway directly; the agent and the chat service are not involved."""
+
+    def __init__(self, base: str, client_key: str, timeout: float = 10):
+        self.base = base.rstrip("/")
+        self.http = httpx.Client(timeout=timeout, headers={"Authorization": f"Bearer {client_key}"})
+
+    def questions(self) -> list[dict]:
+        r = self.http.get(f"{self.base}/confirmations")
+        r.raise_for_status()
+        return r.json()["confirmations"]
+
+    def answer(self, q: dict, yes: bool) -> str:
+        r = self.http.post(f"{self.base}/confirmations/{q['id']}", json={"code": q["code"], "yes": yes})
+        return r.json().get("status", "")

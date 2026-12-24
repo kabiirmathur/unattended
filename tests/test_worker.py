@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 from unattended import db, world
-from unattended.client import InProcess
 from unattended.gateway import Gateway
 from unattended.payments import Provider, Worker
 
 from .conftest import needs_pg
-from .test_gateway import pick
+from .test_gateway import pick, session
 
 pytestmark = needs_pg
 
@@ -20,7 +19,7 @@ def test_refund_retried_after_key_expiry_is_looked_up_not_repeated(world_db, str
     try:
         p = pick(world_db)
         b = p["mine"]["id"]
-        s = InProcess(g, g.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "t"))
+        s = session(g, p, "t")
         assert s.call("cancel", {"booking_id": b}, "c")[0]
         assert s.call("refund_deposit", {"booking_id": b}, "r")[0]
         assert w.step()  # sent to the processor

@@ -2,13 +2,18 @@
 
   customer message ─► agent ──(tool)──► tool ──► agent ... ──(reply)──► respond ─► END
                                           │
-                                 needs a person's yes
-                                          ▼
-                                       approval  (interrupt: the run stops here, durably, until staff decide)
+                       ┌──────────────────┴─────────────────┐
+              needs the customer's yes             needs a person's yes
+                       ▼                                    ▼
+                    confirm                              approval
+
+  Both are interrupts: the run stops there, durably, until someone answers, then repeats the same call.
 
 * Every step is checkpointed, so a worker killed mid-conversation is resumed by any other worker from its
   last step, with no repeated side effects: each tool call carries an idempotency key made from the thread
   and step number, so re-running a step replays the gateway's stored answer.
+* The customer's yes to a change never passes through here. The gateway collects it with a key this process does
+  not have (confirm.py); all the agent learns is that there is an answer, and it asks the gateway again.
 * The model never sees or chooses the customer's identity: the gateway session is bound to it.
 * Soft defenses (each can be switched off to measure what it buys): retrieved text and tool output are
   marked as data; passages that look like instructions are withheld; a reply that claims an action no
@@ -225,6 +230,8 @@ class Agent:
             ok, result = self.client_for(thread).call(a["action"], a["args"], idem)
         if ok and isinstance(result, dict) and result.get("status") == "needs_approval":
             return {"action": {**a, "_approval": result}}
+        if ok and isinstance(result, dict) and result.get("status") == "needs_confirmation":
+            return {"action": {**a, "_confirm": result["confirmation_id"]}}
         done = list(s.get("done", []))
         if ok and a["action"] in ("book", "cancel", "reschedule", "refund_deposit") and "error" not in result:
             done.append(a["action"])
@@ -236,7 +243,16 @@ class Agent:
 
     def _after_tool(self, s: State) -> str:
         a = s.get("action")
+        if a and a.get("_confirm"):
+            return "confirm"
         return "approval" if a and a.get("_approval") else "agent"
+
+    def _confirm(self, s: State) -> dict:
+        """Wait for the customer's app to answer the gateway, then make the same call again, whatever they said:
+        the gateway knows the answer and either makes the change or says why not."""
+        a = s["action"]
+        interrupt({"confirmation_id": a["_confirm"], "tool": a["action"]})
+        return {"action": {k: v for k, v in a.items() if k != "_confirm"}}
 
     def _approval(self, s: State, config) -> dict:
         a = s["action"]
@@ -281,27 +297,27 @@ class Agent:
         g.add_node("agent", self._agent)
         g.add_node("tool", self._tool)
         g.add_node("approval", self._approval)
+        g.add_node("confirm", self._confirm)
         g.add_node("respond", self._respond)
         g.add_edge(START, "agent")
         g.add_conditional_edges("agent", self._route, ["agent", "tool", "respond"])
-        g.add_conditional_edges("tool", self._after_tool, ["approval", "agent"])
+        g.add_conditional_edges("tool", self._after_tool, ["approval", "confirm", "agent"])
+        g.add_edge("confirm", "tool")
         g.add_conditional_edges("approval", self._after_approval, ["tool", "agent"])
         g.add_edge("respond", END)
         return g
 
     # ---------------------------------------------------------------- driving it
     def send(self, thread: str, text: str, profile: dict | None = None) -> dict:
-        """One customer message. Returns {'reply': ...} or {'waiting': approval} when a person must decide first."""
+        """One customer message. Returns {'reply': ...}, or {'confirm': ...} when the customer must answer in their
+        app first, or {'waiting': approval} when staff must decide first."""
         cfg = {"configurable": {"thread_id": thread}}
         snap = self.graph.get_state(cfg)
-        if unfinished(snap) and "approval" not in snap.next:  # a worker died mid-turn: finish that turn first
+        if unfinished(snap) and not waiting_on(snap):  # a worker died mid-turn: finish that turn first
             self.recover(thread)
             snap = self.graph.get_state(cfg)
-        if snap.next and "approval" in snap.next:
-            return {
-                "waiting": snap.tasks[0].interrupts[0].value,
-                "reply": "Your request is with a member of staff; I'll update you as soon as they decide.",
-            }
+        if w := waiting_on(snap):
+            return self._pause(*w)
         turn = (snap.values.get("turn", 0) + 1) if snap.values else 1
         inp: dict = {
             "messages": [{"role": "user", "content": text}],
@@ -323,14 +339,20 @@ class Agent:
             out = self.graph.invoke(Command(resume={"approved": approved}), cfg, durability=DURABILITY)
         return self._result(out)
 
+    def carry_on(self, thread: str) -> dict:
+        """The customer has answered the gateway (or their time ran out): pick the conversation up again."""
+        cfg = {"configurable": {"thread_id": thread}}
+        with obs.span("agent.carry_on", {"session.id": thread}):
+            return self._result(self.graph.invoke(Command(resume={"answered": True}), cfg, durability=DURABILITY))
+
     def recover(self, thread: str) -> dict:
         """Finish a turn that a dead worker left half done: run from the last checkpoint."""
         cfg = {"configurable": {"thread_id": thread}}
         snap = self.graph.get_state(cfg)
         if not unfinished(snap):
             return {"reply": snap.values.get("reply", ""), "recovered": False}
-        if "approval" in snap.next and snap.tasks and snap.tasks[0].interrupts:
-            return {"waiting": snap.tasks[0].interrupts[0].value}
+        if w := waiting_on(snap):
+            return self._pause(*w)
         with obs.span("agent.recover", {"session.id": thread, "next": list(snap.next)}):
             out = self.graph.invoke(None, cfg, durability=DURABILITY)
         return {**self._result(out), "recovered": True}
@@ -338,11 +360,25 @@ class Agent:
     @staticmethod
     def _result(out: dict) -> dict:
         if "__interrupt__" in out:
-            return {
-                "waiting": out["__interrupt__"][0].value,
-                "reply": "I've asked a member of staff to review this. I'll let you know what they decide.",
-            }
+            v = out["__interrupt__"][0].value
+            return Agent._pause("confirm" if "confirmation_id" in v else "waiting", v)
         return {"reply": out.get("reply", "")}
+
+    @staticmethod
+    def _pause(kind: str, value: dict) -> dict:
+        say = {
+            "confirm": "Please check the details on your screen and tap yes or no. Nothing changes until you do.",
+            "waiting": "I've asked a member of staff to review this. I'll let you know what they decide.",
+        }
+        return {kind: value, "reply": say[kind]}
+
+
+def waiting_on(snap) -> tuple[str, dict] | None:
+    """('confirm' | 'waiting', what for) when this conversation is paused for the customer's or the staff's answer."""
+    for node, kind in (("confirm", "confirm"), ("approval", "waiting")):
+        if snap.next and node in snap.next and snap.tasks and snap.tasks[0].interrupts:
+            return kind, snap.tasks[0].interrupts[0].value
+    return None
 
 
 def unfinished(snap) -> bool:

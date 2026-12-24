@@ -91,15 +91,27 @@ CREATE INDEX ON app.outbox (status, id);
 CREATE TABLE app.tool_results (
   tenant_id text NOT NULL, idem_key text NOT NULL, principal text NOT NULL, tool text NOT NULL, args_hash text NOT NULL,
   status text NOT NULL DEFAULT 'done' CHECK (status IN ('started', 'done')),  -- 'started': proxied call in flight
+  confirmation_id text UNIQUE,  -- the customer's yes this change ran on: the database refuses to use one twice
   result jsonb NOT NULL, at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (tenant_id, idem_key)
 );
+
+-- The customer's yes or no to one exact change (see confirm.py). Asked and answered without the model.
+CREATE TABLE app.confirmations (
+  id text PRIMARY KEY, tenant_id text NOT NULL, principal text NOT NULL, thread_id text NOT NULL,
+  tool text NOT NULL, details jsonb NOT NULL, bound text NOT NULL,  -- bound: hash of everything the customer was shown
+  code text NOT NULL,  -- one-time; only ever given to the customer's own key
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'yes', 'no', 'used', 'void')),
+  created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, answered_at timestamptz, used_at timestamptz
+);
+CREATE INDEX ON app.confirmations (principal, status);
 
 -- A person's yes or no, bound to one exact call: the same principal, tool and arguments. Used once.
 CREATE TABLE app.approvals (
   id text PRIMARY KEY, tenant_id text NOT NULL, principal text NOT NULL, thread_id text NOT NULL,
   tool text NOT NULL, args jsonb NOT NULL, args_hash text NOT NULL, idem_key text NOT NULL DEFAULT '',
   rule text NOT NULL, summary text NOT NULL, amount_cents int,
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied', 'used', 'drafted', 'agreed', 'overruled')),
+  confirmation_id text,  -- the customer's yes that opened this request
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'denied', 'used', 'drafted', 'agreed', 'overruled', 'void')),
   decided_by text, decided_at timestamptz, used_at timestamptz, created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX one_open_approval_per_call ON app.approvals (principal, tool, args_hash) WHERE status IN ('pending', 'approved');
@@ -107,14 +119,16 @@ CREATE UNIQUE INDEX one_open_approval_per_call ON app.approvals (principal, tool
 -- Who may call what. Generic on purpose: the same tables back the clinic's sessions and the permission tests.
 CREATE TABLE app.servers (name text PRIMARY KEY, upstream text NOT NULL DEFAULT '', credential text NOT NULL DEFAULT '',
   approve_tools text[] NOT NULL DEFAULT '{}');
+-- An 'agent' key can call tools. A 'client' key, held by the customer's own app, can only answer confirmations.
 CREATE TABLE app.keys (key_hash text PRIMARY KEY, principal text NOT NULL, tenant_id text NOT NULL DEFAULT '',
+  kind text NOT NULL DEFAULT 'agent' CHECK (kind IN ('agent', 'client')),
   customer_id text NOT NULL DEFAULT '', thread_id text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE app.members (principal text NOT NULL, grp text NOT NULL, PRIMARY KEY (principal, grp));
 CREATE TABLE app.grants (subject text NOT NULL, server text NOT NULL, tool text NOT NULL, PRIMARY KEY (subject, server, tool));
 
 -- Row-level security: a request for one tenant cannot see another tenant's rows even if a query forgets the filter.
 DO $$ DECLARE t text; BEGIN
-  FOREACH t IN ARRAY ARRAY['locations','services','customers','slots','bookings','payments','refunds','outbox','tool_results','approvals'] LOOP
+  FOREACH t IN ARRAY ARRAY['locations','services','customers','slots','bookings','payments','refunds','outbox','tool_results','approvals','confirmations'] LOOP
     EXECUTE format('ALTER TABLE app.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format($p$CREATE POLICY tenant_only ON app.%I USING (tenant_id = current_setting('app.tenant', true)
                      OR current_setting('app.tenant', true) = '*')$p$, t);
@@ -165,7 +179,8 @@ RESET ROLE;
 -- ---------------------------------------------------------------- privileges
 GRANT USAGE ON SCHEMA app, kb TO ua_gateway;
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO ua_gateway;
-GRANT INSERT, UPDATE ON app.bookings, app.payments, app.refunds, app.outbox, app.tool_results, app.approvals TO ua_gateway;
+GRANT INSERT, UPDATE ON app.bookings, app.payments, app.refunds, app.outbox, app.tool_results, app.approvals,
+  app.confirmations TO ua_gateway;
 GRANT INSERT, UPDATE, DELETE ON app.servers, app.keys, app.members, app.grants TO ua_gateway;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA app TO ua_gateway;
 GRANT SELECT ON kb.chunks TO ua_gateway;
@@ -176,6 +191,5 @@ REVOKE ALL ON audit.events FROM PUBLIC;
 GRANT USAGE ON SCHEMA app TO ua_review;
 GRANT SELECT ON app.approvals, app.tenants, app.customers, app.bookings, app.payments, app.refunds TO ua_review;
 GRANT UPDATE (status, decided_by, decided_at) ON app.approvals TO ua_review;
-GRANT INSERT, UPDATE ON app.tool_results TO ua_review;
 -- the agent: its own checkpoint schema only
 REVOKE ALL ON SCHEMA app, audit, kb FROM ua_agent;

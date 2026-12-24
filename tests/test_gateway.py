@@ -47,8 +47,25 @@ def gw(world_db):
     g.review.close()
 
 
+class Agreeable(InProcess):
+    """An agent session whose customer says yes to every question, so these tests get past the confirmation.
+    The confirmation itself is tested in test_confirm.py."""
+
+    def __init__(self, gw, keys: tuple[str, str]):
+        super().__init__(gw, keys[0])
+        self.client_key = keys[1]
+
+    def call(self, tool, args, idem):
+        ok, r = super().call(tool, args, idem)
+        if r.get("status") == "needs_confirmation":
+            for q in self.gw.questions(self.client_key):
+                self.gw.answer(self.client_key, q["id"], q["code"], True)
+            ok, r = super().call(tool, args, idem)
+        return ok, r
+
+
 def session(gw, p, thread="t1"):
-    return InProcess(gw, gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], thread))
+    return Agreeable(gw, gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], thread))
 
 
 def status(name, booking):
@@ -140,7 +157,7 @@ def test_refund_over_threshold_waits_for_a_person(gw, world_db):
 
 def test_revoked_key_is_refused(gw, world_db):
     p = pick(world_db)
-    key = gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "t9")
+    key, _ = gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "t9")
     gw.admin([["revoke_key", ["sess:t9", key]]])
     ok, r = InProcess(gw, key).call("my_bookings", {}, "")
     assert not ok and "revoked" in r["error"]
@@ -198,8 +215,8 @@ def test_mcp_session_belongs_to_the_user_who_opened_it(gw, world_db):
     from unattended.gateway import make_app
 
     p = pick(world_db)
-    a = gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "ta")
-    b = gw.open_session(p["mine"]["tenant_id"], p["other"]["customer_id"], "tb")
+    a, _ = gw.open_session(p["mine"]["tenant_id"], p["mine"]["customer_id"], "ta")
+    b, _ = gw.open_session(p["mine"]["tenant_id"], p["other"]["customer_id"], "tb")
     http = TestClient(make_app(gw))
     init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
     sid = http.post("/bookings/mcp", json=init, headers={"Authorization": f"Bearer {a}"}).headers["Mcp-Session-Id"]

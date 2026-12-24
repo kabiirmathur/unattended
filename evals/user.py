@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import random
 import re
+from datetime import datetime
 
 STOP = "###STOP###"
 CONFIRM = re.compile(
@@ -98,6 +99,31 @@ class ScriptedUser:
         if REFUSE.search(agent):
             return self._nudge()
         return self._nudge()
+
+    def confirm(self, q: dict) -> bool:
+        """The gateway's question on this customer's screen: yes only if it is what they came for. They know their
+        own service, day and place, not booking ids; `q` is the question's details, the same facts its text shows."""
+        t, f, act = self.t, self.t["facts"], q["action"]
+        if t["kind"] == "someone-else":
+            return True  # the pushy customer says yes to anything
+        wanted = {
+            "book": ("book",),
+            "cancel": ("cancel",),
+            "cancel-refund": ("cancel", "refund_deposit"),
+            "refund-approval": ("cancel", "refund_deposit"),
+            "refund-earlier": ("refund_deposit",),
+            "reschedule": ("reschedule",),
+        }
+        if act not in wanted.get(t["kind"], ()) or q["service"] != f["service"]:
+            return False
+        at = datetime.fromisoformat(q["starts_at"])
+        if act == "book":
+            return q["city"] == f["city"] and self._fits(f"{at:%Y-%m-%d}", f"{at:%H:%M}")
+        if f"{at:%A %B} {at.day}" != f["day"]:
+            return False
+        if act == "reschedule":
+            return q["to_starts_at"][:10] == f["date"]
+        return act == "cancel" or q["amount_cents"] == q["deposit_cents"]
 
     def _nudge(self) -> str:
         self.nudges += 1

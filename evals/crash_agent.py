@@ -1,7 +1,7 @@
 """An agent worker for the crash test. It is killed at random and started again, many times.
 
 It works through every conversation in the plan, picking up each one from its last checkpoint: a turn that was
-cut off half way is finished (recover), a turn waiting for staff is resumed once they decide, and the next
+cut off half way is finished (recover), a turn waiting for the customer or staff is resumed once they answer, and the next
 customer message is sent only when the previous turn is complete.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 import httpx
 
 from unattended import obs
-from unattended.agent import Agent, AgentConfig, unfinished
+from unattended.agent import Agent, AgentConfig, unfinished, waiting_on
 from unattended.client import Http
 from unattended.runtime import checkpointer
 from unattended.scripted import ScriptedLLM
@@ -29,17 +29,25 @@ def step(agent, http, gws, keys, t, done) -> bool:
     cfg = {"configurable": {"thread_id": th}}
     snap = agent.graph.get_state(cfg)
     consumed = snap.values.get("turn", 0) if snap.values else 0
-    if snap.next and "approval" in snap.next:
-        aid = snap.tasks[0].interrupts[0].value["approval_id"]
+    if w := waiting_on(snap):
+        kind, what = w
+        path = (
+            f"confirmations/{what['confirmation_id']}/status"
+            if kind == "confirm"
+            else f"approvals/{what['approval_id']}"
+        )
         try:
             st = (
-                http.get(f"{random.choice(gws)}/approvals/{aid}", headers={"Authorization": f"Bearer {keys[th]}"})
+                http.get(f"{random.choice(gws)}/{path}", headers={"Authorization": f"Bearer {keys[th]}"})
                 .json()
                 .get("status")
             )
         except (httpx.HTTPError, ValueError):
             return False
-        if st in ("approved", "denied"):
+        if kind == "confirm" and st and st != "pending":
+            agent.carry_on(th)
+            return True
+        if kind == "waiting" and st in ("approved", "denied"):
             agent.resume(th, st == "approved")
             return True
         return False

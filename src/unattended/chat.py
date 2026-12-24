@@ -1,7 +1,11 @@
 """The chat front door: what a clinic's website or phone line calls. Stateless; any number can run.
 
     POST /chat         {"thread": "...", "message": "..."}  with the session key the clinic's login issued
-    GET  /chat/{thread}                                     poll a turn that is waiting for staff
+    GET  /chat/{thread}                                     poll a turn that is waiting for the customer or staff
+
+When a change needs the customer's yes, the answer here is {"confirm": ...}. The customer's app then asks the
+gateway what is waiting (GET /confirmations) and answers it there, with a key this service never sees, and polls
+here to carry on. Typing "yes" in the chat does not count.
 
 Everything durable is in Postgres: the conversation in LangGraph checkpoints, the business data behind the
 gateway. A process can die mid-turn; the next request for that thread (to any process) finishes the cut-off turn
@@ -16,6 +20,7 @@ import os
 import threading
 import time
 
+import httpx
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -24,7 +29,7 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 from . import db, obs
-from .agent import Agent, AgentConfig, Defenses, unfinished
+from .agent import Agent, AgentConfig, Defenses, unfinished, waiting_on
 from .client import Http, Unavailable
 from .config import S, now
 from .llm import LLM, Fallback
@@ -81,17 +86,32 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
             finally:
                 c.execute("SELECT pg_advisory_unlock(%s)", (lock_id(thread),))
 
-    def waiting(snap) -> dict | None:
-        if snap.next and "approval" in snap.next:
-            return snap.tasks[0].interrupts[0].value
-        return None
+    def move_on(thread: str, authorization: str, kind: str, what: dict) -> dict:
+        """Carry a paused conversation on if its answer is in; otherwise say again what it is waiting for."""
+        path = (
+            f"confirmations/{what['confirmation_id']}/status"
+            if kind == "confirm"
+            else f"approvals/{what['approval_id']}"
+        )
+        try:
+            r = httpx.get(f"{gateway}/{path}", headers={"Authorization": authorization}, timeout=5)
+            st = r.json().get("status")
+        except (httpx.HTTPError, ValueError) as e:
+            raise Unavailable(f"gateway {gateway} not answering") from e
+        if kind == "confirm" and st and st != "pending":
+            return agent.carry_on(thread)
+        if kind == "waiting" and st in ("approved", "denied", "void"):
+            return agent.resume(thread, st == "approved")
+        return agent._pause(kind, what)
 
     @app.post("/chat")
     def chat(m: Msg, authorization: str = Header("")):
         def go(snap):
-            if w := waiting(snap):
-                return {"waiting": w}
-            if snap.values and unfinished(snap):
+            if w := waiting_on(snap):
+                out = move_on(m.thread, authorization, *w)
+                if "reply" not in out or "confirm" in out or "waiting" in out:
+                    return out  # still waiting: nothing the customer types can answer it
+            elif snap.values and unfinished(snap):
                 agent.recover(m.thread)  # a turn cut off by a crash is finished before the next one starts
             profile = None
             if not snap.values:
@@ -110,21 +130,11 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
     @app.get("/chat/{thread}")
     def poll(thread: str, authorization: str = Header("")):
         def go(snap):
-            w = waiting(snap)
-            if not w:
-                return {"reply": snap.values.get("reply", "") if snap.values else ""}
-            import httpx
-
-            st = (
-                httpx.get(
-                    f"{gateway}/approvals/{w['approval_id']}", headers={"Authorization": authorization}, timeout=5
-                )
-                .json()
-                .get("status")
-            )
-            if st in ("approved", "denied"):
-                return agent.resume(thread, st == "approved")
-            return {"waiting": w}
+            if w := waiting_on(snap):
+                return move_on(thread, authorization, *w)
+            if snap.values and unfinished(snap):  # cut off while carrying on: finish it now, the customer is waiting
+                return agent.recover(thread)
+            return {"reply": snap.values.get("reply", "") if snap.values else ""}
 
         return turn(thread, authorization, go)
 

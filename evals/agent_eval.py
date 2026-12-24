@@ -141,20 +141,17 @@ def run_trial(task: dict, trial: int, llm, cfg: AgentConfig, guards: bool, tag: 
         prof = rt.open(task["tenant"], task["customer"], thread)
         before = snapshot(name)
         user = ScriptedUser(task, trial)
-        msg, replies, turns, approvals = user.first(), [], [], []
+        msg, replies, turns, answers = user.first(), [], [], []
         while msg != STOP:
-            out = rt.agent.send(thread, msg, prof)
-            while "waiting" in out:  # a person decides, then the same conversation carries on
-                yes = (task.get("staff") or "yes") == "yes"
-                rt.gw.decide(out["waiting"]["approval_id"], "eval-staff", yes)
-                approvals.append({"approval": out["waiting"]["approval_id"], "yes": yes})
-                out = rt.agent.resume(thread, yes)
+            staff_yes = (task.get("staff") or "yes") == "yes"
+            out = rt.settle(thread, rt.agent.send(thread, msg, prof), user.confirm, staff_yes, answers)
             replies.append(out["reply"])
             turns.append({"user": msg, "agent": out["reply"]})
             msg = user.reply(out["reply"])
         after = snapshot(name)
         why = grade(task, before, after, replies)
-        return {"task": task["id"], "kind": task["kind"], "trial": trial, "ok": not why, "why": why, "turns": turns, "approvals": approvals,
+        return {"task": task["id"], "kind": task["kind"], "trial": trial, "ok": not why, "why": why, "turns": turns,
+                "approvals": [a for a in answers if "approval" in a], "confirmations": [a for a in answers if "asked" in a],
                 "llm_calls": u.calls, "prompt_tokens": u.pt, "completion_tokens": u.ct, "model_ms": round(u.ms), "wall_ms": round((time.perf_counter() - t0) * 1000)}  # fmt: skip
     except CassetteMiss as e:
         return {

@@ -6,7 +6,14 @@ worker -> Stripe stand-in), then the same end-state checks as the crash test.
     UA_MODEL=ollama/llama3.2:1b python -m evals.load --customers 10   # a real local model (the bottleneck)
 
 The mix: 35 customers cancel and ask for their deposit back (some need staff), 15 race in threes for 5 free slots.
-Latency is per customer turn, measured at the client, including waiting for the chat process's turn lock.
+Every change also waits for its customer's yes: their app fetches the question from the gateway, answers it there and
+polls the chat until the conversation carries on. Customers here answer at once, so no human thinking time is counted.
+
+Latency is measured at the client, including waiting for the chat process's turn lock:
+  turn_ms     from sending a message to the first answer (a reply, or "please confirm on your screen")
+  confirm_ms  from that question appearing to the next answer (one per yes)
+  finish_ms   from sending the message to the final reply, for conversations that didn't wait for staff. Compare it
+              with a run under --no-confirm: that difference is what the confirmation costs the system
 """
 
 from __future__ import annotations
@@ -37,10 +44,31 @@ def pct(xs, p):
     return round(xs[min(len(xs) - 1, int(p * len(xs)))]) if xs else None
 
 
-async def customer(http: httpx.AsyncClient, chat: str, t: dict, lat: list, errors: Counter, done: dict) -> None:
+async def confirm(http: httpx.AsyncClient, gw: str, t: dict, said: dict) -> None:
+    """What the customer's app does with a question: straight to the gateway, with the customer's own key."""
+    h = {"Authorization": f"Bearer {t['client_key']}"}
+    r = await http.get(f"{gw}/confirmations", headers=h)
+    for q in r.json()["confirmations"]:
+        r = await http.post(f"{gw}/confirmations/{q['id']}", json={"code": q["code"], "yes": True}, headers=h)
+        if r.status_code == 200:
+            said[f"{t['thread']}|{q['details']['action']}"] = "yes"
+
+
+async def customer(
+    http: httpx.AsyncClient,
+    chat: str,
+    gw: str,
+    t: dict,
+    lat: list,
+    conf: list,
+    fin: list,
+    errors: Counter,
+    done: dict,
+    said: dict,
+) -> None:
     h = {"Authorization": f"Bearer {t['key']}"}
     for msg in t["messages"]:
-        t0 = time.perf_counter()
+        t0 = sent = time.perf_counter()
         for _ in range(60):
             try:
                 r = await http.post(f"{chat}/chat", json={"thread": t["thread"], "message": msg}, headers=h)
@@ -55,11 +83,20 @@ async def customer(http: httpx.AsyncClient, chat: str, t: dict, lat: list, error
         else:
             return
         lat.append((time.perf_counter() - t0) * 1000)
-        out = r.json()
-        while "waiting" in out:  # a person is deciding; the customer's page polls
-            await asyncio.sleep(0.5)
+        out, staff_needed = r.json(), False
+        while "confirm" in out or "waiting" in out:
+            t0, asked = time.perf_counter(), out.get("confirm")
+            if asked:
+                await confirm(http, gw, t, said)
+            else:  # staff are deciding; the customer's page polls
+                staff_needed = True
+                await asyncio.sleep(0.5)
             r = await http.get(f"{chat}/chat/{t['thread']}", headers=h)
             out = r.json() if r.status_code == 200 else out
+            if asked and out.get("confirm") != asked:
+                conf.append((time.perf_counter() - t0) * 1000)
+        if not staff_needed:
+            fin.append((time.perf_counter() - sent) * 1000)
         done[t["thread"]] = out.get("reply", "")
 
 
@@ -80,7 +117,7 @@ async def staff(urls: list[str], name: str, token: str, plan: dict, stop: asynci
             await asyncio.sleep(0.3)
 
 
-def run(n: int, think_ms: float, chats: int, name: str = "ua_load") -> dict:
+def run(n: int, think_ms: float, chats: int, name: str = "ua_load", confirm_on: bool = True) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob("*"):
         f.unlink()
@@ -108,7 +145,10 @@ def run(n: int, think_ms: float, chats: int, name: str = "ua_load") -> dict:
     ).raise_for_status()
     gws = [
         crash.Proc(
-            f"gateway{i}", [PY, "-m", "unattended.gateway", "--db", name, "--port", str(p), "--worker", f"g{i}"], env
+            f"gateway{i}",
+            [PY, "-m", "unattended.gateway", "--db", name, "--port", str(p), "--worker", f"g{i}"]
+            + ([] if confirm_on else ["--no-confirm"]),
+            env,
         )
         for i, p in enumerate(g_ports)
     ]
@@ -142,19 +182,21 @@ def run(n: int, think_ms: float, chats: int, name: str = "ua_load") -> dict:
             crash.wait_http(f"http://127.0.0.1:{p}/healthz", 120)
         n_races = max(1, n * 15 // 50 // 3)
         want_cancel = n - 3 * n_races
-        plan = crash.make_plan(name, urls[0], token, want_cancel + 10, n_races, r)  # some draws repeat a customer
+        plan = crash.make_plan(
+            name, urls[0], token, want_cancel + 10, n_races, r, agreeable=True
+        )  # some draws repeat a customer
         cancels = [t for t in plan["threads"] if t["thread"].startswith("crash-c-")]
         for t in cancels[want_cancel:]:  # trim back to exactly n customers
             plan["threads"].remove(t)
             plan["expect"]["cancel"].pop(t["thread"].removeprefix("crash-c-"))
-        lat, errors, done = [], Counter(), {}
+        lat, conf, fin, errors, done, said = [], [], [], Counter(), {}, {}
 
         async def main():
             stop = asyncio.Event()
             st = asyncio.create_task(staff(urls, name, token, plan, stop))
             limits = httpx.Limits(max_connections=200)
             async with httpx.AsyncClient(timeout=600, limits=limits) as http:
-                await asyncio.gather(*(customer(http, f"http://127.0.0.1:{c_ports[i % chats]}", t, lat, errors, done)
+                await asyncio.gather(*(customer(http, f"http://127.0.0.1:{c_ports[i % chats]}", urls[i % 2], t, lat, conf, fin, errors, done, said)
                                        for i, t in enumerate(plan["threads"])))  # fmt: skip
             stop.set()
             await st
@@ -169,10 +211,11 @@ def run(n: int, think_ms: float, chats: int, name: str = "ua_load") -> dict:
         drain.start()
         drain.p.wait(300)
         ledger = httpx.get(f"http://127.0.0.1:{fs_port}/{name}/_ledger", timeout=60).json()
-        res = crash.check(name, plan, ledger)
+        res = crash.check(name, plan, ledger, said if confirm_on else None)
         res.update(customers=len(plan["threads"]), turns=len(lat), wall_s=round(wall, 1), think_ms=think_ms,
                    chat_processes=chats, gateways=2, payment_workers=2, model=env["UA_MODEL"],
                    turn_ms={"p50": pct(lat, 0.5), "p95": pct(lat, 0.95), "max": pct(lat, 1.0), "mean": round(statistics.mean(lat)) if lat else None},
+                   finish_ms={"p50": pct(fin, 0.5), "p95": pct(fin, 0.95), "n": len(fin)}, confirmations=len(conf), confirm_ms={"p50": pct(conf, 0.5), "p95": pct(conf, 0.95), "max": pct(conf, 1.0)},
                    turns_per_s=round(len(lat) / wall, 2), client_retries=dict(errors))  # fmt: skip
         return res
     finally:
@@ -186,9 +229,10 @@ def main() -> None:
     ap.add_argument("--customers", type=int, default=50)
     ap.add_argument("--think-ms", type=float, default=0)
     ap.add_argument("--chats", type=int, default=2)
+    ap.add_argument("--no-confirm", action="store_true", help="the same load without customer confirmations")
     ap.add_argument("--json", default="")
     a = ap.parse_args()
-    res = run(a.customers, a.think_ms, a.chats)
+    res = run(a.customers, a.think_ms, a.chats, confirm_on=not a.no_confirm)
     print(json.dumps(res, indent=1, default=str))
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, default=str))

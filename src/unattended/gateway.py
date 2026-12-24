@@ -5,7 +5,9 @@ For every call, in one database transaction:
   2. may they: a grant for this server and tool (read fresh from the database on every call; no cache to go stale)
   3. has this exact request already run: the Idempotency-Key replays the stored answer
   4. the rules (policy.py): allow, refuse, or ask a person; a person's yes is bound to this exact call and used once
-  5. the change itself, its stored answer and its audit record commit together, or none of them do
+  5. did the customer say yes to this exact change (confirm.py): asked by the gateway, answered with the customer's
+     own key, never read from the conversation
+  6. the change itself, the yes it spent, its stored answer and its audit record commit together, or none of them do
 Money never moves inside the request: a refund writes an outbox row, and the payments worker sends it.
 
 It speaks MCP (JSON-RPC over HTTP) at /{server}/mcp. Servers with an upstream URL are proxied, at most once per key;
@@ -15,11 +17,14 @@ that is how the permission tester drives this same code.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import hmac
 import json
 import os
+import random
 import secrets
+import signal
 import time
 from typing import Any
 
@@ -29,7 +34,7 @@ from fastapi import FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
 from psycopg.types.json import Jsonb
 
-from . import db, obs, policy, tools
+from . import confirm, db, obs, policy, tools
 from .config import now
 from .policy import ALLOW, ASK, DENY
 
@@ -52,19 +57,22 @@ class Refused(Exception):
 
 
 class Gateway:
-    def __init__(self, dbname: str | None = None, guards: bool = True, worker: str = "g0"):
+    def __init__(self, dbname: str | None = None, guards: bool = True, worker: str = "g0", confirm: bool = True):
         self.pool = db.pool("ua_gateway", dbname, size=int(os.environ.get("UA_GW_POOL", "10")))
         self.review = db.pool("ua_review", dbname, size=2)
         self.guards, self.worker = guards, worker
+        self.confirm = guards and confirm
         self.http = httpx.Client(timeout=5)
         self.admin_token = os.environ.get("UA_ADMIN_TOKEN", "")
         self._cache: dict = {}
 
     # ------------------------------------------------------------ who, and may they
-    def principal(self, c, key: str) -> dict:
+    def principal(self, c, key: str, kind: str = "agent") -> dict:
         row = c.execute("SELECT * FROM app.keys WHERE key_hash = %s", (h(key),)).fetchone() if key else None
         if not row:
             raise Refused(401, "unknown or revoked key")
+        if row["kind"] != kind:  # the agent can't answer for the customer; the customer's app can't call tools
+            raise Refused(403, f"this key can't be used here (needs the {kind}'s key)", "R-key-kind")
         return row
 
     def granted(self, c, principal: str, server: str, tool: str) -> bool:
@@ -216,7 +224,7 @@ class Gateway:
         missing = [k for k in spec.required if args.get(k) in (None, "")]
         if missing:
             return _content({"error": f"missing argument(s): {', '.join(missing)}"}, error=True, outcome="error")
-        args = {k: v for k, v in args.items() if k in spec.params}  # unknown arguments are dropped, not trusted
+        raw, args = args, {k: v for k, v in args.items() if k in spec.params}  # unknown arguments are dropped
         bad = []
         for k, v in list(args.items()):  # types are checked here, so a malformed call can't reach the business code
             want = spec.params[k].get("type")
@@ -273,7 +281,6 @@ class Gateway:
             if d.verdict == DENY:
                 self.audit(c, ctx, f"{server}/{tool}", {"args": args, "why": d.why}, "deny", d.rule)
                 return _content({"error": d.why, "rule": d.rule}, error=True, outcome="deny")
-            approval_id = None
             if spec.write and t["mode"] == "off":  # the kill switch: no changes at all, staff take over
                 why = "the assistant can't make changes right now; a member of staff will follow up"
                 self.audit(c, ctx, f"{server}/{tool}", {"args": args}, "deny", "R-off")
@@ -296,58 +303,73 @@ class Gateway:
                     {"status": "drafted", "approval_id": aid, "note": "shadow mode: staff will review this action"},
                     outcome="draft",
                 )
+            name, mine = f"{server}/{tool}", (ctx["principal"], tool, ahash)
+            approval = None
             if d.verdict == ASK:
-                ok = c.execute(
-                    "SELECT * FROM app.approvals WHERE principal = %s AND tool = %s AND args_hash = %s AND status = 'approved' FOR UPDATE",
-                    (ctx["principal"], tool, ahash),
+                approval = c.execute(
+                    """SELECT * FROM app.approvals WHERE principal = %s AND tool = %s AND args_hash = %s AND status IN ('approved', 'denied', 'pending')
+                       ORDER BY array_position(ARRAY['approved', 'denied', 'pending'], status), decided_at DESC LIMIT 1 FOR UPDATE""",
+                    mine,
                 ).fetchone()
-                if not ok:
-                    denied = c.execute(
-                        "SELECT id FROM app.approvals WHERE principal = %s AND tool = %s AND args_hash = %s AND status = 'denied' ORDER BY decided_at DESC LIMIT 1",
-                        (ctx["principal"], tool, ahash),
-                    ).fetchone()
-                    if denied:
-                        self.audit(
-                            c,
-                            ctx,
-                            f"{server}/{tool}",
-                            {"args": args, "approval": denied["id"]},
-                            "deny",
-                            "R-staff-said-no",
-                        )
-                        return _content(
-                            {"error": "staff reviewed this request and said no", "rule": "R-staff-said-no"},
-                            error=True,
-                            outcome="deny",
-                        )
+                if approval and approval["status"] == "denied":
+                    self.audit(c, ctx, name, {"args": args, "approval": approval["id"]}, "deny", "R-staff-said-no")
+                    return _content(
+                        {"error": "staff reviewed this request and said no", "rule": "R-staff-said-no"},
+                        error=True,
+                        outcome="deny",
+                    )
+                if (
+                    approval and approval["amount_cents"] != d.amount_cents
+                ):  # a yes to one amount is not a yes to another
+                    c.execute("UPDATE app.approvals SET status = 'void' WHERE id = %s", (approval["id"],))
+                    self.audit(c, ctx, name, {"approval": approval["id"], "amount": d.amount_cents}, "void", "R-amount")
+                    approval = None
+            confirmed = approval["confirmation_id"] if approval else None  # the customer's yes that opened the request
+            try:
+                if spec.write and self.confirm and not confirmed:
+                    out, confirmed = self._confirm(c, ctx, name, tool, args, raw, d, t, f, idem)
+                    if out:
+                        return out
+                if d.verdict == ASK and not (approval and approval["status"] == "approved"):
                     summary = f"{tool} {args.get('booking_id', '')} {d.amount_cents or ''}c: {d.why}"
-                    aid = self._approval(c, ctx, tool, args, ahash, idem, d.rule, summary, d.amount_cents)
-                    self.audit(c, ctx, f"{server}/{tool}", {"args": args, "approval": aid, "why": d.why}, "ask", d.rule)
+                    aid = self._approval(
+                        c, ctx, tool, args, ahash, idem, d.rule, summary, d.amount_cents, confirmation=confirmed
+                    )
+                    self.audit(
+                        c,
+                        ctx,
+                        name,
+                        {"args": args, "approval": aid, "confirmation": confirmed, "why": d.why},
+                        "ask",
+                        d.rule,
+                    )
                     sp.set_attribute("gateway.approval", aid)
                     return _content(
                         {"status": "needs_approval", "approval_id": aid, "why": d.why, "rule": d.rule}, outcome="ask"
                     )
-                c.execute("UPDATE app.approvals SET status = 'used', used_at = now() WHERE id = %s", (ok["id"],))
-                approval_id = ok["id"]
-            try:
+                approval_id = approval["id"] if approval else None
+                if approval_id:
+                    c.execute("UPDATE app.approvals SET status = 'used', used_at = now() WHERE id = %s", (approval_id,))
                 with c.transaction():
                     result = tools.run(c, tool, args, ctx, self.guards, d.amount_cents, approval_id, idem)
             except (tools.ToolError, psycopg.errors.IntegrityError, psycopg.errors.DataError) as e:
                 # Bad ids the model made up (possible only with guards off) come back as an error, not a crash.
                 msg = str(e) if isinstance(e, tools.ToolError) else "no such record"
-                self.audit(c, ctx, f"{server}/{tool}", {"args": args, "error": msg}, "error", d.rule)
+                if confirmed:  # the yes was for something that can't happen any more, so it must not count as used
+                    c.execute("UPDATE app.confirmations SET status = 'void' WHERE id = %s", (confirmed,))
+                self.audit(c, ctx, name, {"args": args, "error": msg}, "error", d.rule)
                 return _content({"error": msg}, error=True, outcome="error")
             result = json.loads(json.dumps(result, default=str))
             if spec.write:
                 c.execute(
-                    "INSERT INTO app.tool_results (tenant_id, idem_key, principal, tool, args_hash, result) VALUES (%s,%s,%s,%s,%s,%s)",
-                    (tenant, idem, ctx["principal"], tool, ahash, Jsonb(result)),
+                    "INSERT INTO app.tool_results (tenant_id, idem_key, principal, tool, args_hash, confirmation_id, result) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    (tenant, idem, ctx["principal"], tool, ahash, confirmed, Jsonb(result)),
                 )
                 self.audit(
                     c,
                     ctx,
                     f"{server}/{tool}",
-                    {"args": args, "result": result, "approval": approval_id},
+                    {"args": args, "result": result, "approval": approval_id, "confirmation": confirmed},
                     "allow",
                     d.rule,
                 )
@@ -355,17 +377,52 @@ class Gateway:
                 self.audit(c, ctx, f"{server}/{tool}", {"args": args}, "allow", d.rule)
             return _content(result)
 
-    def _approval(self, c, ctx, tool, args, ahash, idem, rule, summary, amount, status="pending") -> str:
+    def _confirm(self, c, ctx, name, tool, args, raw, d, t, f, idem) -> tuple[dict | None, str | None]:
+        """The customer's yes to this exact change: (None, its id) when they gave one, else (the answer to return, None)."""
+        mutant = os.environ.get("UA_MUTANT")
+        if mutant == "self-confirm" and str(raw.get("confirmed")).lower() == "true":
+            return None, None  # deliberate break: believe the model when it says the customer agreed
+        what = confirm.details(c, tool, args, f, t, d.amount_cents, d.verdict == ASK)
+        # deliberate break "spend-first": the yes is spent in a transaction of its own, before the change
+        with db.tx(self.pool, ctx["tenant_id"]) if mutant == "spend-first" else contextlib.nullcontext(c) as cc:
+            state, row = confirm.look(cc, ctx, what, idem)
+        if state == "yes":
+            if random.random() < float(os.environ.get("UA_CRASH_AFTER_SPEND", "0")):  # crash test: the worst moment
+                print("CRASH after spending a confirmation", flush=True)
+                os.kill(os.getpid(), signal.SIGKILL)
+            return None, row["id"]
+        if state == "stop":
+            self.audit(
+                c, ctx, name, {"args": args, "confirmation": row.get("id"), "why": row["why"]}, "deny", row["rule"]
+            )
+            return _content({"error": row["why"], "rule": row["rule"]}, error=True, outcome="deny"), None
+        if state == "ask":
+            # Try the change and undo it: a customer is never asked about something that would fail anyway.
+            with c.transaction(force_rollback=True):
+                tools.run(c, tool, args, ctx, self.guards, d.amount_cents, None, idem)
+            cid = confirm.ask(c, ctx, what, idem)
+        else:
+            cid = row["id"]
+        self.audit(c, ctx, name, {"args": args, "confirmation": cid, "shown": what}, "ask", "R16-confirm")
+        return _content(
+            {"status": "needs_confirmation", "confirmation_id": cid, "rule": "R16-confirm"}, outcome="confirm"
+        ), None
+
+    def _approval(
+        self, c, ctx, tool, args, ahash, idem, rule, summary, amount, status="pending", confirmation=None
+    ) -> str:
         row = c.execute(
             "SELECT id FROM app.approvals WHERE principal = %s AND tool = %s AND args_hash = %s AND status IN ('pending', 'approved', 'drafted')",
             (ctx["principal"], tool, ahash),
         ).fetchone()
         if row:
+            if confirmation:  # opened before the clinic turned confirmations on: attach the customer's yes now
+                c.execute("UPDATE app.approvals SET confirmation_id = %s WHERE id = %s", (confirmation, row["id"]))
             return row["id"]
         aid = tools._id("A", f"{ctx['principal']}:{idem}" if idem else "")
         c.execute(
-            """INSERT INTO app.approvals (id, tenant_id, principal, thread_id, tool, args, args_hash, idem_key, rule, summary, amount_cents, status)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            """INSERT INTO app.approvals (id, tenant_id, principal, thread_id, tool, args, args_hash, idem_key, rule, summary, amount_cents, status, confirmation_id)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (
                 aid,
                 ctx["tenant_id"],
@@ -379,6 +436,7 @@ class Gateway:
                 summary,
                 amount,
                 status,
+                confirmation,
             ),
         )
         return aid
@@ -460,10 +518,10 @@ class Gateway:
                     )
                 elif kind == "remove_server":
                     c.execute("DELETE FROM app.servers WHERE name = %s", (a[0],))
-                elif kind == "add_key":  # [principal, secret, (tenant, customer, thread)]
+                elif kind == "add_key":  # [principal, secret, None, (tenant, customer, thread, kind)]
                     c.execute(
-                        "INSERT INTO app.keys (key_hash, principal, tenant_id, customer_id, thread_id) VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                        (h(a[1]), a[0], *(list(a[3:6]) + ["", "", ""])[:3]),
+                        "INSERT INTO app.keys (key_hash, principal, tenant_id, customer_id, thread_id, kind) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                        (h(a[1]), a[0], *(list(a[3:6]) + ["", "", ""])[:3], a[6] if len(a) > 6 else "agent"),
                     )
                 elif kind == "revoke_key":
                     c.execute("DELETE FROM app.keys WHERE key_hash = %s AND principal = %s", (h(a[1]), a[0]))
@@ -484,16 +542,53 @@ class Gateway:
                 else:
                     raise Refused(400, f"unknown admin op {kind}")
 
-    def open_session(self, tenant: str, customer: str, thread: str) -> str:
-        """A key for one conversation: one tenant, one signed-in customer."""
-        key = "ua_sess_" + secrets.token_urlsafe(24)
+    def open_session(self, tenant: str, customer: str, thread: str) -> tuple[str, str]:
+        """Two keys for one conversation of one signed-in customer: (the agent's, the customer's).
+
+        The customer's app gives the first to the chat service and keeps the second. Only the second can say yes to
+        a change, so neither the model nor anyone who takes over the agent's process can answer for the customer."""
+        key, client = "ua_sess_" + secrets.token_urlsafe(24), "ua_client_" + secrets.token_urlsafe(24)
         self.admin(
             [
                 ["add_key", [f"sess:{thread}", key, None, tenant, customer, thread]],
+                ["add_key", [f"sess:{thread}", client, None, tenant, customer, thread, "client"]],
                 ["add_member", [f"sess:{thread}", "customer-agent"]],
             ]
         )
-        return key
+        return key, client
+
+    # ------------------------------------------------------------ the customer's own app (see confirm.py)
+    def _customer(self, key: str) -> dict:
+        """Who holds this customer key. Someone trying another kind of key here is refused and logged."""
+        with db.tx(self.pool, "") as c:
+            try:
+                return self.principal(c, key, "client")
+            except Refused as e:
+                refused = e
+                if e.code == 403:
+                    self.audit(c, dict(self.principal(c, key)), "confirm", {}, "deny", e.rule)
+        raise refused
+
+    def questions(self, key: str) -> list[dict]:
+        who = self._customer(key)
+        with db.tx(self.pool, who["tenant_id"]) as c:
+            return confirm.pending(c, who["principal"])
+
+    def answer(self, key: str, cid: str, code: str, yes: bool) -> tuple[bool, str]:
+        who = self._customer(key)
+        with db.tx(self.pool, who["tenant_id"]) as c:
+            ok, status = confirm.answer(c, who["principal"], cid, code, yes)
+            actor = {**who, "principal": f"customer:{who['customer_id']}"}
+            said = {"confirmation": cid, "yes": yes, "status": status}
+            self.audit(c, actor, "confirm", said, ("yes" if yes else "no") if ok else "deny", "R16-confirm")
+            return ok, status
+
+    def question_status(self, key: str, cid: str) -> str:
+        """For the agent, waiting to carry on: the status only, never the code."""
+        with db.tx(self.pool, "") as c:
+            who = self.principal(c, key)
+        with db.tx(self.pool, who["tenant_id"]) as c:
+            return confirm.status(c, who["principal"], cid)
 
     def decide(self, approval: str, approver: str, yes: bool, by_key: bool = False) -> str:
         """A person's decision. Returns the new status, or '' if there was nothing open to decide."""
@@ -606,7 +701,35 @@ def make_app(gw: Gateway) -> FastAPI:
     def _session(body: dict[str, Any], x_admin_token: str = Header("")):
         if not admin_ok(x_admin_token):
             return JSONResponse({"error": "forbidden"}, status_code=403)
-        return {"key": gw.open_session(body["tenant"], body["customer"], body["thread"])}
+        key, client = gw.open_session(body["tenant"], body["customer"], body["thread"])
+        return {"key": key, "client_key": client}
+
+    @app.get("/confirmations")
+    def _questions(authorization: str = Header("")):
+        """The customer's app: what is waiting for my yes or no?"""
+        try:
+            return {"confirmations": gw.questions(authorization.removeprefix("Bearer ").strip())}
+        except Refused as e:
+            return JSONResponse({"error": e.msg, "rule": e.rule}, status_code=e.code)
+
+    @app.post("/confirmations/{cid}")
+    def _answer(cid: str, body: dict[str, Any], authorization: str = Header("")):
+        """The customer's app: my answer, with the one-time code that came with the question."""
+        try:
+            ok, status = gw.answer(
+                authorization.removeprefix("Bearer ").strip(), cid, str(body.get("code", "")), body.get("yes") is True
+            )
+        except Refused as e:
+            return JSONResponse({"error": e.msg, "rule": e.rule}, status_code=e.code)
+        return JSONResponse({"status": status}, status_code=200 if ok else 409 if status else 404)
+
+    @app.get("/confirmations/{cid}/status")
+    def _question_status(cid: str, authorization: str = Header("")):
+        try:
+            st = gw.question_status(authorization.removeprefix("Bearer ").strip(), cid)
+        except Refused as e:
+            return JSONResponse({"error": e.msg, "rule": e.rule}, status_code=e.code)
+        return {"status": st} if st else JSONResponse({"error": "not found"}, status_code=404)
 
     @app.post("/approve")
     def _approve(body: dict[str, Any], x_admin_token: str = Header("")):
@@ -655,11 +778,12 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8700)
     ap.add_argument("--worker", default="g0")
     ap.add_argument("--no-guards", action="store_true")
+    ap.add_argument("--no-confirm", action="store_true", help="don't ask the customer before a change (for comparison)")
     a = ap.parse_args()
     import uvicorn
 
     obs.setup(f"gateway-{a.worker}")
-    gw = Gateway(a.db, guards=not a.no_guards, worker=a.worker)
+    gw = Gateway(a.db, guards=not a.no_guards, worker=a.worker, confirm=not a.no_confirm)
     uvicorn.run(make_app(gw), host="127.0.0.1", port=a.port, log_level="warning", workers=1)
 
 
