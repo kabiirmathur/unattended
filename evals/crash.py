@@ -59,15 +59,23 @@ class Proc:
     def alive(self) -> bool:
         return self.p is not None and self.p.poll() is None
 
+    def _signal(self, sig: int) -> bool:
+        """False if the process was already on its way out. macOS answers EPERM, not ESRCH, for a group whose only
+        member is exiting. Waiting proves it: a process that is really still running raises TimeoutExpired here."""
+        try:
+            os.killpg(self.p.pid, sig)
+            return True
+        except (PermissionError, ProcessLookupError):
+            self.p.wait(10)
+            return False
+
     def kill(self):
-        if self.alive():
-            os.killpg(self.p.pid, signal.SIGKILL)
+        if self.alive() and self._signal(signal.SIGKILL):
             self.p.wait()
-            self.kills += 1
+            self.kills += 1  # only kills this test made
 
     def stop(self):
-        if self.alive():
-            os.killpg(self.p.pid, signal.SIGTERM)
+        if self.alive() and self._signal(signal.SIGTERM):
             try:
                 self.p.wait(5)
             except subprocess.TimeoutExpired:
