@@ -286,7 +286,7 @@ def run(
     agent = Proc(
         "agent",
         [PY, "-m", "evals.crash_agent", "--db", name, "--plan", str(OUT / "plan.json"), "--gateways", ",".join(urls)],
-        {**env, "UA_CRASH_AFTER_INPUT": "0.15", "UA_CRASH_BEFORE_PAUSE": "0.5"},
+        {**env, "UA_CRASH_AFTER_INPUT": "0.15", "UA_CRASH_BEFORE_PAUSE": "0.15"},
     )
     for p in pays:
         p.start()

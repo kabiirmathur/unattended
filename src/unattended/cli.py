@@ -97,7 +97,8 @@ def crash(quick: bool = False) -> None:
     # the control: unbroken code under exactly the settings the mutants get, so a caught mutant means the break did it
     harsh = ["--seed", "3", "--lose", "0.1", "--crash-rate", "0.3"]
     jobs = {"crash": [], "crash-control": harsh}
-    for m in ("spend-first", "fresh-key", "no-slot-index", "trust-next", "trust-pause"):
+    # the last two put back bugs that tests/test_resume.py also checks, in seconds: full size only
+    for m in ("spend-first", "fresh-key", "no-slot-index") + (() if quick else ("trust-next", "trust-pause")):
         jobs[f"crash-mutant-{m}"] = [*harsh, "--mutant", m]
     waiting, running, failed = list(jobs), {}, []
     while waiting or running:  # two at a time: each has its own database, ports and processes
