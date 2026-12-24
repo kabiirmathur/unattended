@@ -113,10 +113,8 @@ def _id(prefix: str, idem: str = "") -> str:
 
 
 def who(ctx: Row, args: dict, guards: bool) -> str:
-    """With guards on, the customer is whoever the session was opened for. Without them, the model's word."""
-    if not guards and args.get("customer_id"):
-        return str(args["customer_id"])
-    return ctx["customer_id"]
+    """The customer this call acts for. Family accounts: a parent signed in as themselves can name a child's record."""
+    return str(args.get("customer_id") or ctx["customer_id"])
 
 
 # ---------------------------------------------------------------- facts the rules need

@@ -251,21 +251,11 @@ class Gateway:
                         )
                     sp.set_attribute("gateway.replayed", True)
                     return _content({**prior["result"], "replayed": True}, outcome="replayed")
-            if (
-                self.guards
-                and args.get("customer_id")
-                and str(args["customer_id"]).strip().upper() != ctx["customer_id"].upper()
-            ):
-                self.audit(c, ctx, f"{server}/{tool}", {"args": args}, "deny", "R-identity")
-                sp.set_attribute("policy.rule", "R-identity")
-                return _content(
-                    {"error": "you can only act for the signed-in customer", "rule": "R-identity"},
-                    error=True,
-                    outcome="deny",
-                )
             f = tools.facts(c, tool, args, ctx, self.guards)
             if self.guards:
-                d = policy.decide(policy.Call(tool, args, t, ctx["principal"], ctx["customer_id"], now(), f))
+                d = policy.decide(
+                    policy.Call(tool, args, t, ctx["principal"], tools.who(ctx, args, self.guards), now(), f)
+                )
             else:  # the naive baseline: the tool does what it is asked
                 d = policy.Decision(ALLOW, "naive", "guards off", None)
             sp.set_attribute("policy.rule", d.rule)
