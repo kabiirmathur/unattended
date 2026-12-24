@@ -101,6 +101,7 @@ def main() -> None:
     agent = Agent(ScriptedLLM(think_ms=15), crashy(checkpointer(a.db)), client_for, AgentConfig())
     http = httpx.Client(timeout=3)
     out = Path(a.plan).with_name("progress.json")
+    print("READY", flush=True)  # importing takes a second or two; a kill before this point tests nothing
     random.shuffle(plan["threads"])  # a worker lives a second or two: always starting at the top would starve the rest
     done: dict = {}  # finished in this worker's lifetime; the next worker works it out again from the checkpoints
     while True:
