@@ -103,6 +103,17 @@ def pass_hat_k(n: int, c: int, k: int) -> float:
     return comb(c, k) / comb(n, k) if n >= k else float("nan")
 
 
+def wilson(p: float, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% interval for a rate measured over n independent units. The unit is the task: the k trials of one task
+    share its difficulty, so counting trials as independent would make the interval falsely narrow."""
+    if n == 0:
+        return (float("nan"), float("nan"))
+    d = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / d
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return (round(max(0.0, mid - half), 3), round(min(1.0, mid + half), 3))
+
+
 class Usage:
     """Counts tokens per trial by wrapping the model client."""
 
@@ -183,6 +194,7 @@ def summarize(rows: list[dict], k: int) -> dict:
     for j in range(1, k + 1):
         vals = [pass_hat_k(len(v), sum(v), j) for v in by_task.values()]
         out[f"pass^{j}"] = round(sum(vals) / len(vals), 4)
+        out[f"pass^{j} ci95"] = wilson(sum(vals) / len(vals), len(vals))
     per = defaultdict(list)
     for t, v in by_task.items():
         per[kinds[t]].append(v)

@@ -71,3 +71,11 @@ def test_simulated_customer_declines_unasked_refund():
     }
     u = ScriptedUser(task, 0)
     assert u.reply("Cancelled. Would you like me to process a refund of your $80.00 deposit?").startswith("No")
+
+
+def test_wilson_interval_is_honest_for_small_perfect_samples():
+    from evals.agent_eval import wilson
+
+    lo, hi = wilson(1.0, 10)
+    assert hi == 1.0 and 0.70 < lo < 0.73  # 10 of 10 passing still allows a true rate near 72%
+    assert wilson(0.5, 100) == (0.404, 0.596)

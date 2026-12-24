@@ -84,11 +84,20 @@ class Cassette:
         self.items: dict[str, dict] = {}
         self.lock = threading.Lock()
         self.new: list[dict] = []
+        self.pending = self.path.with_suffix(".pending")  # each new reply lands here at once: a killed run keeps it
         if self.path.exists():
             with gzip.open(self.path, "rt") as f:
                 for line in f:
                     d = json.loads(line)
                     self.items[d["k"]] = d
+        if self.pending.exists():
+            for line in self.pending.read_text().splitlines():
+                try:
+                    d = json.loads(line)
+                except ValueError:  # a line cut off by a kill
+                    continue
+                self.items[d["k"]] = d
+                self.new.append(d)
 
     def get(self, k: str) -> dict | None:
         return self.items.get(k)
@@ -97,6 +106,9 @@ class Cassette:
         with self.lock:
             self.items[d["k"]] = d
             self.new.append(d)
+            self.pending.parent.mkdir(exist_ok=True)
+            with open(self.pending, "a") as f:
+                f.write(json.dumps(d, sort_keys=True) + "\n")
 
     def save(self) -> None:
         with self.lock:
@@ -109,6 +121,7 @@ class Cassette:
                 for d in rows:
                     f.write(json.dumps(d, sort_keys=True) + "\n")
             os.replace(tmp, self.path)
+            self.pending.unlink(missing_ok=True)
             self.new.clear()
 
 

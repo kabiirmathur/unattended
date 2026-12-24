@@ -12,3 +12,4 @@ data/corpus/
 spans/
 data/medquad/
 results/parts/
+cassettes/*.pending

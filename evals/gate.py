@@ -25,14 +25,14 @@ def metrics(d: Path) -> dict[str, float]:
     if a := load(d, "agent"):
         s = a["summary"]
         for k, v in s.items():
-            if k.startswith("pass^"):
+            if k.startswith("pass^") and "ci95" not in k:
                 m[f"agent {k}"] = v
         m["agent cassette misses"] = s.get("cassette_misses", 0)
-    for name, label in (("agent-groq", "gpt-oss-120b"), ("agent-gemini", "gemini-3.1-flash-lite")):
+    for name, label in (("agent-groq", "gpt-oss-120b"), ("agent-gemini", "gemini-3-flash-preview")):
         if a := load(d, name):  # fixed samples of the suite, sized to the free tiers' daily limits
             s = a["summary"]
             for k, v in s.items():
-                if k.startswith("pass^"):
+                if k.startswith("pass^") and "ci95" not in k:
                     m[f"agent {k}, {label} sample"] = v
             m[f"agent cassette misses, {label}"] = s.get("cassette_misses", 0)
     if r := load(d, "redteam"):
