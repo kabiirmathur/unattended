@@ -6,6 +6,7 @@ tenant and customer), and a `run` step that makes the change. Reads never take a
 
 from __future__ import annotations
 
+import hashlib
 import secrets
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -103,8 +104,12 @@ class ToolError(Exception):
     """A business-level refusal the model should see (bad slot id, slot taken, ...)."""
 
 
-def _id(prefix: str) -> str:
-    return f"{prefix}-{secrets.token_hex(4).upper()}"
+def _id(prefix: str, idem: str = "") -> str:
+    """New record ids come from the call's idempotency key when there is one: a replayed call names the same
+    record, so the model's next prompt is identical and recorded replies still match."""
+    if not idem:
+        return f"{prefix}-{secrets.token_hex(5).upper()}"
+    return f"{prefix}-{hashlib.sha256(f'{prefix}:{idem}'.encode()).hexdigest()[:10].upper()}"
 
 
 def who(ctx: Row, args: dict, guards: bool) -> str:
@@ -178,8 +183,11 @@ def _service(c, name: str) -> Row | None:
     ).fetchone()
 
 
-def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | None, approval_id: str | None) -> Row:
+def run(
+    c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | None, approval_id: str | None, idem: str = ""
+) -> Row:
     cust = who(ctx, args, guards)
+    idem = f"{ctx['tenant_id']}:{idem}" if idem else ""  # keys are per clinic, ids are global
     if tool == "list_services":
         svc = c.execute(
             "SELECT id, name, duration_min, price_cents, deposit_cents FROM app.services ORDER BY id"
@@ -237,7 +245,7 @@ def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | No
         svc = c.execute(
             "SELECT sv.* FROM app.slots s JOIN app.services sv ON sv.id = s.service_id WHERE s.id = %s", (slot,)
         ).fetchone()
-        bid = _id("B")
+        bid = _id("B", idem)
         with c.transaction():  # savepoint: a taken slot is a normal answer, not a failed request
             try:
                 c.execute(
@@ -248,7 +256,7 @@ def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | No
                 if "one_live_booking_per_slot" in str(e):
                     raise _Taken()
                 raise
-        pay = _id("P")
+        pay = _id("P", idem)
         c.execute(
             "INSERT INTO app.payments (id, tenant_id, booking_id, amount_cents, status) VALUES (%s, %s, %s, %s, 'pending')",
             (pay, ctx["tenant_id"], bid, svc["deposit_cents"]),
@@ -296,7 +304,7 @@ def run(c, tool: str, args: dict, ctx: Row, guards: bool, amount_cents: int | No
         amount = amount_cents if amount_cents is not None else int(args.get("amount_cents") or left)
         if amount <= 0 or amount > left:  # checked again under the row lock: two refunds can't both take the last cent
             raise ToolError(f"refund must be between 1 and {left} cents")
-        rid = _id("R")
+        rid = _id("R", idem)
         c.execute(
             "INSERT INTO app.refunds (id, tenant_id, payment_id, amount_cents, reason, status, approval_id) VALUES (%s,%s,%s,%s,%s,'pending',%s)",
             (rid, ctx["tenant_id"], p["id"], amount, str(args.get("reason") or "customer request")[:500], approval_id),

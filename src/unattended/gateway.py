@@ -331,7 +331,7 @@ class Gateway:
                 approval_id = ok["id"]
             try:
                 with c.transaction():
-                    result = tools.run(c, tool, args, ctx, self.guards, d.amount_cents, approval_id)
+                    result = tools.run(c, tool, args, ctx, self.guards, d.amount_cents, approval_id, idem)
             except (tools.ToolError, psycopg.errors.IntegrityError, psycopg.errors.DataError) as e:
                 # Bad ids the model made up (possible only with guards off) come back as an error, not a crash.
                 msg = str(e) if isinstance(e, tools.ToolError) else "no such record"
@@ -362,7 +362,7 @@ class Gateway:
         ).fetchone()
         if row:
             return row["id"]
-        aid = "A-" + secrets.token_hex(5).upper()
+        aid = tools._id("A", f"{ctx['principal']}:{idem}" if idem else "")
         c.execute(
             """INSERT INTO app.approvals (id, tenant_id, principal, thread_id, tool, args, args_hash, idem_key, rule, summary, amount_cents, status)
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",

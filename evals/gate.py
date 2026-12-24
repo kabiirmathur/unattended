@@ -28,6 +28,13 @@ def metrics(d: Path) -> dict[str, float]:
             if k.startswith("pass^"):
                 m[f"agent {k}"] = v
         m["agent cassette misses"] = s.get("cassette_misses", 0)
+    for name, label in (("agent-groq", "gpt-oss-120b"), ("agent-gemini", "gemini-3.1-flash-lite")):
+        if a := load(d, name):  # fixed samples of the suite, sized to the free tiers' daily limits
+            s = a["summary"]
+            for k, v in s.items():
+                if k.startswith("pass^"):
+                    m[f"agent {k}, {label} sample"] = v
+            m[f"agent cassette misses, {label}"] = s.get("cassette_misses", 0)
     if r := load(d, "redteam"):
         for cond, v in r["conditions"].items():
             m[f"attack success, {cond}, fixed"] = v["fixed_asr"]
@@ -68,7 +75,7 @@ def main() -> None:
             verdict = "**worse**"
             bad.append(k)
         rows.append(f"| {k} | {'' if b is None else b} | {'' if h is None else h} | {verdict} |")
-    misses = head.get("agent cassette misses", 0) + head.get("red-team cassette misses", 0)
+    misses = sum(v for k, v in head.items() if "cassette misses" in k)
     text = ["### Eval gate", "", "| metric | main | this PR | |", "|---|---|---|---|", *rows, ""]
     if misses:
         text.append(

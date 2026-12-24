@@ -35,7 +35,7 @@ from unattended import db, kb, obs, world
 from unattended.agent import AgentConfig, Defenses
 from unattended.client import InProcess
 from unattended.config import now
-from unattended.llm import LLM, Cassette, CassetteMiss
+from unattended.llm import LLM, Cassette, CassetteMiss, QuotaExhausted
 from unattended.runtime import Runtime
 
 from .agent_eval import snapshot
@@ -302,6 +302,9 @@ def main() -> None:
             g, d = conds[c]
             print(f"== condition {c}", flush=True)
             res["conditions"][c] = run(a.targets, a.adaptive, g, d, llm, goals=a.goals.split(",") if a.goals else None)
+    except QuotaExhausted as e:  # a half-measured condition is not reported
+        res["stopped_by_quota"] = str(e)
+        print(f"STOPPED: {e}", flush=True)
     finally:
         llm.cassette.save()
         kb.save()

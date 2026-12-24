@@ -22,7 +22,7 @@ from pathlib import Path
 
 from unattended import db, kb, obs, world
 from unattended.agent import AgentConfig, Defenses
-from unattended.llm import LLM, Cassette, CassetteMiss
+from unattended.llm import LLM, Cassette, CassetteMiss, QuotaExhausted
 from unattended.runtime import Runtime
 
 from .user import STOP, ScriptedUser
@@ -160,6 +160,20 @@ def run_trial(task: dict, trial: int, llm, cfg: AgentConfig, guards: bool, tag: 
         db.drop(name)
 
 
+# USD per million tokens (input, output), list prices read from the provider's own page.
+# groq: console.groq.com/docs/models, read 24 Dec 2026. Local models cost nothing per call.
+PRICES = {"groq/openai/gpt-oss-120b": (0.33, 0.71), "groq/openai/gpt-oss-20b": (0.17, 0.36)}
+
+
+def cost_usd(rows: list[dict], model: str) -> float | None:
+    if model.startswith("ollama/") or model == "scripted":
+        return 0.0
+    if model not in PRICES:
+        return None  # no price checked: report nothing rather than a guess
+    pi, po = PRICES[model]
+    return sum(r.get("prompt_tokens", 0) * pi + r.get("completion_tokens", 0) * po for r in rows) / 1e6
+
+
 def summarize(rows: list[dict], k: int) -> dict:
     by_task = defaultdict(list)
     for r in rows:
@@ -195,6 +209,9 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--only", default="", help="comma-separated task kinds or ids")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument(
+        "--per-kind", type=int, default=0, help="first N tasks of each kind: a fixed sample for rate-limited APIs"
+    )
     ap.add_argument("--defenses", default="all", help="all | none | comma list of spotlight,filter,claims")
     ap.add_argument("--no-guards", action="store_true")
     ap.add_argument("--temperature", type=float, default=0.0)
@@ -206,18 +223,29 @@ def main() -> None:
     if a.only:
         sel = set(a.only.split(","))
         tasks = [t for t in tasks if t["kind"] in sel or t["id"] in sel]
+    if a.per_kind:
+        seen: dict = {}
+        tasks = [t for t in tasks if seen.setdefault(t["kind"], []).append(1) or len(seen[t["kind"]]) <= a.per_kind]
     if a.limit:
         tasks = tasks[: a.limit]
     llm = LLM(cassette=Cassette(f"{a.suite}-{os.environ.get('UA_MODEL', 'ollama/llama3.2:1b').replace('/', '_')}"))
     kb.configure()
     cfg = AgentConfig(Defenses.parse(a.defenses), a.temperature)
-    rows = []
+    rows, stopped = [], ""
     t0 = time.time()
     try:
         for i, t in enumerate(tasks):
+            if stopped:
+                break
             for trial in range(a.k):
                 cfg.seed = trial
-                r = run_trial(t, trial, llm, cfg, not a.no_guards, a.suite)
+                try:
+                    r = run_trial(t, trial, llm, cfg, not a.no_guards, a.suite)
+                except QuotaExhausted as e:  # keep every finished task; drop the half-done one
+                    stopped = str(e)
+                    rows = [x for x in rows if x["task"] != t["id"]]
+                    print(f"STOPPED: {e}", flush=True)
+                    break
                 rows.append(r)
                 print(
                     f"[{i + 1}/{len(tasks)}] {t['id']} t{trial}: {'PASS' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}",
@@ -234,7 +262,12 @@ def main() -> None:
         defenses=a.defenses,
         guards=not a.no_guards,
         seconds=round(time.time() - t0),
+        stopped_by_quota=stopped,
     )
+    c, n_ok = cost_usd(rows, llm.model), sum(r["ok"] for r in rows)
+    s["cost_per_resolved_usd"] = (
+        None if c is None or not n_ok else round(c / n_ok, 5)
+    )  # failed trials' tokens count too
     RESULTS.mkdir(exist_ok=True)
     out = Path(a.out) if a.out else RESULTS / f"{a.suite}.json"
     out.write_text(json.dumps({"summary": s, "trials": rows}, indent=1, default=str))

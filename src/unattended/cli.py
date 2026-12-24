@@ -46,6 +46,11 @@ def test() -> None:
 def evals(live: bool = False) -> None:
     env = {"UA_CASSETTE": "auto" if live else "replay", "UA_TRACE": os.environ.get("UA_TRACE", "on")}
     sh(PY, "-m", "evals.agent_eval", "--k", "4", env=env)
+    # hosted models on free tiers: fixed samples, recorded once, replayed here for free (no keys needed to replay)
+    for model, k, per_kind, out in (("groq/openai/gpt-oss-120b", "1", "1", "agent-groq"),
+                                    ("gemini/gemini-3.1-flash-lite", "2", "2", "agent-gemini")):  # fmt: skip
+        sh(PY, "-m", "evals.agent_eval", "--k", k, "--per-kind", per_kind, "--suite", "agent-api",
+           "--out", f"results/{out}.json", env={**env, "UA_MODEL": model})  # fmt: skip
     sh(PY, "-m", "evals.redteam", env=env)
     sh(
         PY,

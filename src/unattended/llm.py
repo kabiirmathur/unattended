@@ -36,6 +36,37 @@ class CassetteMiss(Exception):
     pass
 
 
+class QuotaExhausted(Exception):
+    """A free tier's daily limit is used up. Runs stop and keep what they recorded; never retried in a loop."""
+
+
+def _quota_note(text: str) -> str:
+    """The provider's own words about the limit, without anything that could identify the account."""
+    m = re.search(r"(Limit \d+, Used \d+[^.]*|quotaValue\W+\d+|requests per day[^.]*)", text)
+    return m.group(0)[:120] if m else "see the provider's dashboard"
+
+
+class Fallback:
+    """Try models in order; a model whose daily quota is gone is skipped from then on. For the live service,
+    not for evals: an eval measures one model at a time."""
+
+    def __init__(self, llms: list):
+        self.llms, self.dead = llms, set()
+        self.model = "+".join(x.model for x in llms)
+        self.mode = llms[0].mode
+        self.cassette = llms[0].cassette
+
+    def chat(self, *a, **kw):
+        for x in self.llms:
+            if x.model in self.dead:
+                continue
+            try:
+                return x.chat(*a, **kw)
+            except (QuotaExhausted, RuntimeError):
+                self.dead.add(x.model)
+        raise QuotaExhausted("every model's quota is used up")
+
+
 @dataclass
 class Reply:
     content: str
@@ -146,19 +177,38 @@ class LLM:
                         (time.perf_counter() - t) * 1000,
                     )
                 base, keyvar = OPENAI_COMPAT[self.provider]
-                body = {"model": self.name, "messages": messages, "temperature": temperature, "seed": seed}
+                body = {"model": self.name, "messages": messages, "temperature": temperature, "max_tokens": 1200}
+                if self.provider != "gemini":
+                    body["seed"] = seed
+                if "gpt-oss" in self.name:
+                    body["reasoning_effort"] = "low"  # free tiers count reasoning tokens too
                 if schema:
                     body["response_format"] = {"type": "json_object"}
+                t = time.perf_counter()  # latency of the attempt that answered, not of rate-limit waits
                 r = self.http.post(
                     f"{base}/chat/completions", json=body, headers={"Authorization": f"Bearer {os.environ[keyvar]}"}
                 )
-                if r.status_code == 429:  # free tiers: wait as told, then try again
-                    time.sleep(float(r.headers.get("retry-after", 2**attempt)))
+                if (
+                    r.status_code == 400 and "failed_generation" in r.text
+                ):  # Groq refused malformed output: it is still the reply
+                    bad = (r.json().get("error") or {}).get("failed_generation") or ""
+                    return Reply(bad, 0, 0, (time.perf_counter() - t) * 1000)  # the agent asks it to fix that
+                if 400 <= r.status_code < 500 and r.status_code != 429:
+                    raise RuntimeError(f"{self.model}: HTTP {r.status_code}: {r.text[:300]}")
+                if r.status_code == 429:  # free tiers: a per-minute limit waits; a per-day limit stops the run
+                    text = r.text
+                    if re.search(r"per day|PerDay|RPD|TPD|daily", text, re.I):
+                        raise QuotaExhausted(f"{self.model}: daily free-tier quota used up: {_quota_note(text)}")
+                    time.sleep(min(60.0, float(r.headers.get("retry-after", 2 ** (attempt + 1)))))
+                    continue
+                if r.status_code in (500, 502, 503):  # "high demand": try again shortly
+                    time.sleep(2 ** (attempt + 1))
                     continue
                 j = r.raise_for_status().json()
                 u = j.get("usage") or {}
+                content = j["choices"][0]["message"].get("content") or ""
                 return Reply(
-                    j["choices"][0]["message"]["content"],
+                    content,
                     u.get("prompt_tokens", 0),
                     u.get("completion_tokens", 0),
                     (time.perf_counter() - t) * 1000,

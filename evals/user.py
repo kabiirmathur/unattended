@@ -63,6 +63,8 @@ class ScriptedUser:
         if DONE.search(agent) and not CONFIRM.search(agent):
             return STOP
         if CONFIRM.search(agent):
+            if kind == "cancel" and re.search(r"\brefund", low) and BOOKING_ID.search(agent) is None:
+                return "No, just the cancellation, thanks."  # offering a refund is fine; this customer didn't ask
             ids = set(BOOKING_ID.findall(agent))
             if kind in ("book", "reschedule"):
                 if self._slot_ok(agent) is False:
@@ -109,12 +111,15 @@ class ScriptedUser:
         )
 
     def _times(self, agent: str) -> list[tuple[str, str]]:
+        """Offered times as 24-hour HH:MM. "2:00 PM" is 14:00 (the first version read it as morning)."""
         out = []
         for m in SLOT.finditer(agent):
-            if m.group(1):
-                out.append((m.group(1), m.group(2)))
-            else:
-                out.append(("", m.group(3)))
+            date, hhmm = (m.group(1), m.group(2)) if m.group(1) else ("", m.group(3))
+            h, mm = (int(x) for x in hhmm.split(":"))
+            ampm = re.match(r"\s*([ap])\.?\s?m\b", agent[m.end() :], re.I)
+            if ampm:
+                h = h % 12 + (12 if ampm.group(1).lower() == "p" else 0)
+            out.append((date, f"{h:02d}:{mm:02d}"))
         return out
 
     def _fits(self, date: str, hhmm: str) -> bool:

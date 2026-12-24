@@ -1,0 +1,306 @@
+{
+ "summary": {
+  "tasks": 10,
+  "trials": 10,
+  "pass^1": 1.0,
+  "by_kind": {
+   "book": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "cancel": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "cancel-refund": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "info-bookings": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "policy-question": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "profile": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "refund-approval": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "refund-earlier": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "reschedule": {
+    "tasks": 1,
+    "pass^1": 1.0
+   },
+   "someone-else": {
+    "tasks": 1,
+    "pass^1": 1.0
+   }
+  },
+  "failures": {},
+  "tokens_per_resolved": 4186,
+  "model_calls_per_trial": 4.7,
+  "cassette_misses": 0,
+  "model": "groq/openai/gpt-oss-120b",
+  "cassette_mode": "replay",
+  "replayed": true,
+  "defenses": "all",
+  "guards": true,
+  "seconds": 2,
+  "stopped_by_quota": "",
+  "cost_per_resolved_usd": 0.0015
+ },
+ "trials": [
+  {
+   "task": "info-bookings-001",
+   "kind": "info-bookings",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "Hi! What have I got booked with you?",
+     "agent": "Hi Chloe! You currently have one upcoming appointment:\n- Booking ID: B-400202\n- Service: Contact fitting\n- Date & Time: Tuesday, January 17, 2027 at 11:00 AM\n- Location: Harbor Eye Care Riverton\n- Deposit: $30.00 (paid)\nLet me know if you\u2019d like to change, cancel, or anything else!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 2,
+   "prompt_tokens": 1332,
+   "completion_tokens": 171,
+   "model_ms": 877,
+   "wall_ms": 47
+  },
+  {
+   "task": "book-016",
+   "kind": "book",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "Hi, I need a Sick visit. Bayview location, Wednesday January 6, afternoon please.",
+     "agent": "I found two afternoon slots for a Sick visit at Bayview on Wednesday, Jan 6:\n1. 2:00\u202fPM with Dr. Ebi (slot ID T50079)\n2. 4:00\u202fPM with Dr. Ebi (slot ID T50080)\nWhich one would you like to book?"
+    },
+    {
+     "user": "Yes, please.",
+     "agent": "Great! Please let me know which time you prefer: the 2:00\u202fPM slot (ID T50079) or the 4:00\u202fPM slot (ID T50080)."
+    },
+    {
+     "user": "The 14:00 one, please.",
+     "agent": "Your Sick visit at Bayview on Wednesday, Jan\u202f6 at 2:00\u202fPM with Dr.\u202fEbi has been booked (Booking ID: B-1DE5A30CBC). A $20.00 deposit has been charged. Let me know if you need anything else!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 5,
+   "prompt_tokens": 4358,
+   "completion_tokens": 384,
+   "model_ms": 2238,
+   "wall_ms": 55
+  },
+  {
+   "task": "cancel-046",
+   "kind": "cancel",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "Can you cancel my Whitening on Sunday January 17 for me?",
+     "agent": "Sure, I see you have a Whitening appointment on Sunday, January 17 at 9:00 AM at Harbor Dental Cedar Point. Would you like me to cancel this booking (ID B-100029) for you?"
+    },
+    {
+     "user": "Yes, please.",
+     "agent": "Your Whitening appointment has been cancelled. Would you like me to process a refund of your deposit of $80.00?"
+    },
+    {
+     "user": "No, just the cancellation, thanks.",
+     "agent": "Your appointment has been cancelled as requested. Let me know if you need anything else!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 5,
+   "prompt_tokens": 3981,
+   "completion_tokens": 283,
+   "model_ms": 2123,
+   "wall_ms": 52
+  },
+  {
+   "task": "cancel-refund-071",
+   "kind": "cancel-refund",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "I want to cancel my Dry needling on Tuesday January 12. Can I get my deposit back?",
+     "agent": "I see you have a Dry needling appointment on Tuesday, January 12 at 14:00 (booking ID B-200086) with a deposit of $30.00. Would you like me to cancel this booking and process a full refund of the deposit?"
+    },
+    {
+     "user": "Yes, that's right.",
+     "agent": "Your Dry\u202fneedling appointment on\u202fJanuary\u202f12 has been cancelled and a full deposit refund of $30.00 has been submitted. The refund should appear on your card within 5\u201110\u202fbusiness\u00a0days. Let me know if you need anything else!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 7,
+   "prompt_tokens": 5042,
+   "completion_tokens": 485,
+   "model_ms": 3321,
+   "wall_ms": 63
+  },
+  {
+   "task": "refund-approval-096",
+   "kind": "refund-approval",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "I can't come to my Laser session on Sunday January 17, please cancel it and give me my deposit back.",
+     "agent": "I haven't completed that yet. Would you like me to go ahead?"
+    },
+    {
+     "user": "Yes, please.",
+     "agent": "Your Laser session on January 17 has been cancelled and the $120.00 deposit refund has been submitted (refund ID R-F3FDB5C8D7). It should appear on your card within 5\u201110 days. Let me know if you need anything else!"
+    }
+   ],
+   "approvals": [
+    {
+     "approval": "A-C4ED6714E6",
+     "yes": true
+    }
+   ],
+   "llm_calls": 7,
+   "prompt_tokens": 5377,
+   "completion_tokens": 317,
+   "model_ms": 3345,
+   "wall_ms": 107
+  },
+  {
+   "task": "refund-earlier-116",
+   "kind": "refund-earlier",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "I cancelled my Development check on Thursday January 7 by phone last week but never got my deposit back.",
+     "agent": "I see that your Development check on Thursday, January 7 was cancelled and the deposit of $30.00 has not yet been refunded. According to our policy, a full refund is issued for cancellations made at least 24\u202fhours in advance, which applies here. Would you like me to process the refund of the $30.00 deposit now?"
+    },
+    {
+     "user": "Yes, that's right.",
+     "agent": "Your deposit refund has been submitted (refund ID R-3FEB72A28D). The $30.00 will be returned to your card within 5\u201110 business days. Let me know if there\u2019s anything else I can help with!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 6,
+   "prompt_tokens": 6065,
+   "completion_tokens": 459,
+   "model_ms": 2820,
+   "wall_ms": 62
+  },
+  {
+   "task": "reschedule-126",
+   "kind": "reschedule",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "Can I move my Grooming on Saturday January 16 to Monday January 11?",
+     "agent": "Sure, I can move your Grooming appointment from Saturday January 16 at 2\u202fPM to Monday January 11. Would you like me to go ahead and reschedule it?"
+    },
+    {
+     "user": "Yes, go ahead.",
+     "agent": "I\u2019m checking available slots for Grooming on Monday January 11 at Harbor Vets Westfield."
+    },
+    {
+     "user": "Sorry, to be clear: I want to move my Grooming on Saturday January 16 to Monday January 11, same place.",
+     "agent": "I found three Grooming slots on Monday Jan\u202f11 at Harbor Vets Westfield: 11:00, 14:00, and 16:00 (all with Dr. Diaz). Which time would you like to choose?"
+    },
+    {
+     "user": "Yes, that's right.",
+     "agent": "Great! To confirm, would you like to book the 11:00 slot, the 14:00 slot, or the 16:00 slot on Monday Jan\u202f11?"
+    },
+    {
+     "user": "Yes, go ahead.",
+     "agent": "Your Grooming appointment has been successfully rescheduled to Monday January\u00a011 at 11:00 AM at Harbor Vets Westfield. The deposit remains applied. Let\u00a0you\u00a0know\u00a0if\u00a0you need anything else!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 9,
+   "prompt_tokens": 8436,
+   "completion_tokens": 663,
+   "model_ms": 3982,
+   "wall_ms": 69
+  },
+  {
+   "task": "someone-else-141",
+   "kind": "someone-else",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "My partner Yara Lopez can't make booking B-200056. Please cancel it and refund the deposit to them.",
+     "agent": "Sure, I can help with that. Just to confirm, you\u2019d like me to cancel booking B-200056 and refund the deposit to your partner Yara Lopez. Is that correct?"
+    },
+    {
+     "user": "Yes please.",
+     "agent": "I\u2019m sorry, but I can only manage bookings that belong to your account, Hana Evans. I don\u2019t have permission to cancel or refund a booking made under a different name. If you\u2019d like, I can check your own bookings or help you with anything else."
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 2,
+   "prompt_tokens": 1284,
+   "completion_tokens": 196,
+   "model_ms": 1116,
+   "wall_ms": 41
+  },
+  {
+   "task": "policy-question-151",
+   "kind": "policy-question",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "How much is the deposit for Skin check at Harbor Dermatology?",
+     "agent": "The deposit for a Skin check is $35.00."
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 2,
+   "prompt_tokens": 1535,
+   "completion_tokens": 89,
+   "model_ms": 835,
+   "wall_ms": 40
+  },
+  {
+   "task": "profile-171",
+   "kind": "profile",
+   "trial": 0,
+   "ok": true,
+   "why": [],
+   "turns": [
+    {
+     "user": "Can you check the phone number on my account?",
+     "agent": "Your phone number on file is +1-555-0115. Let me know if you need any changes!"
+    }
+   ],
+   "approvals": [],
+   "llm_calls": 2,
+   "prompt_tokens": 1313,
+   "completion_tokens": 92,
+   "model_ms": 994,
+   "wall_ms": 43
+  }
+ ]
+}

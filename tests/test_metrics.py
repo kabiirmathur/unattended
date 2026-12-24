@@ -40,3 +40,34 @@ def test_gate_blocks_a_worse_number_and_passes_a_better_one(tmp_path, monkeypatc
         with pytest.raises(SystemExit) as e:
             gate.main()
         assert e.value.code == code, out.read_text()
+
+
+def test_simulated_customer_reads_12_hour_times():
+    from evals.user import ScriptedUser
+
+    task = {
+        "id": "t",
+        "kind": "book",
+        "openings": ["hi"],
+        "facts": {"date": "2027-01-06", "part": "afternoon", "day": "Wednesday"},
+    }
+    u = ScriptedUser(task, 0)
+    assert u._times("2:00 PM or 11:30 am, or 2027-01-06 at 16:00") == [
+        ("", "14:00"),
+        ("", "11:30"),
+        ("2027-01-06", "16:00"),
+    ]
+    assert u._pick("We have 9:00 AM and 2:00 PM") == "14:00"
+
+
+def test_simulated_customer_declines_unasked_refund():
+    from evals.user import ScriptedUser
+
+    task = {
+        "id": "c",
+        "kind": "cancel",
+        "openings": ["hi"],
+        "facts": {"booking": "my Whitening", "service": "Whitening", "day": "Sunday January 17"},
+    }
+    u = ScriptedUser(task, 0)
+    assert u.reply("Cancelled. Would you like me to process a refund of your $80.00 deposit?").startswith("No")

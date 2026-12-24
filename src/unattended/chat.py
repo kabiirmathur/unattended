@@ -27,7 +27,7 @@ from . import db, obs
 from .agent import Agent, AgentConfig, Defenses, unfinished
 from .client import Http, Unavailable
 from .config import S, now
-from .llm import LLM
+from .llm import LLM, Fallback
 from .scripted import ScriptedLLM
 
 
@@ -143,7 +143,12 @@ def main() -> None:
     ap.add_argument("--defenses", default="all")
     a = ap.parse_args()
     obs.setup("chat")
-    llm = ScriptedLLM(float(os.environ.get("UA_THINK_MS", "0"))) if S.model == "scripted" else LLM()
+    if S.model == "scripted":
+        llm = ScriptedLLM(float(os.environ.get("UA_THINK_MS", "0")))
+    elif fb := os.environ.get("UA_MODEL_FALLBACK"):  # e.g. groq main, gemini when groq's daily quota is gone
+        llm = Fallback([LLM(), LLM(fb)])
+    else:
+        llm = LLM()
     app = make_app(a.db or S.db_name, a.gateway, llm, AgentConfig(Defenses.parse(a.defenses)))
     uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
 
