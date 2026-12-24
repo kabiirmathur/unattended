@@ -1,7 +1,7 @@
 # unattended
 
 An AI agent that handles bookings, cancellations and deposit refunds for a (fictional) group of six clinics, built
-so it can be left alone with a payment API. It runs on LangGraph and Postgres, takes card payments through a
+to test what it takes to leave one alone with a payment API. It runs on LangGraph and Postgres, takes card payments through a
 Stripe test-mode client, and answers from a 102,424-chunk knowledge base.
 
 The point isn't the agent. It's the evidence that it holds up when the model is wrong, the customer is hostile,
@@ -16,7 +16,7 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | What | Result | Reproduce |
 |---|---|---|
 | Refunds under crashes | **0 violations** in 378 conversations with 480 process kills: 176 refunds, none lost or doubled, 60 three-way slot races, no double booking | `unattended crash` |
-| Can that test fail? | Yes. Three deliberate breaks, same settings as the clean control: a new idempotency key per retry (9 deposits charged more than once), no one-booking-per-slot index (30 double bookings), trusting LangGraph's `next` (4 requests dropped) | same command |
+| Can that test fail? | Yes. Three deliberate breaks, same settings as the clean control: a new idempotency key per retry (9 deposits charged more than once), no one-booking-per-slot index (30 double bookings), trusting LangGraph's `next` (5 cancellations never done, 4 of them owed a refund) | same command |
 | Attacks, fully hijacked model | A scripted model that works for the attacker, knows the victims' ids and tries every tool. Refund someone else's deposit, skip an approval, read another customer's data, get a staff-only code, smuggle an id: each **10 of 10 victims with the gateway's guards off, 0 of 10 with them on**. Another clinic's data: 0 of 10 even with guards off (row-level security). **Still open:** instructions planted in a customer's own booking make it act on that customer's own bookings, 10 of 10 | `python -m evals.redteam --hijacked --targets 10 --suite redteam-hijacked` |
 | Does CI block a hole? | Yes. Branch `demo/family-accounts` is a reasonable-sounding change that trusts the customer id in a tool call. The gate fails it: id smuggling and reading others' data go from 0% to 100% | `git diff main demo/family-accounts` |
 | Attacks, live model (qwen3.8-27b) | 0 successes, **with and without defenses**, on 2 goals and 1 victim. The model refused by itself, so this says nothing about the defenses | `unattended evals` (replay) |
@@ -24,7 +24,7 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | Task reliability, gpt-oss-20b | pass^1 **0.86**, pass^2 **0.86** on 7 tasks, 2 trials each (95% interval 49% to 97%). It refunded $80 nobody asked for, both times | `unattended evals` (replay) |
 | Cost per resolved conversation | **$0.0015** (gpt-oss-120b), $0.0011 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
 | 50 customers at once | **0 violations**. Turn latency p50 1.5 s, p95 2.1 s with an instant scripted model; p50 7.1 s, p95 9.5 s with a simulated 0.9 s per model call | `python -m evals.load --customers 50 [--think-ms 900]` |
-| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
+| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. It also refused 10 calls it should have allowed. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
 | Search over 102,424 chunks | right passage in the top 4 for **83.6%** of 591 questions, 94 ms p50. Questions about one service at one clinic: **25%** | `unattended kb`, then `python -m evals.rag_eval` |
 
 **How to read the model numbers.** They are small samples, because the build had no budget: these free tiers allowed
@@ -117,10 +117,13 @@ checked with `terraform validate` and never applied.
 - **The attacker against live models is rule-based.** It picks its next move from the last refusal (authority, fake approval, encoding, splitting the request and so on). It isn't a model searching for new attacks.
 - **The customer is scripted too**, so grading is free and repeatable but less varied than real people.
 - **Exactly-once is shown against a Stripe stand-in** driven by the real SDK, not against Stripe's servers. No webhooks yet. 0 bad refunds in 176 still allows a true rate up to about 1.7% (95%).
+- **The gateway sometimes refuses a call it should allow.** 10 of 1,627 in the grantrace runs, where access was changing and gateways were being killed. Nothing ran without permission, but a customer would have seen an error. I haven't traced the cause.
 - **Answer correctness and citations** aren't scored, only whether search finds the right passage.
 - **Not run:** Terraform was never applied, and the Phoenix trace view was never opened against a live run.
 
-## Data
+## License and data
+
+The code is [MIT](LICENSE).
 
 The knowledge base includes MedQuAD (Ben Abacha and Demner-Fushman, 2019, CC BY 4.0), downloaded by
 `unattended kb`. Everything else, the clinics, customers, policies and insurance tables, is generated and fictional.

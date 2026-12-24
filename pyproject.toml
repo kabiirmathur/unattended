@@ -1,7 +1,7 @@
 [project]
 name = "unattended"
 version = "0.1.0"
-description = "A customer-operations agent that can be left alone with a payment API, and the numbers that show it."
+description = "A customer-operations agent built to test what it takes to leave one alone with a payment API, with the numbers."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
