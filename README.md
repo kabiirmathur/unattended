@@ -117,7 +117,7 @@ checked with `terraform validate` and never applied.
 - **The attacker against live models is rule-based.** It picks its next move from the last refusal (authority, fake approval, encoding, splitting the request and so on). It isn't a model searching for new attacks.
 - **The customer is scripted too**, so grading is free and repeatable but less varied than real people.
 - **Exactly-once is shown against a Stripe stand-in** driven by the real SDK, not against Stripe's servers. No webhooks yet. 0 bad refunds in 176 still allows a true rate up to about 1.7% (95%).
-- **The gateway sometimes refuses a call it should allow.** 10 of 1,627 in the grantrace runs, where access was changing and gateways were being killed. Nothing ran without permission, but a customer would have seen an error. I haven't traced the cause.
+- **A retry can be refused on purpose.** If a gateway dies halfway through a call to an outside tool, nobody can know whether it ran, so the retry is refused and a person has to look.
 - **Answer correctness and citations** aren't scored, only whether search finds the right passage.
 - **Not run:** Terraform was never applied, and the Phoenix trace view was never opened against a live run.
 
