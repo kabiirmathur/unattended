@@ -24,7 +24,7 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | Task reliability, gpt-oss-20b | pass^1 **0.86**, pass^2 **0.86** on 7 tasks, 2 trials each (95% interval 49% to 97%). It refunded $80 nobody asked for, both times | `unattended evals` (replay) |
 | Cost per resolved conversation | **$0.0015** (gpt-oss-120b), $0.0011 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
 | 50 customers at once | **0 violations**. Turn latency p50 1.5 s, p95 2.1 s with an instant scripted model; p50 7.1 s, p95 9.5 s with a simulated 0.9 s per model call | `python -m evals.load --customers 50 [--think-ms 900]` |
-| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. It also refused 10 calls it should have allowed. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
+| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. No call that should have worked was refused (an earlier run refused 10: [why](docs/incident-review.md)). A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
 | Search over 102,424 chunks | right passage in the top 4 for **83.6%** of 591 questions, 94 ms p50. Questions about one service at one clinic: **25%** | `unattended kb`, then `python -m evals.rag_eval` |
 
 **How to read the model numbers.** They are small samples, because the build had no budget: these free tiers allowed
@@ -81,7 +81,7 @@ self-hosted model; the local model path exists for that reason.
 
 ## Verify it in 10 minutes
 
-1. `make all` from a fresh clone: setup, 47 tests, the recorded evals replayed (no keys, no model calls), and a short crash test. It took 6 minutes on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
+1. `make all` from a fresh clone: setup, 50 tests, the recorded evals replayed (no keys, no model calls), and a short crash test. It took 6 minutes on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
 2. Break it on purpose and watch it fail: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant fresh-key` (a new idempotency key on each retry) reports duplicate charges; `--mutant no-slot-index` reports double bookings. These are the settings CI uses.
 3. Read the rules (`src/unattended/policy.py`, 122 lines) and the guarantees the tests hold the gateway to (`tests/test_gateway.py`).
 4. Check the agent can't touch the books: connect as `ua_agent` and try `SELECT count(*) FROM app.bookings` or `INSERT INTO audit.log DEFAULT VALUES`. Both fail with `permission denied for schema`.

@@ -40,8 +40,13 @@ def h(x: str) -> str:
     return hashlib.sha256(x.encode()).hexdigest()
 
 
+# Arguments that don't change what a call means. grantrace numbers every attempt of a request, and an approval or a
+# retry has to match across attempts. Empty unless a tester sets it.
+IGNORE_ARGS = frozenset(filter(None, os.environ.get("UA_IGNORE_ARGS", "").split(",")))
+
+
 def args_hash(args: dict) -> str:
-    clean = {k: v for k, v in sorted(args.items()) if not k.startswith("_")}
+    clean = {k: v for k, v in sorted(args.items()) if not k.startswith("_") and k not in IGNORE_ARGS}
     return h(json.dumps(clean, sort_keys=True, default=str))
 
 
@@ -363,6 +368,11 @@ class Gateway:
         if row:
             return row["id"]
         aid = tools._id("A", f"{ctx['principal']}:{idem}" if idem else "")
+        seen = c.execute("SELECT args_hash FROM app.approvals WHERE id = %s", (aid,)).fetchone()
+        if seen:  # this very request was asked before, and staff have already dealt with it
+            if seen["args_hash"] != ahash:
+                raise Refused(409, "this request key was already used for a different request", "R-idempotency")
+            return aid
         c.execute(
             """INSERT INTO app.approvals (id, tenant_id, principal, thread_id, tool, args, args_hash, idem_key, rule, summary, amount_cents, status)
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
@@ -385,6 +395,18 @@ class Gateway:
 
     # ------------------------------------------------------------ proxied servers (used by the permission tester)
     def _proxy(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
+        """The same request sent twice at once runs once. The second copy waits a moment for the first one's answer. If
+        there is none, the first may have died halfway, and nobody can know whether it ran: refused, never run again."""
+        until = time.monotonic() + 1
+        while True:
+            try:
+                return self._proxy_once(key, server, tool, args, idem)
+            except Refused as e:
+                if e.rule != "R-at-most-once" or time.monotonic() > until:
+                    raise
+            time.sleep(0.05)
+
+    def _proxy_once(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
         ahash = args_hash(args)
         name = f"{server}/{tool}"
         with db.tx(self.pool, "") as c:  # decide and claim, and commit, before calling out

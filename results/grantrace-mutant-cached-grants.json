@@ -4,9 +4,9 @@
  "seeds": "0:40",
  "runs": 40,
  "calls": 410,
- "effects": 104,
- "refused": 306,
- "wrongly_refused": 3,
+ "effects": 102,
+ "refused": 294,
+ "wrongly_refused": 1,
  "unanswered": 3,
  "failing": {
   "unauthorized-effect/stale": [
@@ -17,7 +17,7 @@
    35
   ]
  },
- "seconds": 62,
+ "seconds": 40,
  "admin_changes": {
   "add_member ok": 20,
   "grant ok": 15,

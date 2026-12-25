@@ -221,3 +221,73 @@ def test_kill_switch_stops_every_change_but_not_reads(gw, world_db):
     assert not ok and r["rule"] == "R-off"
     assert status(world_db, p["mine"]["id"]) == "booked"
     assert s.call("my_bookings", {}, "")[0]
+
+
+def test_a_draft_staff_already_reviewed_can_be_asked_for_again(gw, world_db):
+    """A worker that died after asking repeats the call with the same key. Staff may have answered in between."""
+    p = pick(world_db)
+    with db.admin(world_db) as c:
+        c.execute("UPDATE app.tenants SET mode = 'shadow' WHERE id = %s", (p["mine"]["tenant_id"],))
+    s = session(gw, p)
+    ok, first = s.call("cancel", {"booking_id": p["mine"]["id"]}, "k1")
+    assert ok and gw.decide(first["approval_id"], "ann", True) == "agreed"
+    ok, again = s.call("cancel", {"booking_id": p["mine"]["id"]}, "k1")
+    assert ok and again["approval_id"] == first["approval_id"]
+    ok, other = s.call("cancel", {"booking_id": p["mine"]["id"], "reason": "changed"}, "k2")
+    assert ok and other["status"] == "drafted", "a new request is a new draft"
+
+
+def _tool_server(answer_after: float = 0.0):
+    """A tiny upstream tool server that counts what really ran."""
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    ran = []
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            ran.append(1)
+            time.sleep(answer_after)
+            out = b'{"jsonrpc": "2.0", "id": 1, "result": {"content": []}}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, ran
+
+
+def _proxied(gw, url, approve):
+    key = "k-ann"
+    gw.admin([["add_server", ["ledger", url, "", approve]], ["add_key", ["ann", key]], ["grant", ["ann", "ledger", "pay"]]])  # fmt: skip
+    return lambda args, idem: gw.rpc("ledger", key, {"id": 1, "method": "tools/call", "params": {"name": "pay", "arguments": args}}, idem)  # fmt: skip
+
+
+def test_the_same_request_twice_at_once_runs_once_and_both_get_the_answer(gw):
+    from concurrent.futures import ThreadPoolExecutor
+
+    srv, ran = _tool_server(0.3)
+    pay = _proxied(gw, f"http://127.0.0.1:{srv.server_port}/", [])
+    with ThreadPoolExecutor(2) as ex:
+        both = [f.result()[1]["result"] for f in [ex.submit(pay, {"n": 1}, "r1") for _ in range(2)]]
+    srv.shutdown()
+    assert ([r.get("isError", False) for r in both], len(ran)) == ([False, False], 1)
+
+
+def test_an_approved_request_runs_and_a_changed_one_does_not(gw):
+    srv, ran = _tool_server()
+    pay = _proxied(gw, f"http://127.0.0.1:{srv.server_port}/", ["pay"])
+    assert pay({"n": 1}, "r1")[1]["result"]["structuredContent"]["status"] == "needs_approval" and not ran
+    refused = pay({"n": 2}, "r1")[1]["result"]
+    assert refused["structuredContent"]["rule"] == "R-idempotency", "same key, different request: refused, not a crash"
+    assert gw.decide("r1", "boss", True, by_key=True) == "approved"
+    assert not pay({"n": 1}, "r1")[1]["result"].get("isError") and len(ran) == 1
+    srv.shutdown()

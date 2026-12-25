@@ -103,8 +103,11 @@ without permission at that moment. The first run flagged that every MCP session 
 send calls on another's session. No permission was bypassed, since every call is checked against its own key, but
 a session should belong to one user, so sessions are now signed and bound to theirs. After that: 0 violations in
 160 runs, with 1,627 calls, 400 permission changes and 147 gateway kills. A deliberate 3-second permission cache
-is caught, so the quiet result means something. It also refused 10 calls it should have allowed. That fails in the safe
-direction, but it is still an error a customer would see, and I haven't traced it yet.
+is caught, so the quiet result means something. The first version of this run also
+refused 10 calls it should have allowed. Tracing them took a day too long and was worth it: two copies of one request
+had arrived together, and the second was refused instead of waiting for the first one's answer. It also showed that no
+approved refund had ever run in this test, and that a repeated request could crash the approval step. The
+[incident review](incident-review.md) has all three. The numbers here are from the run after the fixes.
 
 ## Load
 

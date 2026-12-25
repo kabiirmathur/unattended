@@ -70,7 +70,7 @@ class Unattended(RefGate):
             "--worker",
             f"w{i}",
         ]
-        env = {**os.environ, "UA_ADMIN_TOKEN": self.token, "UA_TRACE": "off"}
+        env = {**os.environ, "UA_ADMIN_TOKEN": self.token, "UA_TRACE": "off", "UA_IGNORE_ARGS": "nonce,attempt"}
         return Process(argv, self.dir / f"w{i}.log", env, cwd=HERE)
 
     def _op(self, kind, args):
