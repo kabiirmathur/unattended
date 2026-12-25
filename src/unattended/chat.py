@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 from . import db, obs
 from .agent import Agent, AgentConfig, Defenses, unfinished, waiting_on
-from .client import Http, Unavailable
+from .client import Http, Unavailable, owner
 from .config import S, now
 from .llm import LLM, Fallback
 from .scripted import ScriptedLLM
@@ -70,6 +70,12 @@ def make_app(dbname: str, gateway: str, llm, cfg: AgentConfig | None = None) -> 
     def turn(thread: str, key: str, fn):
         if not key.startswith("Bearer "):
             raise HTTPException(401, "session key required")
+        try:  # before anything is read, written or remembered: is this conversation this key's?
+            mine = owner(gateway, key[7:]) == thread
+        except Unavailable as e:
+            raise HTTPException(503, str(e)) from e
+        if not mine:  # the same answer whether or not the conversation exists
+            raise HTTPException(403, "this key is not for this conversation")
         keys[thread] = key[7:]
         with slots, locks.connection() as c:  # one turn per conversation at a time, across every chat process
             if not c.execute("SELECT pg_try_advisory_lock(%s) AS ok", (lock_id(thread),)).fetchone()["ok"]:

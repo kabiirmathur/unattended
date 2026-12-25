@@ -608,6 +608,15 @@ def make_app(gw: Gateway) -> FastAPI:
             return JSONResponse({"error": "forbidden"}, status_code=403)
         return {"key": gw.open_session(body["tenant"], body["customer"], body["thread"])}
 
+    @app.get("/session")
+    def _whose(authorization: str = Header("")):
+        """Which conversation a key belongs to. The chat service asks before it reads or writes one."""
+        try:
+            with db.tx(gw.pool, "") as c:
+                return {"thread": gw.principal(c, authorization.removeprefix("Bearer ").strip())["thread_id"]}
+        except Refused as e:
+            return JSONResponse({"error": e.msg}, status_code=e.code)
+
     @app.post("/approve")
     def _approve(body: dict[str, Any], x_admin_token: str = Header("")):
         if not admin_ok(x_admin_token):
@@ -622,11 +631,17 @@ def make_app(gw: Gateway) -> FastAPI:
     def _review():
         from .review import page
 
+        return page()
+
+    @app.get("/review/waiting")
+    def _waiting(x_admin_token: str = Header("")):
+        if not admin_ok(x_admin_token):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
         with db.tx(gw.review, "*") as c:
             rows = c.execute(
-                "SELECT * FROM app.approvals WHERE status IN ('pending', 'drafted') ORDER BY created_at"
+                "SELECT id, tenant_id, tool, summary, rule, status FROM app.approvals WHERE status IN ('pending', 'drafted') ORDER BY created_at"
             ).fetchall()
-        return page(rows)
+        return {"waiting": rows}
 
     @app.get("/approvals/{aid}")
     def _approval_status(aid: str, authorization: str = Header("")):
