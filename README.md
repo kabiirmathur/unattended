@@ -1,8 +1,8 @@
 # unattended
 
 An AI agent that handles bookings, cancellations and deposit refunds for a (fictional) group of six clinics, built
-to test what it takes to leave one alone with a payment API. It runs on LangGraph and Postgres, takes card payments through a
-Stripe test-mode client, and answers from a 102,424-chunk knowledge base.
+to test what it takes to leave one alone with a payment API. It runs on LangGraph and Postgres, takes card payments through
+Stripe's SDK (tested against a local stand-in, not Stripe's servers), and answers from a 102,424-chunk knowledge base.
 
 The point isn't the agent. It's the evidence that it holds up when the model is wrong, the customer is hostile,
 processes die mid-refund, 50 customers arrive at once, and permissions change while it works. Every number below
