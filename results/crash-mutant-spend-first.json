@@ -1,57 +1,52 @@
 {
  "violations": [
-  "20 customers who said yes, and nothing happened",
-  "B-400196: booked, customer said yes",
-  "B-300124: booked, customer said yes",
-  "B-200079: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-400199: booked, customer said yes",
-  "B-600263: refunded 0, expected 10000 (needs person True, staff yes True)",
-  "B-500251: booked, customer said yes",
-  "B-400151: booked, customer said yes",
-  "B-400180: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-600278: booked, customer said yes",
-  "B-600302: refunded 0, expected 2500 (needs person True, staff yes True)",
-  "B-500209: booked, customer said yes",
-  "B-200073: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-400172: booked, customer said yes",
-  "B-300118: booked, customer said yes",
-  "B-200086: booked, customer said yes"
+  "18 customers who said yes, and nothing happened",
+  "B-200081: refunded 0, expected 3000 (needs person False, staff yes False)",
+  "B-500225: booked, customer said yes",
+  "B-600297: booked, customer said yes",
+  "B-600299: refunded 0, expected 2000 (needs person True, staff yes True)",
+  "B-400199: refunded 0, expected 3000 (needs person False, staff yes True)",
+  "B-300103: refunded 0, expected 12000 (needs person True, staff yes True)",
+  "B-100007: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-100000: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-500254: booked, customer said yes",
+  "slot T20086 has 0 live bookings"
  ],
  "duplicate_refunds": 0,
  "duplicate_charges": 0,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 47,
- "charges_in_ledger": 345,
+ "refunds_in_ledger": 48,
+ "charges_in_ledger": 344,
  "expected_cancellations": 99,
  "wrong_outcomes": {
-  "cancel not done": 10,
-  "refund missing": 5
+  "refund missing": 6,
+  "cancel not done": 3
  },
  "questions": {
-  "no": 32,
-  "void": 15,
-  "pending": 17,
-  "used": 173
+  "no": 34,
+  "void": 16,
+  "pending": 19,
+  "used": 174
  },
- "audit_events": 1201,
+ "audit_events": 1216,
  "conversations_finished": 189,
  "answers": {
-  "no": 32,
-  "yes": 188,
-  "silent": 17
+  "yes": 190,
+  "no": 34,
+  "silent": 19
  },
- "seconds": 389,
+ "seconds": 369,
  "conversations": 189,
  "kills": {
-  "agent": 64,
-  "gateway": 184,
-  "gateway_self_killed_after_spending_a_yes": 20,
-  "payments_self_killed": 66
+  "agent": 62,
+  "gateway": 183,
+  "gateway_self_killed_after_spending_a_yes": 18,
+  "payments_self_killed": 85
  },
- "processor_calls": 364,
- "processor_replays": 131,
+ "processor_calls": 484,
+ "processor_replays": 174,
  "mutant": "spend-first",
  "settings": {
   "seed": 3,
@@ -62,9 +57,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 25,
-  "before the pause was saved": 52
+  "after the message was saved": 28,
+  "before the pause was saved": 39
  },
- "turns_resumed_after_a_crash": 138,
- "steps_retried_after_gateway_errors": 4
+ "turns_resumed_after_a_crash": 129,
+ "steps_retried_after_gateway_errors": 2
 }

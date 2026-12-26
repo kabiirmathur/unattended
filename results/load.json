@@ -10,36 +10,36 @@
  "expected_cancellations": 35,
  "wrong_outcomes": {},
  "questions": {
-  "used": 75,
-  "void": 10
+  "void": 10,
+  "used": 75
  },
  "audit_events": 670,
  "conversations_finished": 50,
  "customers": 50,
  "turns": 50,
- "wall_s": 1.9,
+ "wall_s": 2.0,
  "think_ms": 0.0,
  "chat_processes": 2,
  "gateways": 2,
  "payment_workers": 2,
  "model": "scripted",
  "turn_ms": {
-  "p50": 327,
-  "p95": 457,
-  "max": 504,
-  "mean": 323
+  "p50": 439,
+  "p95": 620,
+  "max": 638,
+  "mean": 434
  },
  "finish_ms": {
-  "p50": 957,
-  "p95": 1068,
+  "p50": 1141,
+  "p95": 1275,
   "n": 43
  },
  "confirmations": 85,
  "confirm_ms": {
-  "p50": 381,
-  "p95": 435,
-  "max": 640
+  "p50": 393,
+  "p95": 473,
+  "max": 487
  },
- "turns_per_s": 26.02,
+ "turns_per_s": 25.59,
  "client_retries": {}
 }

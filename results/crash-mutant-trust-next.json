@@ -1,39 +1,39 @@
 {
  "violations": [
-  "26 customers never got an answer: crash-b-T20206-C2035, crash-c-B-500225, crash-b-T20243-C2004, crash-c-B-100007, crash-b-T10175-C1024"
+  "36 customers never got an answer: crash-b-T40177-C4012, crash-c-B-500255, crash-c-B-100037, crash-b-T60322-C6015, crash-c-B-100041"
  ],
  "duplicate_refunds": 0,
  "duplicate_charges": 0,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 49,
- "charges_in_ledger": 344,
+ "refunds_in_ledger": 48,
+ "charges_in_ledger": 345,
  "expected_cancellations": 99,
  "wrong_outcomes": {},
  "questions": {
-  "no": 34,
-  "void": 14,
-  "pending": 16,
-  "used": 155
+  "no": 29,
+  "void": 17,
+  "pending": 15,
+  "used": 150
  },
- "audit_events": 1156,
+ "audit_events": 1109,
  "conversations_finished": 189,
  "answers": {
-  "yes": 169,
-  "silent": 16,
-  "no": 34
+  "silent": 15,
+  "yes": 167,
+  "no": 29
  },
- "seconds": 328,
+ "seconds": 412,
  "conversations": 189,
  "kills": {
-  "agent": 62,
-  "gateway": 148,
-  "gateway_self_killed_after_spending_a_yes": 11,
-  "payments_self_killed": 83
+  "agent": 83,
+  "gateway": 196,
+  "gateway_self_killed_after_spending_a_yes": 23,
+  "payments_self_killed": 77
  },
- "processor_calls": 485,
- "processor_replays": 162,
+ "processor_calls": 606,
+ "processor_replays": 205,
  "mutant": "trust-next",
  "settings": {
   "seed": 3,
@@ -44,9 +44,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 25,
-  "before the pause was saved": 35
+  "after the message was saved": 36,
+  "before the pause was saved": 36
  },
- "turns_resumed_after_a_crash": 92,
- "steps_retried_after_gateway_errors": 1
+ "turns_resumed_after_a_crash": 117,
+ "steps_retried_after_gateway_errors": 4
 }

@@ -1,59 +1,75 @@
 {
  "violations": [
-  "28 conversations never finished: crash-c-B-200081, crash-c-B-400196, crash-c-B-300124, crash-c-B-600297, crash-c-B-300130 (last error: IndexError: tuple index out of range)",
-  "19 customers who said yes, and nothing happened",
-  "B-200081: refunded 0, expected 3000 (needs person False, staff yes False)",
-  "B-400196: refunded 0, expected 5000 (needs person False, staff yes False)",
-  "B-600297: booked, customer said yes",
-  "B-600301: booked, customer said yes",
+  "44 conversations never finished: crash-c-B-200081, crash-c-B-100044, crash-c-B-500218, crash-c-B-400168, crash-c-B-500225 (last error: IndexError: tuple index out of range)",
+  "33 customers who said yes, and nothing happened",
+  "B-200081: booked, customer said yes",
+  "B-100044: booked, customer said yes",
+  "B-500218: booked, customer said yes",
+  "B-400168: booked, customer said yes",
+  "B-500225: refunded 0, expected 1500 (needs person False, staff yes True)",
+  "B-100005: booked, customer said yes",
+  "B-600297: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-200090: refunded 0, expected 6000 (needs person True, staff yes True)",
+  "B-200067: refunded 0, expected 6000 (needs person True, staff yes True)",
+  "B-600306: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-600263: refunded 0, expected 10000 (needs person True, staff yes True)",
   "B-500241: booked, customer said yes",
+  "B-100011: booked, customer said yes",
+  "B-500258: refunded 0, expected 2000 (needs person False, staff yes True)",
   "B-500211: booked, customer said yes",
+  "B-500251: booked, customer said yes",
+  "B-400176: booked, customer said yes",
   "B-200074: refunded 0, expected 2000 (needs person True, staff yes True)",
+  "B-400151: booked, customer said yes",
   "B-600278: booked, customer said yes",
-  "B-300116: booked, customer said yes",
-  "B-300118: booked, customer said yes",
-  "B-100024: refunded 0, expected 15000 (needs person True, staff yes True)",
-  "B-300138: booked, customer said yes",
-  "B-300101: booked, customer said yes",
-  "B-400163: booked, customer said yes",
-  "B-100000: refunded 0, expected 2500 (needs person False, staff yes True)"
+  "B-300111: booked, customer said yes",
+  "B-600291: booked, customer said yes",
+  "B-200073: booked, customer said yes",
+  "B-400172: booked, customer said yes",
+  "B-500205: booked, customer said yes",
+  "B-100007: booked, customer said yes",
+  "B-100041: booked, customer said yes",
+  "B-300113: booked, customer said yes",
+  "B-200095: booked, customer said yes",
+  "B-100018: booked, customer said yes",
+  "B-200071: booked, customer said yes"
  ],
  "duplicate_refunds": 0,
  "duplicate_charges": 0,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 44,
+ "refunds_in_ledger": 28,
  "charges_in_ledger": 345,
  "expected_cancellations": 99,
  "wrong_outcomes": {
-  "refund missing": 5,
-  "cancel not done": 10
+  "cancel not done": 23,
+  "refund missing": 11
  },
  "questions": {
-  "no": 31,
-  "void": 19,
-  "pending": 17,
-  "yes": 19,
-  "used": 151
+  "no": 29,
+  "void": 11,
+  "pending": 14,
+  "yes": 33,
+  "used": 122
  },
- "audit_events": 1173,
- "conversations_finished": 161,
+ "audit_events": 1075,
+ "conversations_finished": 145,
  "answers": {
-  "yes": 189,
-  "silent": 17,
-  "no": 31
+  "yes": 166,
+  "no": 29,
+  "silent": 14
  },
- "seconds": 439,
+ "seconds": 438,
  "conversations": 189,
  "kills": {
-  "agent": 108,
-  "gateway": 183,
-  "gateway_self_killed_after_spending_a_yes": 21,
-  "payments_self_killed": 95
+  "agent": 82,
+  "gateway": 195,
+  "gateway_self_killed_after_spending_a_yes": 10,
+  "payments_self_killed": 63
  },
- "processor_calls": 216,
- "processor_replays": 72,
+ "processor_calls": 304,
+ "processor_replays": 102,
  "mutant": "trust-pause",
  "settings": {
   "seed": 3,
@@ -64,9 +80,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 32,
-  "before the pause was saved": 28
+  "after the message was saved": 26,
+  "before the pause was saved": 44
  },
- "turns_resumed_after_a_crash": 98,
- "steps_retried_after_gateway_errors": 1015
+ "turns_resumed_after_a_crash": 67,
+ "steps_retried_after_gateway_errors": 1235
 }

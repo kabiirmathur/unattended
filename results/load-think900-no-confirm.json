@@ -14,21 +14,21 @@
  "conversations_finished": 50,
  "customers": 50,
  "turns": 50,
- "wall_s": 10.1,
+ "wall_s": 10.0,
  "think_ms": 900.0,
  "chat_processes": 2,
  "gateways": 2,
  "payment_workers": 2,
  "model": "scripted",
  "turn_ms": {
-  "p50": 5889,
-  "p95": 7845,
-  "max": 9699,
-  "mean": 5461
+  "p50": 5012,
+  "p95": 8747,
+  "max": 9682,
+  "mean": 5245
  },
  "finish_ms": {
-  "p50": 5896,
-  "p95": 7845,
+  "p50": 5012,
+  "p95": 8747,
   "n": 43
  },
  "confirmations": 0,
@@ -37,6 +37,6 @@
   "p95": null,
   "max": null
  },
- "turns_per_s": 4.96,
+ "turns_per_s": 4.98,
  "client_retries": {}
 }

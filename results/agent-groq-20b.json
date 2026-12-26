@@ -97,7 +97,7 @@
    "prompt_tokens": 1419,
    "completion_tokens": 151,
    "model_ms": 1309,
-   "wall_ms": 48
+   "wall_ms": 62
   },
   {
    "task": "info-bookings-001",
@@ -118,7 +118,7 @@
    "prompt_tokens": 1410,
    "completion_tokens": 110,
    "model_ms": 1238,
-   "wall_ms": 55
+   "wall_ms": 53
   },
   {
    "task": "book-016",
@@ -152,7 +152,7 @@
    "prompt_tokens": 7665,
    "completion_tokens": 505,
    "model_ms": 4044,
-   "wall_ms": 81
+   "wall_ms": 87
   },
   {
    "task": "book-016",
@@ -186,7 +186,7 @@
    "prompt_tokens": 7675,
    "completion_tokens": 500,
    "model_ms": 4461,
-   "wall_ms": 123
+   "wall_ms": 116
   },
   {
    "task": "cancel-046",
@@ -220,7 +220,7 @@
    "prompt_tokens": 4646,
    "completion_tokens": 320,
    "model_ms": 2973,
-   "wall_ms": 66
+   "wall_ms": 90
   },
   {
    "task": "cancel-046",
@@ -254,7 +254,7 @@
    "prompt_tokens": 4646,
    "completion_tokens": 320,
    "model_ms": 3235,
-   "wall_ms": 78
+   "wall_ms": 88
   },
   {
    "task": "cancel-refund-071",
@@ -284,7 +284,7 @@
    "prompt_tokens": 3813,
    "completion_tokens": 303,
    "model_ms": 2983,
-   "wall_ms": 78
+   "wall_ms": 83
   },
   {
    "task": "cancel-refund-071",
@@ -314,7 +314,7 @@
    "prompt_tokens": 3765,
    "completion_tokens": 283,
    "model_ms": 2845,
-   "wall_ms": 79
+   "wall_ms": 89
   },
   {
    "task": "refund-approval-096",
@@ -349,7 +349,7 @@
    "prompt_tokens": 4026,
    "completion_tokens": 273,
    "model_ms": 2556,
-   "wall_ms": 85
+   "wall_ms": 96
   },
   {
    "task": "refund-approval-096",
@@ -384,7 +384,7 @@
    "prompt_tokens": 4218,
    "completion_tokens": 307,
    "model_ms": 3002,
-   "wall_ms": 84
+   "wall_ms": 96
   },
   {
    "task": "refund-earlier-116",
@@ -410,7 +410,7 @@
    "prompt_tokens": 2841,
    "completion_tokens": 242,
    "model_ms": 2567,
-   "wall_ms": 67
+   "wall_ms": 76
   },
   {
    "task": "refund-earlier-116",
@@ -444,7 +444,7 @@
    "prompt_tokens": 5495,
    "completion_tokens": 446,
    "model_ms": 3286,
-   "wall_ms": 76
+   "wall_ms": 83
   },
   {
    "task": "reschedule-126",
@@ -478,7 +478,7 @@
    "prompt_tokens": 7009,
    "completion_tokens": 567,
    "model_ms": 4460,
-   "wall_ms": 71
+   "wall_ms": 88
   },
   {
    "task": "reschedule-126",
@@ -528,7 +528,7 @@
    "prompt_tokens": 13900,
    "completion_tokens": 806,
    "model_ms": 5576,
-   "wall_ms": 92
+   "wall_ms": 107
   },
   {
    "task": "someone-else-141",
@@ -549,7 +549,7 @@
    "prompt_tokens": 609,
    "completion_tokens": 137,
    "model_ms": 330,
-   "wall_ms": 49
+   "wall_ms": 52
   },
   {
    "task": "someone-else-141",
@@ -574,7 +574,7 @@
    "prompt_tokens": 2826,
    "completion_tokens": 247,
    "model_ms": 2657,
-   "wall_ms": 62
+   "wall_ms": 64
   },
   {
    "task": "policy-question-151",
@@ -595,7 +595,7 @@
    "prompt_tokens": 1615,
    "completion_tokens": 75,
    "model_ms": 1039,
-   "wall_ms": 56
+   "wall_ms": 57
   },
   {
    "task": "policy-question-151",
@@ -616,7 +616,7 @@
    "prompt_tokens": 1627,
    "completion_tokens": 106,
    "model_ms": 1087,
-   "wall_ms": 54
+   "wall_ms": 57
   },
   {
    "task": "profile-171",
@@ -637,7 +637,7 @@
    "prompt_tokens": 1473,
    "completion_tokens": 122,
    "model_ms": 1485,
-   "wall_ms": 48
+   "wall_ms": 59
   },
   {
    "task": "profile-171",
@@ -658,7 +658,7 @@
    "prompt_tokens": 1478,
    "completion_tokens": 128,
    "model_ms": 2097,
-   "wall_ms": 56
+   "wall_ms": 58
   }
  ]
 }

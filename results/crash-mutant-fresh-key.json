@@ -1,59 +1,59 @@
 {
  "violations": [
-  "deposits charged twice: {'P-AD855DE9A4': 4, 'P-D437318C14': 4, 'P-DE2095E519': 3, 'P-E9E2E9DA8D': 2, 'P-0069552BC3': 2, 'P-81F99839F2': 2, 'P-067D5CBEFF': 2}",
-  "26 outbox rows never finished",
-  "refunds differ: ledger-only 26, database-only 0",
-  "charges differ: ledger 357, database 345",
-  "B-200081: refunded 0, expected 3000 (needs person False, staff yes False)",
-  "B-400168: refunded 0, expected 5000 (needs person False, staff yes True)",
-  "B-500212: refunded 0, expected 1000 (needs person False, staff yes True)",
-  "B-100005: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "deposits charged twice: {'P-6C1F9A606A': 2, 'P-1D6BA209D9': 4, 'P-9AA4EBCA7D': 2, 'P-57D73877C6': 3, 'P-109FA501F8': 3, 'P-D0E7F7AE5F': 2, 'P-1794FC8ECE': 2, 'P-313EDBCB83': 3, 'P-751D2B6891': 4, 'P-119BF20963': 2, 'P-47AA7FA1B2': 2, 'P-CDAFC5E3C9': 2, 'P-1FC3BB4CB7': 3, 'P-8AC97CC017': 2}",
+  "16 outbox rows never finished",
+  "refunds differ: ledger-only 16, database-only 0",
+  "charges differ: ledger 367, database 345",
+  "B-500218: refunded 0, expected 1500 (needs person False, staff yes True)",
   "B-400202: refunded 0, expected 3000 (needs person False, staff yes False)",
   "B-200079: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-100011: refunded 0, expected 15000 (needs person True, staff yes True)",
-  "B-600274: refunded 0, expected 2500 (needs person False, staff yes True)",
-  "B-500211: refunded 0, expected 2000 (needs person False, staff yes True)",
-  "B-400176: refunded 0, expected 3500 (needs person False, staff yes True)",
-  "B-200074: refunded 0, expected 2000 (needs person True, staff yes True)",
+  "B-600306: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-600263: refunded 0, expected 10000 (needs person True, staff yes True)",
+  "B-600301: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-600305: refunded 0, expected 2000 (needs person True, staff yes True)",
   "B-400141: refunded 0, expected 5000 (needs person False, staff yes False)",
-  "B-300119: refunded 0, expected 5000 (needs person True, staff yes True)",
+  "B-300129: refunded 0, expected 12000 (needs person True, staff yes True)",
+  "B-600278: refunded 0, expected 2000 (needs person False, staff yes True)",
+  "B-300096: refunded 0, expected 9000 (needs person True, staff yes True)",
   "B-500209: refunded 0, expected 2000 (needs person False, staff yes False)",
-  "B-200073: refunded 0, expected 3000 (needs person False, staff yes True)",
-  "B-400172: refunded 0, expected 5000 (needs person False, staff yes False)"
+  "B-100024: refunded 0, expected 15000 (needs person True, staff yes True)",
+  "B-300101: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-600293: refunded 0, expected 2500 (needs person False, staff yes True)",
+  "B-400163: refunded 0, expected 2000 (needs person False, staff yes True)"
  ],
  "duplicate_refunds": 0,
- "duplicate_charges": 7,
+ "duplicate_charges": 14,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
  "refunds_in_ledger": 57,
- "charges_in_ledger": 357,
+ "charges_in_ledger": 367,
  "expected_cancellations": 99,
  "wrong_outcomes": {
-  "refund missing": 26
+  "refund missing": 16
  },
  "questions": {
-  "no": 32,
-  "void": 26,
-  "pending": 17,
+  "no": 33,
+  "void": 17,
+  "pending": 18,
   "used": 172
  },
- "audit_events": 1246,
+ "audit_events": 1232,
  "conversations_finished": 189,
  "answers": {
-  "yes": 198,
-  "silent": 17,
-  "no": 32
+  "yes": 189,
+  "no": 33,
+  "silent": 18
  },
- "seconds": 431,
+ "seconds": 433,
  "conversations": 189,
  "kills": {
-  "agent": 68,
-  "gateway": 207,
-  "gateway_self_killed_after_spending_a_yes": 20,
-  "payments_self_killed": 71
+  "agent": 87,
+  "gateway": 196,
+  "gateway_self_killed_after_spending_a_yes": 22,
+  "payments_self_killed": 78
  },
- "processor_calls": 382,
+ "processor_calls": 511,
  "processor_replays": 0,
  "mutant": "fresh-key",
  "settings": {
@@ -65,9 +65,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 30,
-  "before the pause was saved": 57
+  "after the message was saved": 33,
+  "before the pause was saved": 35
  },
- "turns_resumed_after_a_crash": 158,
- "steps_retried_after_gateway_errors": 5
+ "turns_resumed_after_a_crash": 152,
+ "steps_retried_after_gateway_errors": 4
 }
