@@ -5,33 +5,33 @@
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 60,
+ "refunds_in_ledger": 58,
  "charges_in_ledger": 345,
  "expected_cancellations": 99,
  "wrong_outcomes": {},
  "questions": {
-  "no": 25,
-  "void": 23,
-  "pending": 14,
+  "no": 29,
+  "void": 22,
+  "pending": 16,
   "used": 176
  },
- "audit_events": 1238,
+ "audit_events": 1237,
  "conversations_finished": 189,
  "answers": {
-  "no": 25,
-  "yes": 199,
-  "silent": 14
+  "silent": 16,
+  "yes": 198,
+  "no": 29
  },
- "seconds": 454,
+ "seconds": 478,
  "conversations": 189,
  "kills": {
-  "agent": 90,
-  "gateway": 210,
-  "gateway_self_killed_after_spending_a_yes": 25,
-  "payments_self_killed": 25
+  "agent": 80,
+  "gateway": 220,
+  "gateway_self_killed_after_spending_a_yes": 28,
+  "payments_self_killed": 23
  },
- "processor_calls": 1701,
- "processor_replays": 416,
+ "processor_calls": 1806,
+ "processor_replays": 433,
  "mutant": "",
  "settings": {
   "seed": 1,
@@ -42,9 +42,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 28,
+  "after the message was saved": 36,
   "before the pause was saved": 37
  },
- "turns_resumed_after_a_crash": 153,
- "steps_retried_after_gateway_errors": 4
+ "turns_resumed_after_a_crash": 150,
+ "steps_retried_after_gateway_errors": 5
 }

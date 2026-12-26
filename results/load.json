@@ -17,29 +17,29 @@
  "conversations_finished": 50,
  "customers": 50,
  "turns": 50,
- "wall_s": 2.7,
+ "wall_s": 1.9,
  "think_ms": 0.0,
  "chat_processes": 2,
  "gateways": 2,
  "payment_workers": 2,
  "model": "scripted",
  "turn_ms": {
-  "p50": 347,
-  "p95": 512,
-  "max": 539,
-  "mean": 348
+  "p50": 327,
+  "p95": 457,
+  "max": 504,
+  "mean": 323
  },
  "finish_ms": {
-  "p50": 1601,
-  "p95": 1825,
+  "p50": 957,
+  "p95": 1068,
   "n": 43
  },
  "confirmations": 85,
  "confirm_ms": {
-  "p50": 658,
-  "p95": 1211,
-  "max": 1292
+  "p50": 381,
+  "p95": 435,
+  "max": 640
  },
- "turns_per_s": 18.72,
+ "turns_per_s": 26.02,
  "client_retries": {}
 }

@@ -1,62 +1,59 @@
 {
  "violations": [
-  "29 conversations never finished: crash-c-B-600297, crash-c-B-400202, crash-c-B-600299, crash-c-B-400195, crash-c-B-500230 (last error: IndexError: tuple index out of range)",
-  "26 customers who said yes, and nothing happened",
-  "B-600297: refunded 0, expected 2000 (needs person False, staff yes True)",
-  "B-400202: booked, customer said yes",
-  "B-600299: booked, customer said yes",
-  "B-300103: booked, customer said yes",
+  "28 conversations never finished: crash-c-B-200081, crash-c-B-400196, crash-c-B-300124, crash-c-B-600297, crash-c-B-300130 (last error: IndexError: tuple index out of range)",
+  "19 customers who said yes, and nothing happened",
+  "B-200081: refunded 0, expected 3000 (needs person False, staff yes False)",
+  "B-400196: refunded 0, expected 5000 (needs person False, staff yes False)",
+  "B-600297: booked, customer said yes",
+  "B-600301: booked, customer said yes",
+  "B-500241: booked, customer said yes",
+  "B-500211: booked, customer said yes",
   "B-200074: refunded 0, expected 2000 (needs person True, staff yes True)",
-  "B-400151: booked, customer said yes",
-  "B-400192: refunded 0, expected 1500 (needs person False, staff yes False)",
+  "B-600278: booked, customer said yes",
   "B-300116: booked, customer said yes",
-  "B-300096: booked, customer said yes",
-  "B-600302: refunded 0, expected 2500 (needs person True, staff yes True)",
-  "B-500209: refunded 0, expected 2000 (needs person False, staff yes False)",
-  "B-600267: booked, customer said yes",
-  "B-600273: booked, customer said yes",
+  "B-300118: booked, customer said yes",
   "B-100024: refunded 0, expected 15000 (needs person True, staff yes True)",
-  "B-300138: refunded 0, expected 3500 (needs person False, staff yes False)",
-  "B-100007: booked, customer said yes",
+  "B-300138: booked, customer said yes",
+  "B-300101: booked, customer said yes",
   "B-400163: booked, customer said yes",
-  "B-100018: booked, customer said yes"
+  "B-100000: refunded 0, expected 2500 (needs person False, staff yes True)"
  ],
  "duplicate_refunds": 0,
  "duplicate_charges": 0,
  "refunds_above_deposit": 0,
  "double_bookings": 0,
  "races": 30,
- "refunds_in_ledger": 40,
+ "refunds_in_ledger": 44,
  "charges_in_ledger": 345,
  "expected_cancellations": 99,
  "wrong_outcomes": {
-  "refund missing": 7,
-  "cancel not done": 11
+  "refund missing": 5,
+  "cancel not done": 10
  },
  "questions": {
-  "no": 36,
-  "void": 17,
-  "pending": 18,
-  "used": 143,
-  "yes": 26
+  "no": 31,
+  "void": 19,
+  "pending": 17,
+  "yes": 19,
+  "used": 151
  },
- "audit_events": 1168,
- "conversations_finished": 160,
+ "audit_events": 1173,
+ "conversations_finished": 161,
  "answers": {
-  "yes": 186,
-  "no": 36,
-  "silent": 18
+  "yes": 189,
+  "silent": 17,
+  "no": 31
  },
- "seconds": 452,
+ "seconds": 439,
  "conversations": 189,
  "kills": {
-  "agent": 118,
-  "gateway": 197,
+  "agent": 108,
+  "gateway": 183,
   "gateway_self_killed_after_spending_a_yes": 21,
-  "payments_self_killed": 62
+  "payments_self_killed": 95
  },
- "processor_calls": 100,
- "processor_replays": 30,
+ "processor_calls": 216,
+ "processor_replays": 72,
  "mutant": "trust-pause",
  "settings": {
   "seed": 3,
@@ -67,9 +64,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 28,
-  "before the pause was saved": 29
+  "after the message was saved": 32,
+  "before the pause was saved": 28
  },
- "turns_resumed_after_a_crash": 103,
- "steps_retried_after_gateway_errors": 967
+ "turns_resumed_after_a_crash": 98,
+ "steps_retried_after_gateway_errors": 1015
 }

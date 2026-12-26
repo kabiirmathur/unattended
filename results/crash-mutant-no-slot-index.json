@@ -12,7 +12,7 @@
   "slot T60322 has 3 live bookings",
   "slot T30178 has 2 live bookings",
   "slot T50310 has 2 live bookings",
-  "slot T50200 has 3 live bookings",
+  "slot T50200 has 2 live bookings",
   "slot T60174 has 3 live bookings",
   "slot T10114 has 3 live bookings",
   "slot T20176 has 2 live bookings",
@@ -22,7 +22,7 @@
   "slot T50297 has 2 live bookings",
   "slot T50060 has 3 live bookings",
   "slot T10168 has 2 live bookings",
-  "slot T20147 has 3 live bookings",
+  "slot T20147 has 2 live bookings",
   "slot T20206 has 3 live bookings",
   "slot T50294 has 2 live bookings",
   "slot T20243 has 2 live bookings"
@@ -32,32 +32,32 @@
  "refunds_above_deposit": 0,
  "double_bookings": 26,
  "races": 30,
- "refunds_in_ledger": 57,
- "charges_in_ledger": 386,
+ "refunds_in_ledger": 56,
+ "charges_in_ledger": 384,
  "expected_cancellations": 99,
  "wrong_outcomes": {},
  "questions": {
-  "no": 36,
+  "no": 39,
   "pending": 19,
-  "used": 214
+  "used": 210
  },
- "audit_events": 1331,
+ "audit_events": 1328,
  "conversations_finished": 189,
  "answers": {
-  "yes": 214,
-  "no": 36,
+  "yes": 210,
+  "no": 39,
   "silent": 19
  },
- "seconds": 347,
+ "seconds": 372,
  "conversations": 189,
  "kills": {
-  "agent": 65,
-  "gateway": 153,
+  "agent": 66,
+  "gateway": 175,
   "gateway_self_killed_after_spending_a_yes": 17,
-  "payments_self_killed": 129
+  "payments_self_killed": 114
  },
- "processor_calls": 382,
- "processor_replays": 124,
+ "processor_calls": 569,
+ "processor_replays": 186,
  "mutant": "no-slot-index",
  "settings": {
   "seed": 3,
@@ -68,9 +68,9 @@
   "n_races": 30
  },
  "agent_killed_at_a_chosen_moment": {
-  "after the message was saved": 21,
+  "after the message was saved": 29,
   "before the pause was saved": 39
  },
- "turns_resumed_after_a_crash": 121,
+ "turns_resumed_after_a_crash": 133,
  "steps_retried_after_gateway_errors": 3
 }

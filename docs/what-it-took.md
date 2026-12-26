@@ -67,7 +67,7 @@ compares every booking, payment and refund with what each customer asked for and
 
 At full size that is 189 conversations per run: 99 cancel-and-refund requests and 30 slots with three customers racing for
 each. The clean code ran twice, once at normal settings and once at the harsh settings the broken versions get. Across
-both, 892 kills, 119 refunds, 537 repeat requests answered from the processor's idempotency record, and 0 violations.
+both, 902 kills, 115 refunds, 598 repeat requests answered from the processor's idempotency record, and 0 violations.
 
 A test that never fails proves nothing, so the suite includes five deliberate breaks and must catch each one:
 
@@ -115,8 +115,8 @@ kinds of change now need a yes, and the attack suite tries booking as well.
 
 A pending yes is one more thing a crash can lose, so the crash test got harder. Customers now say yes, say no, walk away,
 or take a yes back, and gateways kill themselves right after spending a yes, before the change is saved. The unbroken
-code did that 49 times without losing one. The deliberate break, spending the yes in its own transaction just
-before the change, left 16 customers who had said yes with nothing done.
+code did that 47 times without losing one. The deliberate break, spending the yes in its own transaction just
+before the change, left 20 customers who had said yes with nothing done.
 
 It also gave the test itself a blind spot. With the old dropped-message bug put back, a full run passed. The checks went by
 what each customer had said yes to, and a customer whose message was dropped had never been asked. 23 requests had
@@ -149,7 +149,7 @@ calls and kills gateway processes, records every call that actually reached a to
 without permission at that moment. The first run flagged that every MCP session had the same id, so one user could
 send calls on another's session. No permission was bypassed, since every call is checked against its own key, but
 a session should belong to one user, so sessions are now signed and bound to theirs. After that: 0 violations in
-160 runs, with 1,627 calls, 400 permission changes and 147 gateway kills. A deliberate 3-second permission cache
+160 runs, with 1,627 calls, 401 permission changes and 147 gateway kills. A deliberate 3-second permission cache
 is caught, so the quiet result means something. The first full run also refused 10 calls it should have allowed: when a
 client sent the same request twice at once, the second copy was turned away because the first was still running. Now
 the second waits for the first one's answer, and none are wrongly refused.
@@ -157,8 +157,9 @@ the second waits for the first one's answer, and none are wrongly refused.
 ## Load
 
 50 customers at once, through the real HTTP path, then the same end-state checks as the crash test: 0 violations.
-With no model time, a request goes from the first message to its final answer, both taps included, in 1.6 s at p50 and
-1.8 s at p95. With 0.9 s per model call, closer to a hosted model, p50 is 7.2 s and p95 8.2 s. The bottleneck is model
+With no model time, a request goes from the first message to its final answer, both taps included, in 1.0 s at p50 and
+1.1 s at p95 (1.6 s and 1.8 s the day before, on a busier Mac). With 0.9 s per model call, closer to a hosted model, p50 is
+7.2 s and p95 8.3 s on both days, give or take 0.1 s. The bottleneck is model
 time multiplied by how many turns each process runs at once.
 
 The first 50-customer run hung. Each turn held a database connection for its conversation lock while it waited for
