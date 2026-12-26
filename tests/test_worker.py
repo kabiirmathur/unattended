@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime, timedelta
 
 from unattended import db, world
@@ -109,3 +110,17 @@ def test_the_lookup_reads_every_page(world_db, stripe):
         assert w.p.find_charge("P-never-charged", since) is None
     finally:
         w.pool.close()
+
+
+def test_setting_up_again_a_day_later_does_not_double_the_ledger(stripe):
+    name = f"ua_test_{os.getpid()}_tpl"
+    try:
+        world.build_template(stripe, name=name)
+        once = len(stripe.ledger(name)["payment_intents"])
+        stripe.fault(clock_skew_s=25 * 3600)
+        world.build_template(stripe, name=name)
+        assert len(stripe.ledger(name)["payment_intents"]) == once > 200
+    finally:
+        stripe.fault(clock_skew_s=0)
+        stripe.clone("", name)
+        db.drop(name)

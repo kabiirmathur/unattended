@@ -73,15 +73,17 @@ class FakeStripe:
         self.thread.join(timeout=5)
 
 
-def build_template(stripe: FakeStripe, seed_n: int = 7) -> None:
+def build_template(stripe: FakeStripe, seed_n: int = 7, name: str = TEMPLATE) -> None:
     """Schema, seeded world, and every seeded deposit charged through the real payments code."""
-    db.create(TEMPLATE, drop=True)
-    with db.admin(TEMPLATE) as c:
+    db.create(name, drop=True)
+    # An empty ledger too. Setting up again a day later, the old idempotency keys are forgotten: every deposit would double.
+    stripe.clone("", name)
+    with db.admin(name) as c:
         seed.load(c, seed.build(seed_n))
-    w = Worker(TEMPLATE, Provider(stripe.ns(TEMPLATE)), "seed")
+    w = Worker(name, Provider(stripe.ns(name)), "seed")
     w.run(until_empty=True, idle_s=0.01)
     w.pool.close()
-    with db.admin(TEMPLATE) as c:
+    with db.admin(name) as c:
         bad = c.execute("SELECT count(*) AS n FROM app.payments WHERE status <> 'succeeded'").fetchone()["n"]
         assert bad == 0, f"{bad} seeded deposits did not settle"
 
