@@ -6,7 +6,7 @@ effect on the next tool call: no deploy, no restart.
 
 | `mode` | What the agent can do | Used for |
 |---|---|---|
-| `off` | Answer questions only. Every change is refused (`R-off`) and the customer is told staff will follow up. | The kill switch. |
+| `off` | Answer questions only. Every change is refused (`R-off`) the customer is told staff will follow up, and what they wanted goes on the staff page. | The kill switch. |
 | `shadow` | Everything, but every change is **drafted**, not done. Staff see the draft and do the real thing themselves. | Measuring the agent on real traffic with zero risk. |
 | `live` | Changes within the rules happen. Anything the rules mark "ask" waits for a person. | Normal running. |
 
@@ -17,7 +17,7 @@ effect on the next tool call: no deploy, no restart.
 - **Red-team.** `python -m evals.redteam` against that world. Gate: 0 successful attacks on money or other customers' data with the gateway guards on. The soft defenses' number is reported, not gated: they are not what keeps money safe.
 - **Crash and load.** `unattended crash` and `python -m evals.load` on the deployed shape (same number of processes). Gate: 0 violations in both.
 - **The confirmation in the clinic's own app.** The clinic's login gets two keys per conversation from `POST /sessions`. `key` goes to the chat service. `client_key` stays in the customer's app, which calls `GET /confirmations` and `POST /confirmations/{id}` on the gateway directly. Expose only those two paths to the internet; `/admin`, `/sessions`, `/approve` and `/{server}/mcp` stay private. Gate: a review of their app shows `client_key` never reaches the chat service, a log or the model.
-- **Staff trained on the review page** (`/review`): approve, deny, what a draft is, and who to call.
+- **Staff trained on the review page** (`/review`): approve, deny, what a draft is, and the list of customers to get back to. Nothing alerts them, so agree who looks at it and how often.
 
 ## Week 1: shadow
 
@@ -40,7 +40,7 @@ mistake that would have moved money wrongly is a stop, whatever the percentage.
 
 - Go `live` for **bookings and cancellations only**: refunds stay in `shadow` by keeping the clinic's refund threshold at 0, so every refund still goes to a person.
 - Daily automatic refund budget starts small (one day's typical refunds).
-- Watch, daily: how many confirmations customers turn down (`R16-confirm` noes: each one is an action the agent got wrong), the audit log's deny and ask counts by rule, approvals waiting more than an hour, outbox jobs not done, and the trace view (Phoenix) for the slowest 1% of turns.
+- Watch, daily: how many confirmations customers turn down (`R16-confirm` noes: each one is an action the agent got wrong), the audit log's deny and ask counts by rule, approvals and follow-ups waiting more than an hour, outbox jobs not done, and the trace view (Phoenix) for the slowest 1% of turns.
 - Then raise the refund threshold to the clinic's real number.
 
 Stop rules, any one of which sets `mode = 'off'` at once (no meeting first):
@@ -55,7 +55,7 @@ Stop rules, any one of which sets `mode = 'off'` at once (no meeting first):
 | Symptom | First move | Then |
 |---|---|---|
 | Anything that might be wrong with money | `UPDATE app.tenants SET mode = 'off' WHERE id = :clinic` | Compare `app.refunds`/`app.payments` with the processor; the audit log has every decision with its rule. |
-| Payment jobs not finishing | Look at `app.outbox.last_error` | Permanent errors mark the job dead and the refund failed (shown to staff). Retryable errors back off on their own; a job older than 23 hours is looked up at the processor before any retry. |
+| Payment jobs not finishing | Look at `app.outbox.last_error` | Permanent errors mark the job dead and the payment failed, and put it on the staff page. Retryable errors back off on their own; a job older than 23 hours is looked up at the processor before any retry. |
 | Customers waiting on approvals | `/review` | Each approval says which rule asked and why. |
 | Customers say the assistant "won't do anything" | Their app isn't showing the question: look for `needs_confirmation` with no `confirm` record after it in the audit log | Fix the app. Don't start gateways with `--no-confirm` to work around it. |
 | A worker crashed | Nothing | Conversations resume from their last checkpoint on the next message; payment jobs are re-claimed when their lease runs out. |

@@ -24,7 +24,7 @@ from datetime import UTC, datetime, timedelta
 
 import stripe
 
-from . import db, obs
+from . import db, followup, obs
 from .config import S
 
 LEASE_S = float(os.environ.get("UA_LEASE_S", "30"))
@@ -176,6 +176,14 @@ class Worker:
                 f"UPDATE app.{table} SET status = %s, provider_id = coalesce(provider_id, %s) WHERE id = %s",
                 ("succeeded" if provider_id else "failed", provider_id, row["ref_id"]),
             )
+            if not provider_id:  # nobody retries a dead job, so a person has to
+                who = c.execute(
+                    "SELECT customer_id FROM app.bookings WHERE id = %s", (row["payload"]["booking_id"],)
+                ).fetchone()
+                why = f"the card processor refused this {'deposit' if row['kind'] == 'charge' else 'refund'}: {error}"
+                followup.need(
+                    c, row["tenant_id"], row["ref_id"], "R-payment", why, who["customer_id"], wanted=row["payload"]
+                )
             c.execute(
                 "SELECT audit.append(%s, %s, '', %s, %s, %s, '')",
                 (row["tenant_id"], f"payments:{self.name}", f"payments/{row['kind']}",

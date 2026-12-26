@@ -175,12 +175,9 @@ class Agent:
     def _agent(self, s: State, config) -> dict:
         thread = config["configurable"]["thread_id"]
         if s.get("step", 0) >= MAX_STEPS:
-            return {
-                "action": {
-                    "action": "reply",
-                    "message": "Sorry, I couldn't finish that. A member of staff will follow up with you.",
-                }
-            }
+            on_list = self.client_for(thread).gave_up()  # on the staff page before the customer is told so
+            then = "A member of staff will follow up with you." if on_list else "Please contact the clinic directly."
+            return {"action": {"action": "reply", "message": f"Sorry, I couldn't finish that. {then}"}}
         msgs = [{"role": "system", "content": system_prompt(s["profile"], self.cfg.defenses)}] + s["messages"]
         seed = self.cfg.seed * 1_000_003 + s.get("turn", 0) * 101 + s.get("step", 0)
         r = self.llm.chat(

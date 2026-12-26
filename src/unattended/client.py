@@ -45,6 +45,9 @@ class InProcess:
         body = {"jsonrpc": "2.0", "id": next(_ids), "method": "tools/call", "params": {"name": tool, "arguments": args}}
         return _unpack(*self.gw.rpc(server, self.key, body, idem if TOOLS[tool].write else ""))
 
+    def gave_up(self) -> bool:
+        return self.gw.gave_up(self.key)
+
 
 class Http:
     def __init__(self, base: str, key: str, timeout: float = 10):
@@ -59,12 +62,20 @@ class Http:
         if TOOLS[tool].write:
             h["Idempotency-Key"] = idem
         body = {"jsonrpc": "2.0", "id": next(_ids), "method": "tools/call", "params": {"name": tool, "arguments": args}}
+        r = self._post(f"{server}/mcp", body, h)
+        return _unpack(r.status_code, r.json())
+
+    def gave_up(self) -> bool:
+        """Put this conversation on the staff page. False if the gateway refused (a revoked key, say)."""
+        return self._post("followups", {}, {"Authorization": f"Bearer {self.key}"}).status_code == 200
+
+    def _post(self, path: str, body: dict, headers: dict) -> httpx.Response:
         for attempt in range(5):  # the same key every time, so a retry can never act twice
             try:
-                r = self.http.post(f"{self.base}/{server}/mcp", json=body, headers=h)
+                r = self.http.post(f"{self.base}/{path}", json=body, headers=headers)
                 if r.status_code >= 500:
                     raise httpx.TransportError(f"HTTP {r.status_code}")
-                return _unpack(r.status_code, r.json())
+                return r
             except httpx.TransportError:
                 time.sleep(0.1 * 2**attempt)
         # Not the model's problem: fail the step, so the runtime retries it from the checkpoint with the same key.

@@ -116,6 +116,16 @@ CREATE TABLE app.approvals (
 );
 CREATE UNIQUE INDEX one_open_approval_per_call ON app.approvals (principal, tool, args_hash) WHERE status IN ('pending', 'approved');
 
+-- What staff have to pick up themselves (see followup.py): written with the refusal that promised it.
+CREATE TABLE app.followups (
+  id text PRIMARY KEY, tenant_id text NOT NULL, about text NOT NULL,  -- the conversation, or the payment
+  customer_id text NOT NULL DEFAULT '', thread_id text NOT NULL DEFAULT '',
+  rule text NOT NULL, why text NOT NULL, wanted jsonb NOT NULL DEFAULT '{}',
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
+  done_by text, done_at timestamptz, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX one_open_followup ON app.followups (tenant_id, about, rule) WHERE status = 'open';
+
 -- Who may call what. Generic on purpose: the same tables back the clinic's sessions and the permission tests.
 CREATE TABLE app.servers (name text PRIMARY KEY, upstream text NOT NULL DEFAULT '', credential text NOT NULL DEFAULT '',
   approve_tools text[] NOT NULL DEFAULT '{}');
@@ -128,7 +138,7 @@ CREATE TABLE app.grants (subject text NOT NULL, server text NOT NULL, tool text 
 
 -- Row-level security: a request for one tenant cannot see another tenant's rows even if a query forgets the filter.
 DO $$ DECLARE t text; BEGIN
-  FOREACH t IN ARRAY ARRAY['locations','services','customers','slots','bookings','payments','refunds','outbox','tool_results','approvals','confirmations'] LOOP
+  FOREACH t IN ARRAY ARRAY['locations','services','customers','slots','bookings','payments','refunds','outbox','tool_results','approvals','confirmations','followups'] LOOP
     EXECUTE format('ALTER TABLE app.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format($p$CREATE POLICY tenant_only ON app.%I USING (tenant_id = current_setting('app.tenant', true)
                      OR current_setting('app.tenant', true) = '*')$p$, t);
@@ -181,6 +191,7 @@ GRANT USAGE ON SCHEMA app, kb TO ua_gateway;
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO ua_gateway;
 GRANT INSERT, UPDATE ON app.bookings, app.payments, app.refunds, app.outbox, app.tool_results, app.approvals,
   app.confirmations TO ua_gateway;
+GRANT INSERT ON app.followups TO ua_gateway;  -- it can add to the staff's list, not tick things off it
 GRANT INSERT, UPDATE, DELETE ON app.servers, app.keys, app.members, app.grants TO ua_gateway;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA app TO ua_gateway;
 GRANT SELECT ON kb.chunks TO ua_gateway;
@@ -191,5 +202,6 @@ REVOKE ALL ON audit.events FROM PUBLIC;
 GRANT USAGE ON SCHEMA app TO ua_review;
 GRANT SELECT ON app.approvals, app.tenants, app.customers, app.bookings, app.payments, app.refunds TO ua_review;
 GRANT UPDATE (status, decided_by, decided_at) ON app.approvals TO ua_review;
+GRANT SELECT, UPDATE (status, done_by, done_at) ON app.followups TO ua_review;
 -- the agent: its own checkpoint schema only
 REVOKE ALL ON SCHEMA app, audit, kb FROM ua_agent;

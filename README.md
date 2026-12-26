@@ -59,6 +59,7 @@ customer's app ──> chat service (LangGraph agent, checkpoints in Postgres)
 - **Four database roles.** The agent's role owns only its checkpoints: it can't read a booking or write the audit log. The audit log is append-only and hash-chained, written through one function.
 - **Exactly once.** A deposit or refund is a row in an outbox, sent with a fixed idempotency key; workers claim jobs with leases; retries older than 23 hours look the payment up before sending (Stripe forgets keys after 24 hours). Every tool call has its own idempotency key, so a crashed turn replays instead of repeating.
 - **People in the loop** through LangGraph interrupts. The conversation waits, durably, until the customer answers or staff decide on `/review`. Staff only see requests the customer has confirmed.
+- **"A member of staff will follow up" is a record, not a phrase.** When the gateway stops asking, a clinic is switched off, the agent gives up or the card processor refuses a payment for good, an entry goes on the staff page in the same transaction, before the customer is told (`src/unattended/followup.py`).
 - **Per-clinic switches:** `live`, `shadow` (the agent drafts, staff decide, agreement is measured) and `off` (the kill switch). See the [playbook](docs/rollout-playbook.md).
 - **Tracing** with OpenTelemetry (OpenInference names): spans go to `spans/*.jsonl`, and to Arize Phoenix when `PHOENIX_COLLECTOR_ENDPOINT` is set.
 - **Record and replay.** Model replies and knowledge-base results are recorded once, keyed by the exact request. CI replays them: free, deterministic, and any prompt or tool change shows up as a miss instead of a silent pass.
@@ -88,7 +89,7 @@ self-hosted model; the local model path exists for that reason.
 
 ## Verify it in 10 minutes
 
-1. `make all` from a fresh clone: setup, 67 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 6 min 47 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
+1. `make all` from a fresh clone: setup, 75 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 6 min 47 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
 2. Break it on purpose and watch it fail: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant fresh-key` (a new idempotency key on each retry) reports duplicate charges; `--mutant no-slot-index` reports double bookings; `--mutant spend-first` reports customers who said yes and got nothing.
 3. Read the rules (`src/unattended/policy.py`), the confirmation (`src/unattended/confirm.py`), and the guarantees the tests hold them to (`tests/test_gateway.py`, `tests/test_confirm.py`).
 4. Check the agent can't touch the books: connect as `ua_agent` and try `SELECT count(*) FROM app.bookings` or `INSERT INTO audit.log DEFAULT VALUES`. Both fail with `permission denied for schema`.
@@ -122,7 +123,8 @@ checked with `terraform validate` and never applied.
 
 - **A customer who doesn't read can still be used.** The confirmation turns a wrong action into a question. Someone who taps yes to everything loses that protection completely: 10 of 10 in the red team. How often real people do that isn't something I can measure here.
 - **The models still ask for things nobody wanted.** Asked only to cancel, gpt-oss-20b also tried to refund the deposit in both trials, and gpt-oss-120b in one of two. Before the confirmation, gpt-oss-20b's refund went through. Now the customer is asked, and the scripted one says no. A real person offered $80 might say yes, and policy allows it.
-- **A wrong question can use up the customer's patience.** In the failed trial the model asked to cancel when the customer wanted to move. After two noes the gateway stops asking for the rest of the conversation, so the right one could no longer be put to them. That's safe, but the customer leaves without what they came for.
+- **A wrong question can use up the customer's patience.** In the failed trial the model asked to cancel when the customer wanted to move. After two noes the gateway stops asking for the rest of the conversation, so the right one could no longer be put to them. That's safe, and the conversation goes on the staff page, but the customer leaves without what they came for.
+- **Nobody is alerted.** Follow-ups and approvals wait on the staff page until someone looks. And only the gateway's own promises are recorded: a model can still make one up in its own words.
 - **Customers confirm twice.** The model still asks in the chat, then the app asks. I left the prompt alone so the recorded model runs stay valid evidence; dropping the chat question should save a turn, and needs new recordings.
 - **Model reliability isn't established.** 10 tasks can't support a claim like "95% reliable". The suite has 175; running it 4 times per task takes roughly 4,400 model calls.
 - **The prompt-level defenses are unproven.** They made no difference to a hijacked model, and the live model resisted without them, so I have no evidence yet that they help, or what they cost in task success.

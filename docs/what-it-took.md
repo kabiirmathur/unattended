@@ -199,6 +199,12 @@ cancel it, meaning to book a new one after. The customer turned that down twice,
 the booking was never at risk, and it was never moved either. The confirmation turns a wrong action into no action. It
 doesn't turn it into the right one.
 
+Reading that conversation turned up something worse. The last thing the customer heard was "a staff member will contact you
+shortly", which is what my gateway had told the model. Nothing told the staff. The same was true when a clinic was switched
+off, when the agent ran out of steps, and when the card processor refused a refund for good. Every test had passed, because
+every test checked what the system did and none checked what it said. Now the promise and the entry on the staff page are
+saved in one transaction.
+
 I nearly didn't see that failure. The first time these samples finished, both models had a perfect 20. Then I checked where
 the replies came from: the run had continued from recordings made before the confirmation existed, and 25 of the 40 trials
 were reusing them. I threw those out and recorded them again, and one failed. A perfect score is a reason to check the

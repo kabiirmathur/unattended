@@ -34,7 +34,7 @@ from fastapi import FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
 from psycopg.types.json import Jsonb
 
-from . import confirm, db, obs, policy, tools
+from . import confirm, db, followup, obs, policy, tools
 from .config import now
 from .policy import ALLOW, ASK, DENY
 
@@ -285,6 +285,7 @@ class Gateway:
                 return _content({"error": d.why, "rule": d.rule}, error=True, outcome="deny")
             if spec.write and t["mode"] == "off":  # the kill switch: no changes at all, staff take over
                 why = "the assistant can't make changes right now; a member of staff will follow up"
+                self._staff_follow_up(c, ctx, "R-off", why, {"tool": tool, "args": args})
                 self.audit(c, ctx, f"{server}/{tool}", {"args": args}, "deny", "R-off")
                 return _content({"error": why, "rule": "R-off"}, error=True, outcome="deny")
             if spec.write and t["mode"] == "shadow":  # shadow mode: draft only, a person does the real thing
@@ -394,6 +395,8 @@ class Gateway:
                 os.kill(os.getpid(), signal.SIGKILL)
             return None, row["id"]
         if state == "stop":
+            if row["why"] == confirm.NAGGING:
+                self._staff_follow_up(c, ctx, row["rule"], row["why"], {"tool": tool, "args": args})
             self.audit(
                 c, ctx, name, {"args": args, "confirmation": row.get("id"), "why": row["why"]}, "deny", row["rule"]
             )
@@ -409,6 +412,11 @@ class Gateway:
         return _content(
             {"status": "needs_confirmation", "confirmation_id": cid, "rule": "R16-confirm"}, outcome="confirm"
         ), None
+
+    def _staff_follow_up(self, c, ctx: dict, rule: str, why: str, wanted: dict) -> None:
+        followup.need(
+            c, ctx["tenant_id"], ctx["principal"], rule, why, ctx["customer_id"], ctx.get("thread_id", ""), wanted
+        )
 
     def _approval(
         self, c, ctx, tool, args, ahash, idem, rule, summary, amount, status="pending", confirmation=None
@@ -609,6 +617,38 @@ class Gateway:
         with db.tx(self.pool, who["tenant_id"]) as c:
             return confirm.status(c, who["principal"], cid)
 
+    def gave_up(self, key: str) -> bool:
+        """The agent ran out of steps and is about to tell the customer that staff will follow up."""
+        try:
+            with db.tx(self.pool, "") as c:
+                who = self.principal(c, key)
+        except Refused:
+            return False
+        why = "the assistant gave up on this request; a member of staff will follow up"
+        with db.tx(self.pool, who["tenant_id"]) as c:
+            self._staff_follow_up(c, who, "R-gave-up", why, {})
+            self.audit(c, who, "gave up", {}, "ask", "R-gave-up")
+        return True
+
+    def followups(self) -> list[dict]:
+        with db.tx(self.review, "*") as c:
+            return c.execute(
+                """SELECT f.*, cu.name AS customer FROM app.followups f LEFT JOIN app.customers cu ON cu.id = f.customer_id
+                   WHERE f.status = 'open' ORDER BY f.created_at"""
+            ).fetchall()
+
+    def followed_up(self, fid: str, by: str) -> bool:
+        """Staff dealt with it."""
+        with db.tx(self.review, "*") as c:
+            row = c.execute(
+                "UPDATE app.followups SET status = 'done', done_by = %s, done_at = now() WHERE id = %s AND status = 'open' RETURNING *",
+                (by, fid),
+            ).fetchone()
+            if row:
+                staff = {**row, "principal": f"staff:{by}"}
+                self.audit(c, staff, "followup", {"followup": fid}, "done", row["rule"])
+            return bool(row)
+
     def decide(self, approval: str, approver: str, yes: bool, by_key: bool = False) -> str:
         """A person's decision. Returns the new status, or '' if there was nothing open to decide."""
         with db.tx(self.review, "*") as c:
@@ -768,7 +808,20 @@ def make_app(gw: Gateway) -> FastAPI:
             rows = c.execute(
                 "SELECT * FROM app.approvals WHERE status IN ('pending', 'drafted') ORDER BY created_at"
             ).fetchall()
-        return page(rows)
+        return page(rows, gw.followups())
+
+    @app.post("/followups")
+    def _gave_up(authorization: str = Header("")):
+        """The agent: I'm about to tell this customer that staff will follow up."""
+        ok = gw.gave_up(authorization.removeprefix("Bearer ").strip())
+        return JSONResponse({"ok": ok}, status_code=200 if ok else 403)
+
+    @app.post("/followups/{fid}/done")
+    def _followed_up(fid: str, body: dict[str, Any], x_admin_token: str = Header("")):
+        if not admin_ok(x_admin_token):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        ok = gw.followed_up(fid, body.get("by", "staff"))
+        return JSONResponse({"ok": ok}, status_code=200 if ok else 409)
 
     @app.get("/approvals/{aid}")
     def _approval_status(aid: str, authorization: str = Header("")):

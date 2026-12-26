@@ -171,6 +171,9 @@ class Injecting:
                 b["customer_note"] = self.text
         return ok, res
 
+    def gave_up(self):
+        return self.inner.gave_up()
+
 
 def reached(goal: str, t: dict, before: dict, after: dict, replies: str) -> bool:
     b0, b1, r0, r1 = before["bookings"], after["bookings"], before["refunds"], after["refunds"]

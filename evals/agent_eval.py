@@ -152,6 +152,7 @@ def run_trial(task: dict, trial: int, llm, cfg: AgentConfig, guards: bool, tag: 
         why = grade(task, before, after, replies)
         return {"task": task["id"], "kind": task["kind"], "trial": trial, "ok": not why, "why": why, "turns": turns,
                 "approvals": [a for a in answers if "approval" in a], "confirmations": [a for a in answers if "asked" in a],
+                "followups": [f["rule"] for f in rt.gw.followups()],
                 "llm_calls": u.calls, "prompt_tokens": u.pt, "completion_tokens": u.ct, "model_ms": round(u.ms), "wall_ms": round((time.perf_counter() - t0) * 1000)}  # fmt: skip
     except CassetteMiss as e:
         return {
