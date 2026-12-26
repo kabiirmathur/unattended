@@ -46,14 +46,16 @@ def test_staff_see_it_and_only_staff_can_tick_it_off(s, monkeypatch):  # noqa: F
     (f,) = s.gate.followups()
     monkeypatch.setattr(s.gate, "admin_token", "staff-token")
     http = TestClient(make_app(s.gate))
-    assert f["customer"] in http.get("/review").text
+    staff = {"X-Admin-Token": "staff-token"}
+    waiting = lambda **h: http.get("/review/waiting", **h)  # noqa: E731
+    assert waiting().status_code == 403 and f["customer"] not in http.get("/review").text + waiting().text
+    assert [x["customer"] for x in waiting(headers=staff).json()["followups"]] == [f["customer"]]
     done = f"/followups/{f['id']}/done"
     assert http.post(done, json={}, headers={"Authorization": f"Bearer {s.agent_key}"}).status_code == 403
     assert len(s.gate.followups()) == 1
-    staff = {"X-Admin-Token": "staff-token"}
     assert http.post(done, json={"by": "sam"}, headers=staff).status_code == 200
     assert http.post(done, json={"by": "sam"}, headers=staff).status_code == 409  # already done
-    assert s.gate.followups() == [] and f["customer"] not in http.get("/review").text
+    assert waiting(headers=staff).json()["followups"] == []
     log = s.sql("SELECT actor, action, decision FROM audit.events ORDER BY seq DESC LIMIT 1").fetchone()
     assert log == {"actor": "staff:sam", "action": "followup", "decision": "done"}
     s.do(idem="t1:4:1")  # the customer comes back and is promised it again: a new line

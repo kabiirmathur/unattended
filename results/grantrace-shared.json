@@ -4,10 +4,10 @@
  "seeds": "0:40",
  "runs": 40,
  "calls": 410,
- "effects": 96,
- "refused": 220,
+ "effects": 102,
+ "refused": 295,
  "wrongly_refused": 0,
- "unanswered": 95,
+ "unanswered": 3,
  "failing": {},
  "seconds": 35,
  "admin_changes": {

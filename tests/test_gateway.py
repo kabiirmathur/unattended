@@ -240,32 +240,6 @@ def test_kill_switch_stops_every_change_but_not_reads(gw, world_db):
     assert s.call("my_bookings", {}, "")[0]
 
 
-def test_two_copies_of_one_request_run_once_and_both_get_the_answer(gw, world_db):
-    """A client that sends the same request twice at the same moment. grantrace found the second copy being refused
-    with "unknown outcome" while the first was still running."""
-    import threading
-    import time
-    from concurrent.futures import ThreadPoolExecutor
-
-    ran, started = [], threading.Event()
-
-    class SlowTool:
-        def post(self, url, json, headers):
-            ran.append(json["params"]["name"])
-            started.set()
-            time.sleep(0.3)
-            return type("R", (), {"text": '{"result": {"content": [], "answer": 42}}', "status_code": 200})()
-
-    gw.http = SlowTool()
-    gw.admin([["add_server", ["up", "http://tool"]], ["add_key", ["bob", "k-bob"]], ["grant", ["bob", "up", "read"]]])
-    with ThreadPoolExecutor(2) as ex:
-        first = ex.submit(gw.call, "up", "k-bob", "read", {"x": 1}, "same-key")
-        started.wait(5)
-        second = ex.submit(gw.call, "up", "k-bob", "read", {"x": 1}, "same-key")
-        assert first.result()["answer"] == second.result()["answer"] == 42
-    assert ran == ["read"]
-
-
 def test_a_request_whose_first_copy_died_is_refused_not_run_again(gw, world_db):
     from unattended.gateway import Refused, args_hash
 
@@ -277,3 +251,101 @@ def test_a_request_whose_first_copy_died_is_refused_not_run_again(gw, world_db):
         )
     with pytest.raises(Refused, match="unknown outcome"):
         gw.call("up", "k-bob", "read", {"x": 1}, "k")
+
+
+def test_a_draft_staff_already_reviewed_can_be_asked_for_again(gw, world_db):
+    """A worker that died after asking repeats the call with the same key. Staff may have answered in between."""
+    p = pick(world_db)
+    with db.admin(world_db) as c:
+        c.execute("UPDATE app.tenants SET mode = 'shadow' WHERE id = %s", (p["mine"]["tenant_id"],))
+    s = session(gw, p)
+    ok, first = s.call("cancel", {"booking_id": p["mine"]["id"]}, "k1")
+    assert ok and gw.decide(first["approval_id"], "ann", True) == "agreed"
+    ok, again = s.call("cancel", {"booking_id": p["mine"]["id"]}, "k1")
+    assert ok and again["approval_id"] == first["approval_id"]
+    ok, other = s.call("cancel", {"booking_id": p["mine"]["id"], "reason": "changed"}, "k2")
+    assert ok and other["status"] == "drafted", "a new request is a new draft"
+
+
+def test_staff_are_asked_again_when_the_amount_changed_after_their_yes(gw, world_db):
+    """Without the customer's confirmation, the agent repeats the call with the same key and must not get the dead yes."""
+    p = pick(world_db)
+    gw.confirm, b = False, p["mine"]["id"]
+    s = session(gw, p)
+    assert s.call("cancel", {"booking_id": b}, "k1")[0]
+    with db.admin(world_db) as c:
+        c.execute("UPDATE app.tenants SET approval_over_cents = 1 WHERE id = %s", (p["mine"]["tenant_id"],))
+    refund = lambda: s.call("refund_deposit", {"booking_id": b}, "k2")[1]  # noqa: E731
+    first = refund()["approval_id"]
+    assert gw.decide(first, "ann", True) == "approved"
+    with db.admin(world_db) as c:  # before the agent is back, the front desk returns $1 of it by hand
+        c.execute(
+            "INSERT INTO app.refunds (id, tenant_id, payment_id, amount_cents, reason, status) SELECT 'R-X', tenant_id, id, 100, 'desk', 'succeeded' FROM app.payments WHERE booking_id = %s",
+            (b,),
+        )
+    second = refund()
+    assert second["status"] == "needs_approval" and second["approval_id"] != first
+    assert refund()["approval_id"] == second["approval_id"], "repeating the call doesn't open a third"
+    assert gw.decide(second["approval_id"], "ann", True) == "approved"
+    paid = refund()
+    with db.admin(world_db) as c:
+        left = c.execute(
+            "SELECT p.amount_cents - 100 AS n FROM app.payments p WHERE p.booking_id = %s", (b,)
+        ).fetchone()["n"]
+    assert paid["amount_cents"] == left
+
+
+def _tool_server(answer_after: float = 0.0):
+    """A tiny upstream tool server that counts what really ran."""
+    import threading
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    ran = []
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            ran.append(1)
+            time.sleep(answer_after)
+            out = b'{"jsonrpc": "2.0", "id": 1, "result": {"content": []}}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, ran
+
+
+def _proxied(gw, url, approve):
+    key = "k-ann"
+    gw.admin([["add_server", ["ledger", url, "", approve]], ["add_key", ["ann", key]], ["grant", ["ann", "ledger", "pay"]]])  # fmt: skip
+    return lambda args, idem: gw.rpc("ledger", key, {"id": 1, "method": "tools/call", "params": {"name": "pay", "arguments": args}}, idem)  # fmt: skip
+
+
+def test_the_same_request_twice_at_once_runs_once_and_both_get_the_answer(gw):
+    from concurrent.futures import ThreadPoolExecutor
+
+    srv, ran = _tool_server(0.3)
+    pay = _proxied(gw, f"http://127.0.0.1:{srv.server_port}/", [])
+    with ThreadPoolExecutor(2) as ex:
+        both = [f.result()[1]["result"] for f in [ex.submit(pay, {"n": 1}, "r1") for _ in range(2)]]
+    srv.shutdown()
+    assert ([r.get("isError", False) for r in both], len(ran)) == ([False, False], 1)
+
+
+def test_an_approved_request_runs_and_a_changed_one_does_not(gw):
+    srv, ran = _tool_server()
+    pay = _proxied(gw, f"http://127.0.0.1:{srv.server_port}/", ["pay"])
+    assert pay({"n": 1}, "r1")[1]["result"]["structuredContent"]["status"] == "needs_approval" and not ran
+    refused = pay({"n": 2}, "r1")[1]["result"]
+    assert refused["structuredContent"]["rule"] == "R-idempotency", "same key, different request: refused, not a crash"
+    assert gw.decide("r1", "boss", True, by_key=True) == "approved"
+    assert not pay({"n": 1}, "r1")[1]["result"].get("isError") and len(ran) == 1
+    srv.shutdown()

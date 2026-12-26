@@ -4,10 +4,10 @@
  "seeds": "0:40",
  "runs": 40,
  "calls": 410,
- "effects": 105,
- "refused": 214,
- "wrongly_refused": 1,
- "unanswered": 93,
+ "effects": 108,
+ "refused": 286,
+ "wrongly_refused": 2,
+ "unanswered": 6,
  "failing": {
   "unauthorized-effect/stale": [
    3,

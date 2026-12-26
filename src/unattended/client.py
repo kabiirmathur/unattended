@@ -82,6 +82,19 @@ class Http:
         raise Unavailable(f"gateway {self.base} not answering")
 
 
+def owner(base: str, key: str, timeout: float = 5) -> str | None:
+    """The conversation this key was issued for, or None if the gateway doesn't know the key."""
+    if not key.strip() or not key.isascii():  # can't be sent as a header, so can't be one of ours
+        return None
+    try:
+        r = httpx.get(f"{base.rstrip('/')}/session", headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
+    except httpx.TransportError as e:
+        raise Unavailable(f"gateway {base} not answering") from e
+    if r.status_code >= 500:
+        raise Unavailable(f"gateway {base}: HTTP {r.status_code}")
+    return r.json()["thread"] if r.status_code == 200 else None
+
+
 class Unavailable(Exception):
     pass
 

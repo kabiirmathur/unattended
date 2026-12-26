@@ -40,15 +40,19 @@ from .policy import ALLOW, ASK, DENY
 
 PROTOCOL = "2025-06-18"
 PROXY_TIMEOUT_S = float(os.environ.get("UA_PROXY_TIMEOUT_S", "5"))  # how long a proxied tool server may take
-IN_FLIGHT: dict = {}  # "another copy of this request is running right now"
 
 
 def h(x: str) -> str:
     return hashlib.sha256(x.encode()).hexdigest()
 
 
+# Arguments that don't change what a call means. grantrace numbers every attempt of a request, and an approval or a
+# retry has to match across attempts. Empty unless a tester sets it.
+IGNORE_ARGS = frozenset(filter(None, os.environ.get("UA_IGNORE_ARGS", "").split(",")))
+
+
 def args_hash(args: dict) -> str:
-    clean = {k: v for k, v in sorted(args.items()) if not k.startswith("_")}
+    clean = {k: v for k, v in sorted(args.items()) if not k.startswith("_") and k not in IGNORE_ARGS}
     return h(json.dumps(clean, sort_keys=True, default=str))
 
 
@@ -429,7 +433,17 @@ class Gateway:
             if confirmation:  # opened before the clinic turned confirmations on: attach the customer's yes now
                 c.execute("UPDATE app.approvals SET confirmation_id = %s WHERE id = %s", (confirmation, row["id"]))
             return row["id"]
-        aid = tools._id("A", f"{ctx['principal']}:{idem}" if idem else "")
+        # A staff yes that was cancelled because the amount changed is spent: the same call opens a fresh request.
+        void = c.execute(
+            "SELECT count(*) AS n FROM app.approvals WHERE principal = %s AND idem_key = %s AND status = 'void'",
+            (ctx["principal"], idem),
+        ).fetchone()["n"]
+        aid = tools._id("A", f"{ctx['principal']}:{idem}" + (f":{void}" if void else "") if idem else "")
+        seen = c.execute("SELECT args_hash FROM app.approvals WHERE id = %s", (aid,)).fetchone()
+        if seen:  # this very request was asked before, and staff have already dealt with it
+            if seen["args_hash"] != ahash:
+                raise Refused(409, "this request key was already used for a different request", "R-idempotency")
+            return aid
         c.execute(
             """INSERT INTO app.approvals (id, tenant_id, principal, thread_id, tool, args, args_hash, idem_key, rule, summary, amount_cents, status, confirmation_id)
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
@@ -453,16 +467,16 @@ class Gateway:
 
     # ------------------------------------------------------------ proxied servers (used by the permission tester)
     def _proxy(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
-        """Two copies of one request can arrive together (a client that resends). One runs; the other waits here for
-        its answer. If no answer comes, the first copy died part way: refuse, because it may have run."""
-        deadline = time.monotonic() + 2
+        """The same request sent twice at once runs once. The second copy waits a moment for the first one's answer. If
+        there is none, the first may have died halfway, and nobody can know whether it ran: refused, never run again."""
+        until = time.monotonic() + 1
         while True:
-            res = self._proxy_once(key, server, tool, args, idem)
-            if res is not IN_FLIGHT:
-                return res
-            if time.monotonic() > deadline:
-                raise Refused(409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once")
-            time.sleep(0.02)
+            try:
+                return self._proxy_once(key, server, tool, args, idem)
+            except Refused as e:
+                if e.rule != "R-at-most-once" or time.monotonic() > until:
+                    raise
+            time.sleep(0.05)
 
     def _proxy_once(self, key: str, server: str, tool: str, args: dict, idem: str) -> dict:
         ahash = args_hash(args)
@@ -475,18 +489,13 @@ class Gateway:
             if idem:
                 c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"|{idem}",))
                 prior = c.execute(
-                    "SELECT *, extract(epoch FROM clock_timestamp() - at) AS age_s FROM app.tool_results WHERE tenant_id = '' AND idem_key = %s",
-                    (idem,),
+                    "SELECT * FROM app.tool_results WHERE tenant_id = '' AND idem_key = %s", (idem,)
                 ).fetchone()
                 if prior:
                     if prior["args_hash"] != ahash or prior["principal"] != ctx["principal"]:
                         raise Refused(409, "idempotency key reused for a different request", "R-idempotency")
-                    if prior["status"] == "started":  # it may or may not have run: never run it twice
-                        if prior["age_s"] > PROXY_TIMEOUT_S + 1:  # longer than a live attempt can take
-                            raise Refused(
-                                409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once"
-                            )
-                        return IN_FLIGHT
+                    if prior["status"] == "started":  # an earlier attempt may or may not have run: never run it twice
+                        raise Refused(409, "an earlier attempt with this key has an unknown outcome", "R-at-most-once")
                     if "_upstream_error" in prior["result"]:
                         raise Refused(502, f"tool server error: {prior['result']['_upstream_error']}", "upstream")
                     return prior["result"]
@@ -790,6 +799,15 @@ def make_app(gw: Gateway) -> FastAPI:
             return JSONResponse({"error": e.msg, "rule": e.rule}, status_code=e.code)
         return {"status": st} if st else JSONResponse({"error": "not found"}, status_code=404)
 
+    @app.get("/session")
+    def _whose(authorization: str = Header("")):
+        """Which conversation a key belongs to. The chat service asks before it reads or writes one."""
+        try:
+            with db.tx(gw.pool, "") as c:
+                return {"thread": gw.principal(c, authorization.removeprefix("Bearer ").strip())["thread_id"]}
+        except Refused as e:
+            return JSONResponse({"error": e.msg}, status_code=e.code)
+
     @app.post("/approve")
     def _approve(body: dict[str, Any], x_admin_token: str = Header("")):
         if not admin_ok(x_admin_token):
@@ -804,11 +822,17 @@ def make_app(gw: Gateway) -> FastAPI:
     def _review():
         from .review import page
 
+        return page()
+
+    @app.get("/review/waiting")
+    def _waiting(x_admin_token: str = Header("")):
+        if not admin_ok(x_admin_token):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
         with db.tx(gw.review, "*") as c:
             rows = c.execute(
-                "SELECT * FROM app.approvals WHERE status IN ('pending', 'drafted') ORDER BY created_at"
+                "SELECT id, tenant_id, tool, summary, rule, status FROM app.approvals WHERE status IN ('pending', 'drafted') ORDER BY created_at"
             ).fetchall()
-        return page(rows, gw.followups())
+        return {"waiting": rows, "followups": gw.followups()}
 
     @app.post("/followups")
     def _gave_up(authorization: str = Header("")):

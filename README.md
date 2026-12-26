@@ -1,8 +1,8 @@
 # unattended
 
 An AI agent that handles bookings, cancellations and deposit refunds for a (fictional) group of six clinics, built
-to test what it takes to leave one alone with a payment API. It runs on LangGraph and Postgres, takes card payments through a
-Stripe test-mode client, and answers from a 102,424-chunk knowledge base.
+to test what it takes to leave one alone with a payment API. It runs on LangGraph and Postgres, takes card payments through
+Stripe's SDK (tested against a local stand-in, not Stripe's servers), and answers from a 102,424-chunk knowledge base.
 
 The point isn't the agent. It's the evidence that it holds up when the model is wrong, the customer is hostile,
 processes die mid-refund, 50 customers arrive at once, and permissions change while it works. Every number below
@@ -26,7 +26,7 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | Task reliability, gpt-oss-20b | pass^1 **1.0**, pass^2 **1.0** on the same 10 tasks, 2 trials each (95% interval 72% to 100%). That doesn't make it the better model: 10 tasks can't separate the two | `unattended evals` (replay) |
 | Cost per resolved conversation | **$0.0027** (gpt-oss-120b), $0.0008 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
 | 50 customers at once | **0 violations**. From message to final answer, both taps included: p50 1.0 s, p95 1.1 s with an instant scripted model (1.6 s and 1.8 s a day earlier, on a busier Mac); p50 7.2 s, p95 8.3 s with a simulated 0.9 s per model call. Median of 3 runs each | `python -m evals.load --customers 50 [--think-ms 900]` |
-| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills, no call wrongly refused. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
+| Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills. No call that should have worked was refused (an earlier run refused 10: [why](docs/incident-review.md)). A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
 | Search over 102,424 chunks | right passage in the top 4 for **83.6%** of 591 questions, 94 ms p50. Questions about one service at one clinic: **25%** | `unattended kb`, then `python -m evals.rag_eval` |
 
 **How to read the model numbers.** They are small samples, because the build had no budget: these free tiers allowed
@@ -50,7 +50,7 @@ customer's app ──> chat service (LangGraph agent, checkpoints in Postgres)
      └───────────> tool gateway ── rules as code (policy.py) ── approvals ──> staff review page
   yes or no, with      │  row-level security per clinic; audit log the agent can't write
   the customer's       v
-  own key          Postgres  ──> payments outbox ──> payment workers ──> Stripe (test mode / local stand-in)
+  own key          Postgres  ──> payments outbox ──> payment workers ──> Stripe's SDK (here: local stand-in)
 ```
 
 - **The model holds no authority.** It asks for tools; the gateway decides. Who the customer is comes from the session key, never from the model's arguments (`R-identity`). Other customers' and other clinics' bookings look like they don't exist.
@@ -89,7 +89,7 @@ self-hosted model; the local model path exists for that reason.
 
 ## Verify it in 10 minutes
 
-1. `make all` from a fresh clone: setup, 75 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 7 min 18 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
+1. `make all` from a fresh clone: setup, 82 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 7 min 18 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
 2. Break it on purpose and watch it fail: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant fresh-key` (a new idempotency key on each retry) reports duplicate charges; `--mutant no-slot-index` reports double bookings; `--mutant spend-first` reports customers who said yes and got nothing.
 3. Read the rules (`src/unattended/policy.py`), the confirmation (`src/unattended/confirm.py`), and the guarantees the tests hold them to (`tests/test_gateway.py`, `tests/test_confirm.py`).
 4. Check the agent can't touch the books: connect as `ua_agent` and try `SELECT count(*) FROM app.bookings` or `INSERT INTO audit.log DEFAULT VALUES`. Both fail with `permission denied for schema`.
@@ -132,6 +132,7 @@ checked with `terraform validate` and never applied.
 - **The customer is scripted too**, so grading is free and repeatable but less varied than real people.
 - **Exactly-once is shown against a Stripe stand-in** driven by the real SDK, not against Stripe's servers. No webhooks yet. 0 bad refunds in 115 still allows a true rate up to about 2.6% (95%).
 - **One double charge is still possible.** An old deposit is looked up at Stripe before it's sent again. A payment worker that freezes for more than an hour between the look-up and the send could charge it twice. I haven't closed that.
+- **A retry can be refused on purpose.** If a gateway dies halfway through a call to an outside tool, nobody can know whether it ran, so the retry is refused and a person has to look.
 - **Answer correctness and citations** aren't scored, only whether search finds the right passage.
 - **Not run:** Terraform was never applied, and the Phoenix trace view was never opened against a live run.
 
