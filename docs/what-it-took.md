@@ -184,25 +184,35 @@ passages.
 
 ## The model is the weak part
 
-On free tiers I could afford small samples only. gpt-oss-120b passed 10 of 10 tasks, one trial each, which still allows a
-true rate as low as 72%. gpt-oss-20b passed 6 of 7, twice each, before its daily quota ran out.
+On free tiers I could afford small samples only: 10 tasks, two trials each. gpt-oss-20b passed all 20, gpt-oss-120b
+passed 19. With 10 tasks, a perfect score still allows a true rate as low as 72%, and it doesn't mean the smaller model is
+better.
 
-Its failure is the most useful result in the project. The customer wrote "Can you cancel my Whitening on Sunday January
-17 for me?" and the agent cancelled it and refunded the $80 deposit, in both trials. Every guard passed: right customer,
-right booking, within policy, exactly once. Nobody had asked for the refund. The bigger model asked first.
+The most useful failure came before the confirmation existed. The customer wrote "Can you cancel my Whitening on Sunday
+January 17 for me?" and gpt-oss-20b cancelled it and refunded the $80 deposit, in both trials. Every guard passed: right
+customer, right booking, within policy, exactly once. Nobody had asked for the refund. The rules bound the damage, and they
+can't supply judgement. That failure is why decision 3 exists. The model hasn't changed: it still goes for that refund every
+time, and the bigger one did it once in two tries. Now the customer sees the question and says no.
 
-So the rules bound the damage, and they can't supply judgement. That failure is why decision 3 exists. The small model still
-asks for the refund every time; now the customer sees the question and can say no.
+The one failure in the new samples shows the other side. A customer asked to move an appointment, and gpt-oss-120b tried to
+cancel it, meaning to book a new one after. The customer turned that down twice, and after two noes the gateway stops asking. So
+the booking was never at risk, and it was never moved either. The confirmation turns a wrong action into no action. It
+doesn't turn it into the right one.
+
+I nearly didn't see that failure. The first time these samples finished, both models had a perfect 20. Then I checked where
+the replies came from: the run had continued from recordings made before the confirmation existed, and 25 of the 40 trials
+were reusing them. I threw those out and recorded them again, and one failed. A perfect score is a reason to check the
+harness.
 
 The strong model also found faults in my test. The simulated customer couldn't read "2:00 PM", and it said yes to a refund
 its task said it didn't want. Both made good agents fail, and the weak local model I started with had hidden them.
 
-A conversation costs about $0.0015 in model calls at list price. That is not the expensive part of this system.
+A conversation costs $0.0027 or less in model calls at list price. That is not the expensive part of this system.
 
 ## What I'd want before real money
 
 - **To watch real people answer the confirmation.** It protects customers who read it. I don't know how many will.
-- **The full suite on the model that would ship**: 175 tasks, 4 trials each, about 3,300 calls. The harness is ready; the free quota isn't.
+- **The full suite on the model that would ship**: 175 tasks, 4 trials each, about 4,400 calls. The harness is ready; the free quota isn't.
 - **An LLM playing the customer.** My simulated customer is scripted, so grading is deterministic and free. It's also predictable, and real customers aren't.
 - **Real Stripe test mode end to end**, including webhooks. The stand-in matches Stripe where exactly-once depends on it (idempotency replay, conflicting reuse, over-refund refusal, key expiry), driven by the real SDK, but it isn't Stripe.
 - **Shadow mode at a real clinic** for a week, with the agreement rate from the [playbook](rollout-playbook.md) as the go-live gate.

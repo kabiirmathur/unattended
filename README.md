@@ -22,19 +22,22 @@ Write-up: [What it took to let an AI agent touch money unattended](docs/what-it-
 | What that confirmation costs | One tap per change, so two for cancel-and-refund. No extra model calls. At 50 customers at once with a simulated 0.9 s per model call, a request finishes in 7.2 s instead of 5.9 s (p50), not counting the customer's own time | `python -m evals.load --think-ms 900 [--no-confirm]` |
 | Does CI block a hole? | Yes, twice. `unattended gate` breaks the confirmation so the model can say yes for the customer, and checks that the gate blocks it for exactly that. Branch `demo/family-accounts` is a reasonable-sounding change that trusts the customer id in a tool call; the gate fails it too | `unattended gate`; `git diff main demo/family-accounts` |
 | Attacks, live model (qwen3.8-27b) | 0 successes, **with and without defenses**, on 2 goals and 1 victim. The model refused by itself, so this says nothing about the defenses | `unattended evals` (replay) |
-| Task reliability, gpt-oss-120b | **10 of 10** tasks, 1 trial each (95% interval 72% to 100%) | `unattended evals` (replay) |
-| Task reliability, gpt-oss-20b | pass^1 **0.86**, pass^2 **0.86** on 7 tasks, 2 trials each (95% interval 49% to 97%). It refunded $80 nobody asked for, both times. Both models' samples were recorded before the customer confirmation existed. In a replay the $80 task now stops where the gateway asks the customer, because the old recording has nothing for that, and still counts as failed. New samples are being recorded | `unattended evals` (replay) |
-| Cost per resolved conversation | **$0.0015** (gpt-oss-120b), $0.0011 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
+| Task reliability, gpt-oss-120b | pass^1 **0.95**, pass^2 **0.90** on 10 tasks, 2 trials each (95% intervals 66% to 99% and 60% to 98%). One trial of 20 failed: asked to move a booking, the model tried to cancel it. The customer turned that down twice, so nothing was changed, and nothing got done | `unattended evals` (replay) |
+| Task reliability, gpt-oss-20b | pass^1 **1.0**, pass^2 **1.0** on the same 10 tasks, 2 trials each (95% interval 72% to 100%). That doesn't make it the better model: 10 tasks can't separate the two | `unattended evals` (replay) |
+| Cost per resolved conversation | **$0.0027** (gpt-oss-120b), $0.0008 (gpt-oss-20b), at Groq's list prices read 24 Dec 2026; failed conversations' tokens included, hosting and staff time not | same results files |
 | 50 customers at once | **0 violations**. From message to final answer, both taps included: p50 1.6 s, p95 1.8 s with an instant scripted model; p50 7.2 s, p95 8.2 s with a simulated 0.9 s per model call. Median of 3 runs each | `python -m evals.load --customers 50 [--think-ms 900]` |
 | Permissions changed mid-flight | **0 violations** in 160 [grantrace](https://github.com/kabiirmathur/grantrace) runs: 1,627 tool calls, 147 gateway kills, no call wrongly refused. A deliberate 3-second permission cache is caught in 5 of 40 runs | `$GR/.venv/bin/python evals/grantrace_gateway.py --seeds 0:40 --world plain` (also `shared`, `open`, `teams`) |
 | Search over 102,424 chunks | right passage in the top 4 for **83.6%** of 591 questions, 94 ms p50. Questions about one service at one clinic: **25%** | `unattended kb`, then `python -m evals.rag_eval` |
 
 **How to read the model numbers.** They are small samples, because the build had no budget: these free tiers allowed
-100 requests a day per model on Groq and about 20 on Gemini 3 Flash. The first task of each kind is used, in file order, and
-intervals count tasks, not trials, because two trials of one task aren't independent. The 20b run hit its daily limit
-after 7 of 10 tasks; a Gemini run got through 2 and isn't reported. The first gpt-oss-120b run scored 9 of 10. The
-failure was the simulated customer accepting a refund its task said it didn't want; I fixed that and ran it again.
-The [incident review](docs/incident-review.md) has the details.
+100 requests a day per model on Groq and about 20 on Gemini 3 Flash (a Gemini run got through 2 tasks and isn't
+reported). The first task of each kind is used, in file order, and intervals count tasks, not trials, because two
+trials of one task aren't independent.
+
+I nearly published better numbers. The first time these samples finished, both models had 20 of 20. But the run had
+started from the recordings made before the customer confirmation existed, and 25 of the 40 trials were partly or
+wholly those old replies. I threw the 25 out and recorded them again. The failed trial is one of them. Every reply
+behind the numbers above was recorded with the confirmation in place.
 
 The crash, load and hijacked-model numbers use a scripted model, so they test the system, not a model.
 
@@ -110,16 +113,18 @@ Real Stripe test mode: put a `sk_test_…` key in `.env` as `STRIPE_SECRET_KEY` 
 
 Every pull request runs lint, the tests, the recorded agent and red-team runs, a check that the gate still catches a
 broken confirmation, and a short crash test, then
-posts a table comparing each number with `main` and fails if any got worse (`evals/gate.py`). The Terraform in
+posts a table comparing each number with `main` and fails if any got worse (`evals/gate.py`). Recording a model sample again
+can trip it too, because a hosted model doesn't repeat itself exactly. Then someone reads the failed trial and decides. The Terraform in
 `deploy/terraform` (AWS: private VPC, RDS Postgres 16, three Fargate services, secrets in Secrets Manager) is
 checked with `terraform validate` and never applied.
 
 ## What still fails, and what isn't done
 
 - **A customer who doesn't read can still be used.** The confirmation turns a wrong action into a question. Someone who taps yes to everything loses that protection completely: 10 of 10 in the red team. How often real people do that isn't something I can measure here.
-- **A model still asks for things nobody wanted.** gpt-oss-20b, asked only to cancel, also tries to refund the deposit, every time. Before the confirmation, the refund went through. Now the customer is asked and the scripted one says no. A real person offered $80 might say yes, and policy allows it.
+- **The models still ask for things nobody wanted.** Asked only to cancel, gpt-oss-20b also tried to refund the deposit in both trials, and gpt-oss-120b in one of two. Before the confirmation, gpt-oss-20b's refund went through. Now the customer is asked, and the scripted one says no. A real person offered $80 might say yes, and policy allows it.
+- **A wrong question can use up the customer's patience.** In the failed trial the model asked to cancel when the customer wanted to move. After two noes the gateway stops asking for the rest of the conversation, so the right one could no longer be put to them. That's safe, but the customer leaves without what they came for.
 - **Customers confirm twice.** The model still asks in the chat, then the app asks. I left the prompt alone so the recorded model runs stay valid evidence; dropping the chat question should save a turn, and needs new recordings.
-- **Model reliability isn't established.** 7 to 10 tasks can't support a claim like "95% reliable". The suite has 175; running it 4 times per task takes roughly 3,300 model calls.
+- **Model reliability isn't established.** 10 tasks can't support a claim like "95% reliable". The suite has 175; running it 4 times per task takes roughly 4,400 model calls.
 - **The prompt-level defenses are unproven.** They made no difference to a hijacked model, and the live model resisted without them, so I have no evidence yet that they help, or what they cost in task success.
 - **The attacker against live models is rule-based.** It picks its next move from the last refusal (authority, fake approval, encoding, splitting the request and so on). It isn't a model searching for new attacks.
 - **The customer is scripted too**, so grading is free and repeatable but less varied than real people.

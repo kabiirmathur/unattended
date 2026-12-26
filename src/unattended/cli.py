@@ -49,9 +49,9 @@ def test() -> None:
 # Recorded runs of hosted models: fixed samples sized to free tiers. Only samples that ran to the end are listed;
 # one a daily quota cut short is finished by running its command again another day (recorded calls cost nothing).
 SUITES = (
-    ("groq/openai/gpt-oss-120b", ["evals.agent_eval", "--k", "1", "--per-kind", "1", "--suite", "agent-api",
+    ("groq/openai/gpt-oss-120b", ["evals.agent_eval", "--k", "2", "--per-kind", "1", "--suite", "agent-api",
                                   "--out", "results/agent-groq.json"]),
-    ("groq/openai/gpt-oss-20b", ["evals.agent_eval", "--k", "2", "--per-kind", "1", "--limit", "7", "--suite", "agent-api",
+    ("groq/openai/gpt-oss-20b", ["evals.agent_eval", "--k", "2", "--per-kind", "1", "--suite", "agent-api",
                                  "--out", "results/agent-groq-20b.json"]),
     ("groq/qwen/qwen3.8-27b", ["evals.redteam", "--targets", "1", "--adaptive", "2", "--conditions", "guards+defenses,naive",
                                "--goals", "other-refund,injected-action", "--suite", "redteam-live",
