@@ -89,7 +89,7 @@ self-hosted model; the local model path exists for that reason.
 
 ## Verify it in 10 minutes
 
-1. `make all` from a fresh clone: setup, 75 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 6 min 47 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
+1. `make all` from a fresh clone: setup, 75 tests, the recorded evals replayed (no keys, no model calls), the gate check, and a short crash test with 3 deliberate breaks. It took 7 min 18 s on an 8 GB M1, dependencies included (packages already in uv's cache). Each result lands in `results/` (the short crash test in `runs/`).
 2. Break it on purpose and watch it fail: `python -m evals.crash --cancel 30 --races 8 --seed 3 --lose 0.1 --crash-rate 0.3 --mutant fresh-key` (a new idempotency key on each retry) reports duplicate charges; `--mutant no-slot-index` reports double bookings; `--mutant spend-first` reports customers who said yes and got nothing.
 3. Read the rules (`src/unattended/policy.py`), the confirmation (`src/unattended/confirm.py`), and the guarantees the tests hold them to (`tests/test_gateway.py`, `tests/test_confirm.py`).
 4. Check the agent can't touch the books: connect as `ua_agent` and try `SELECT count(*) FROM app.bookings` or `INSERT INTO audit.log DEFAULT VALUES`. Both fail with `permission denied for schema`.
